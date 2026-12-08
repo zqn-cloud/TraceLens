@@ -1,0 +1,84 @@
+{
+ "case_id": "thefuck-6",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/git_branch_exists.py",
+   "function": "get_new_command",
+   "line_range": "16-17"
+  },
+  "failure_mechanism": "The rule extracts the existing branch name from Git's error message using the regex r\"fatal: A branch named '([^']*)' already exists.\". Because the capture group is `[^']*`, it cannot consume an apostrophe inside the branch name. For `fatal: A branch named 'let's-push-this' already exists.`, the apostrophe in `let's` prematurely terminates the match, so the full pattern does not match and `re.findall(...)[0]` raises IndexError before any new command can be generated. The test's expected output additionally requires the branch name to be shell-escaped as `let\\'s-push-this`, but the immediate failure is the failed extraction.",
+  "evidence": [
+   {
+    "evidence_id": "report:failing_test_source",
+    "claim": "The failing parametrized case uses script `git checkout -b \"let's-push-this\"` and expects generated commands containing the escaped branch name `let\\'s-push-this`."
+   },
+   {
+    "evidence_id": "report:pytest_traceback",
+    "claim": "The traceback shows `IndexError: list index out of range` at `thefuck/rules/git_branch_exists.py:16` in `get_new_command`, specifically on `re.findall(r\"fatal: A branch named '([^']*)' already exists.\", command.output)[0]`."
+   },
+   {
+    "evidence_id": "report:pytest_output",
+    "claim": "Two ordinary branch-name cases pass, while only the case whose branch name contains an apostrophe fails, isolating the apostrophe/quoted-name handling as the triggering condition."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact full implementation of the rule is not available beyond the traceback snippet, so the escaping behavior after extraction cannot be fully verified. However, the reported failure occurs before that point, in the branch-name extraction itself.",
+   "alternatives": [
+    "Some later code may also fail to shell-escape branch names containing apostrophes, but the observed test failure is already caused by the regex failing to match.",
+    "Git could theoretically emit differently quoted error text in other locales or versions, but the report gives the exact output that triggers the failure."
+   ],
+   "unverified": [
+    "Whether the fixed version uses a greedy capture such as `(.+)`, a different parsing strategy, or explicit shell quoting for the extracted branch name.",
+    "Whether other rules share the same apostrophe-sensitive regex assumption."
+   ]
+  },
+  "confidence": 0.95
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1345,
+  "completion_tokens": 3429,
+  "total_tokens": 4774,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1345,
+    "completion_tokens": 3429,
+    "latency_s": 16.4,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 16.4,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T22:53:48",
+ "bug_report": "# Failing test report: thefuck bug #6\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest tests/rules/test_git_branch_exists.py::test_get_new_command` -> FAILED (exit code 1, 2.59s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_git_branch_exists.py:40\ndef test_get_new_command(output, new_command, script, src_branch_name, branch_name):\n    assert get_new_command(Command(script, output)) == new_command\n```\n\n## Output of `pytest tests/rules/test_git_branch_exists.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-6, inifile:\nplugins: mock-3.1.0\ncollected 3 items\n\ntests\\rules\\test_git_branch_exists.py ..F                                [100%]\n\n================================== FAILURES ===================================\n_ test_get_new_command[git checkout -b \"let's-push-this\"-let's-push-this-let\\\\'s-push-this] _\n\noutput = \"fatal: A branch named 'let's-push-this' already exists.\"\nnew_command = [\"git branch -d let\\\\'s-push-this && git branch let\\\\'s-push-this\", \"git branch -d let\\\\'s-push-this && git checkout -...s-push-this\", \"git branch -D let\\\\'s-push-this && git checkout -b let\\\\'s-push-this\", \"git checkout let\\\\'s-push-this\"]\nscript = 'git checkout -b \"let\\'s-push-this\"'\nsrc_branch_name = \"let's-push-this\", branch_name = \"let\\\\'s-push-this\"\n\n    @pytest.mark.parametrize('script, src_branch_name, branch_name', [\n        ('git branch foo', 'foo', 'foo'),\n        ('git checkout bar', 'bar', 'bar'),\n        ('git checkout -b \"let\\'s-push-this\"', \"let's-push-this\", \"let\\\\'s-push-this\")])\n    def test_get_new_command(output, new_command, script, src_branch_name, branch_name):\n>       assert get_new_command(Command(script, output)) == new_command\n\ntests\\rules\\test_git_branch_exists.py:41: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n<decorator-gen-6>:2: in get_new_command\n    ???\nthefuck\\specific\\git.py:32: in git_support\n    return fn(command)\n<decorator-gen-5>:2: in get_new_command\n    ???\nthefuck\\utils.py:136: in eager\n    return list(fn(*args, **kwargs))\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncommand = Command(script=git checkout -b \"let's-push-this\", output=fatal: A branch named 'let's-push-this' already exists.)\n\n    @git_support\n    @eager\n    def get_new_command(command):\n>       branch_name = re.findall(\n            r\"fatal: A branch named '([^']*)' already exists.\", command.output)[0]\nE       IndexError: list index out of range\n\nthefuck\\rules\\git_branch_exists.py:16: IndexError\n===================== 1 failed, 2 passed in 0.29 seconds ======================\n```\n",
+ "attempts": 1,
+ "report_mode": "full"
+}

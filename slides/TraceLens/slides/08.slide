@@ -1,0 +1,30 @@
+<Slide style={{width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif'}}>
+    <Box style={{position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8'}} />
+    <Box style={{height: '84px', justifyContent: 'flex-end', paddingBottom: 8}}>
+        <Text style={{fontSize: 34, color: '#0E3F8C', lineHeight: 1.2, fontWeight: 'bold'}}>Evaluation setup</Text>
+    </Box>
+    <Box style={{height: '1px', background: '#D6DCE5'}} />
+    <Box style={{height: '576px', paddingTop: 20, paddingBottom: 16, gap: 20}}>
+        <Box style={{flexDirection: 'row', gap: 20, height: '258px'}}>
+            <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+            <Text style={{fontSize: 23, color: '#0E3F8C', lineHeight: 1.25, fontWeight: 'bold'}}>Benchmark</Text>
+            <Text style={{fontSize: 17, color: '#1A2230', lineHeight: 1.45}}>14 real bugs from BugsInPy: youtube-dl (6), thefuck (4), tqdm (2), PySnooper (2). Each has the buggy and fixed commits and the test that separates them. All were re-verified locally. The judge is deepseek-v4-pro, a different model.</Text>
+            </Box>
+            <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+            <Text style={{fontSize: 23, color: '#0E3F8C', lineHeight: 1.25, fontWeight: 'bold'}}>Three workflows, one model</Text>
+            <Text style={{fontSize: 17, color: '#1A2230', lineHeight: 1.45}}>One-shot: the failure report only. One-shot + retrieval: the report plus the initial evidence set TraceLens starts from. TraceLens: the agentic loop. All use deepseek-flash at temperature 0, so only the workflow differs.</Text>
+            </Box>
+            <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+            <Text style={{fontSize: 23, color: '#0E3F8C', lineHeight: 1.25, fontWeight: 'bold'}}>Two report conditions</Text>
+            <Text style={{fontSize: 17, color: '#1A2230', lineHeight: 1.45}}>Full report: the captured test output, which usually contains a stack trace naming the failing function. Symptom-only: the same report with every stack frame removed, leaving the test source and the failure message.</Text>
+            </Box>
+        </Box>
+        <Box style={{flexDirection: 'row', gap: 20, height: '262px'}}>
+            <Table style={{width: '100%', height: '100%'}} defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }} defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }} cells={ [[{ text: 'Dimension', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }, { text: 'Max', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }, { text: 'How it is scored', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }], [{ text: 'Fault location', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#1E4FA8' } }, { text: '3', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: 'Deterministic against the reference fix: file and function (3), file only (2), related function in another file (1)', textStyle: { fontSize: '17', textAlign: 'left' } }], [{ text: 'Failure mechanism', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#1E4FA8' } }, { text: '3', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: 'Judge: faulty operation and causal chain (3), operation only (2), vague (1), wrong (0)', textStyle: { fontSize: '17', textAlign: 'left' } }], [{ text: 'Evidence relevance', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#1E4FA8' } }, { text: '3', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: 'Judge on the citations made: all exist and directly support (3), some indirect (2), unrelated or missing (1), none (0)', textStyle: { fontSize: '17', textAlign: 'left' } }], [{ text: 'Uncertainty', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#1E4FA8' } }, { text: '2', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: 'Judge: names what is unknown and a live alternative (2), generic hedging (1), none (0)', textStyle: { fontSize: '17', textAlign: 'left' } }]] } />
+        </Box>
+    </Box>
+    <Box style={{height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
+        <Text style={{fontSize: 14, color: '#4A5568', lineHeight: 1.45}}>TraceLens · IERG 5050</Text>
+        <Text style={{fontSize: 14, color: '#1E4FA8', lineHeight: 1.45}}>8</Text>
+    </Box>
+</Slide>

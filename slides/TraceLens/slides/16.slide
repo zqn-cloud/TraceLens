@@ -1,0 +1,16 @@
+<Slide style={{width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif'}}>
+    <Box style={{position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8'}} />
+    <Box style={{height: '84px', justifyContent: 'flex-end', paddingBottom: 8}}>
+        <Text style={{fontSize: 34, color: '#0E3F8C', lineHeight: 1.2, fontWeight: 'bold'}}>TraceLens</Text>
+    </Box>
+    <Box style={{height: '1px', background: '#D6DCE5'}} />
+    <Box style={{height: '600px', justifyContent: 'center', alignItems: 'center', gap: 22}}>
+        <Text style={{fontSize: 60, color: '#0E3F8C', lineHeight: 1.15, fontWeight: 'bold'}}>Thank you</Text>
+        <Text style={{fontSize: 24, color: '#1A2230', lineHeight: 1.45}}>Questions are welcome. Every number in this talk can be regenerated from the recorded runs in the repository.</Text>
+        <Text style={{fontSize: 20, color: '#4A5568', lineHeight: 1.45}}>ZHAO Yuqi · ZHANG Qinan · IERG 5050 · The Chinese University of Hong Kong · December 2026</Text>
+    </Box>
+    <Box style={{height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
+        <Text style={{fontSize: 14, color: '#4A5568', lineHeight: 1.45}}>TraceLens · IERG 5050</Text>
+        <Text style={{fontSize: 14, color: '#1E4FA8', lineHeight: 1.45}}>16</Text>
+    </Box>
+</Slide>

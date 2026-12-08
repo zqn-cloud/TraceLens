@@ -1,0 +1,88 @@
+{
+ "case_id": "thefuck-10",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/man.py",
+   "function": "get_new_command",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The `man` rule's `get_new_command` returns candidate commands in the wrong order and includes extra candidates. For `man read` it returns `['read --help', ..., 'man 2 read']` instead of `['man 3 read', 'man 2 read', 'read --help']`, and for `man missing` (with 'No manual entry' stderr) it returns `['missing --help', 'man 3 missing', 'man 2 missing']` instead of just `['missing --help']`. This indicates the rule fails to short-circuit when the man page is missing and/or appends the section-swap candidates unconditionally, and orders the `--help` fallback before the section candidates.",
+  "evidence": [
+   {
+    "evidence_id": "E1",
+    "claim": "The repository contains thefuck/rules/man.py and tests/rules/test_man.py, confirming the rule module under test exists in the snapshot."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The actual source of thefuck/rules/man.py was not provided, so the exact ordering/conditional logic cannot be inspected; the diagnosis is inferred from the assertion diffs in the test output.",
+   "alternatives": [
+    "The rule may be missing a guard that returns early when stderr contains 'No manual entry', causing extra section candidates to be appended.",
+    "The candidate list may be built in a different order (help first, then sections) rather than the expected sections-then-help order."
+   ],
+   "unverified": [
+    "The exact contents and line numbers of thefuck/rules/man.py get_new_command.",
+    "Whether the fix involves reordering, adding an early return, or both."
+   ]
+  },
+  "confidence": 0.6
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".gitignore\n.pytest_cache/.gitignore\n.pytest_cache/README.md\n.pytest_cache/v/cache/lastfailed\n.pytest_cache/v/cache/nodeids\n.pytest_cache/v/cache/stepwise\n.travis.yml\nappveyor.yml\nCONTRIBUTING.md\ninstall.sh\nLICENSE.md\nMANIFEST.in\nREADME.md\nrelease.py\nrequirements.txt\nsetup.cfg\nsetup.py\ntests/__init__.py\ntests/conftest.py\ntests/functional/__init__.py\ntests/functional/plots.py\ntests/functional/test_bash.py\ntests/functional/test_fish.py\ntests/functional/test_performance.py\ntests/functional/test_tcsh.py\ntests/functional/test_zsh.py\ntests/rules/__init__.py\ntests/rules/test_apt_get.py\ntests/rules/test_apt_get_search.py\ntests/rules/test_apt_invalid_operation.py\ntests/rules/test_aws_cli.py\ntests/rules/test_brew_install.py\ntests/rules/test_brew_link.py\ntests/rules/test_brew_uninstall.py\ntests/rules/test_brew_unknown_command.py\ntests/rules/test_brew_update_formula.py\ntests/rules/test_brew_upgrade.py\ntests/rules/test_cargo_no_command.py\ntests/rules/test_cd_mkdir.py\ntests/rules/test_cd_parent.py\ntests/rules/test_chmod_x.py\ntests/rules/test_composer_not_command.py\ntests/rules/test_cp_omitting_directory.py\ntests/rules/test_dirty_untar.py\ntests/rules/test_dirty_unzip.py\ntests/rules/test_django_south_ghost.py\ntests/rules/test_django_south_merge.py\ntests/rules/test_docker_not_command.py\ntests/rules/test_dry.py\ntests/rules/test_fab_command_not_found.py\ntests/rules/test_fix_alt_space.py\ntests/rules/test_fix_file.py\ntests/rules/test_git_add.py\ntests/rules/test_git_bisect_usage.py\ntests/rules/test_git_branch_delete.py\ntests/rules/test_git_branch_exists.py\ntests/rules/test_git_branch_list.py\ntests/rules/test_git_checkout.py\ntests/rules/test_git_diff_staged.py\ntests/rules/test_git_fix_stash.py\ntests/rules/test_git_help_aliased.py\ntests/rules/test_git_not_command.py\ntests/rules/test_git_pull.py\ntests/rules/test_git_pull_clone.py\ntests/rules/test_git_pull_uncommitted_changes.py\ntests/rules/test_git_pull_unstaged_changes.py\ntests/rules/test_git_push.py\ntests/rules/test_git_push_force.py\ntests/rules/test_git_push_pull.py\ntests/rules/test_git_rebase_no_changes.py\ntests/rules/test_git_remote_seturl_add.py\ntests/rules/test_git_rm_recursive.py\ntests/rules/test_git_stash.py\ntests/rules/test_git_two_dashes.py\ntests/rules/test_go_run.py\ntests/rules/test_gradle_not_task.py\ntests/rules/test_gradle_wrapper.py\ntests/rules/test_grep_arguments_order.py\ntests/rules/test_grep_recursive.py\ntests/rules/test_grunt_task_not_found.py\ntests/rules/test_gulp_not_task.py\ntests/rules/test_has_exists_script.py\ntests/rules/test_heroku_not_command.py\ntests/rules/test_history.py\ntests/rules/test_java.py\ntests/rules/test_javac.py\ntests/rules/test_lein_not_task.py\ntests/rules/test_ln_no_hard_link.py\ntests/rules/test_ln_s_order.py\ntests/rules/test_ls_lah.py\ntests/rules/test_man.py\ntests/rules/test_man_no_space.py\ntests/rules/test_mercurial.py\ntests/rules/test_mkdir_p.py\ntests/rules/test_mvn_no_command.py\ntests/rules/test_mvn_unknown_lifecycle_phase.py\ntests/rules/test_no_command.py\ntests/rules/test_no_such_file.py\ntests/rules/test_npm_missing_script.py\ntests/rules/test_npm_run_script.py\ntests/rules/test_npm_wrong_command.py\ntests/rules/test_open.py\ntests/rules/test_pacman.py\ntests/rules/test_pacman_not_found.py\ntests/rules/test_pip_unknown_command.py\ntests/rules/test_port_already_in_use.py\ntests/rules/test_python_command.py\ntests/rules/test_python_execute.py\ntests/rules/test_quotation_marks.py\ntests/rules/test_react_native_command_unrecognized.py\ntests/rules/test_remove_trailing_cedilla.py\ntests/rules/test_rm_dir.py\ntests/rules/test_rm_root.py\ntests/rules/test_sed_unterminated_s.py\ntests/rules/test_sl_ls.py\ntests/rules/test_ssh_known_host.py\ntests/rules/test_sudo.py\ntests/rules/test_switch_lang.py\ntests/rules/test_systemctl.py\ntests/rules/test_tmux.py\ntests/rules/test_touch.py\ntests/rules/test_tsuru_login.py\ntests/rules/test_tsuru_not_command.py\ntests/rules/test_unknown_command.py\ntests/rules/test_vagrant_up.py\ntests/rules/test_whois.py\ntests/rules/test_workon_doesnt_exists.py\ntests/shells/__init__.py\ntests/shells/conftest.py\ntests/shells/test_bash.py\ntests/shells/test_fish.py\ntests/shells/test_generic.py\ntests/shells/test_powershell.py\ntests/shells/test_tcsh.py\ntests/shells/test_zsh.py\ntests/specific/__init__.py\ntests/specific/test_git.py\ntests/specific/test_npm.py\ntests/specific/test_sudo.py\ntests/test_conf.py\ntests/test_corrector.py\ntests/test_logs.py\ntests/test_readme.py\ntests/test_types.py\ntests/test_ui.py\ntests/test_utils.py\ntests/utils.py\nthefuck/__init__.py\nthefuck/conf.py\nthefuck/const.py\nthefuck/corrector.py\nthefuck/exceptions.py\nthefuck/logs.py\nthefuck/main.py\nthefuck/rules/__init__.py\nthefuck/rules/apt_get.py\nthefuck/rules/apt_get_search.py\nthefuck/rules/apt_invalid_operation.py\nthefuck/rules/aws_cli.py\nthefuck/rules/brew_install.py\nthefuck/rules/brew_link.py\nthefuck/rules/brew_uninstall.py\nthefuck/rules/brew_unknown_command.py\nthefuck/rules/brew_update_formula.py\nthefuck/rules/brew_upgrade.py\nthefuck/rules/cargo.py\nthefuck/rules/cargo_no_command.py\nthef",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 1,
+  "valid_citations": 1,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 2892,
+  "completion_tokens": 398,
+  "total_tokens": 3290,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2892,
+    "completion_tokens": 398,
+    "latency_s": 2.15,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.2,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "1 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 2.17,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:31",
+ "bug_report": "# Failing test report: thefuck bug #10\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest tests/rules/test_man.py::test_get_new_command` -> FAILED (exit code 1, 2.45s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_man.py:34\ndef test_get_new_command(command, new_command):\n    assert get_new_command(command) == new_command\n```\n\n## Output of `pytest tests/rules/test_man.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-10, inifile:\nplugins: mock-3.1.0\ncollected 8 items\n\ntests\\rules\\test_man.py FF......                                         [100%]\n\n================================== FAILURES ===================================\n_________________ test_get_new_command[command0-new_command0] _________________\n\ncommand = Command(script=man read, stdout=, stderr=)\nnew_command = ['man 3 read', 'man 2 read', 'read --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']\nE         At index 0 diff: 'read --help' != 'man 3 read'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n_________________ test_get_new_command[command1-new_command1] _________________\n\ncommand = Command(script=man missing, stdout=, stderr=No manual entry for missing\n)\nnew_command = ['missing --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']\nE         Left contains more items, first extra item: 'man 3 missing'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n===================== 2 failed, 6 passed in 0.23 seconds ======================\n```\n",
+ "attempts": 1
+}

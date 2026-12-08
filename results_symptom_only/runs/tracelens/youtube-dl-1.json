@@ -1,0 +1,918 @@
+{
+ "case_id": "youtube-dl-1",
+ "workflow": "tracelens",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "_match_one",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The bare-field truthiness branch of the filter matcher treats a present-but-falsy value (e.g. False, None, empty string) as passing, so 'is_live' with {'is_live': False} returns True instead of False. The probe confirms this: 'is_live' returns True for both True and False values, and 'title' returns True for an empty string, while negation ('!is_live') returns False for both True and False. This indicates the check is based on key presence or a non-truthiness comparison rather than the value's truthiness, producing the observed 'True is not false' failure at the 'is_live' False assertion.",
+  "evidence": [
+   {
+    "evidence_id": "E5",
+    "claim": "The failing assertion is match_str('is_live', {'is_live': False}) returning True, with the traceback pointing at test_utils.py line 1076."
+   },
+   {
+    "evidence_id": "E7",
+    "claim": "Probe shows 'is_live' returns True for both True and False values, 'title' returns True for an empty string, and '!is_live' returns False for both True and False, isolating the bare-field truthiness handling."
+   },
+   {
+    "evidence_id": "E6",
+    "claim": "match_str delegates each '&'-separated part to _match_one, so the fault lies in _match_one's per-field evaluation rather than in match_str itself."
+   },
+   {
+    "evidence_id": "E3",
+    "claim": "match_str is defined at youtube_dl/utils.py:2593, confirming the location of the filter logic."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact code of _match_one was not inspected, so the precise faulty expression (key-presence check vs. inverted/incorrect truthiness test) is inferred from behavior only.",
+   "alternatives": [
+    "_match_one uses 'field in dct' (key presence) instead of dct.get(field) truthiness for bare field names.",
+    "_match_one compares the value against a string form (e.g. str(value)) causing False to be treated as non-empty/truthy.",
+    "The negation path is also affected, but the primary failing assertion is the non-negated 'is_live' False case."
+   ],
+   "unverified": [
+    "The actual source lines of _match_one were not read.",
+    "Whether other assertions in test_match_str (numeric, string equality) also fail after the first failure, since unittest stops at the first failing assertion.",
+    "Whether the reference fix changed only the bare-field truthiness branch."
+   ]
+  },
+  "confidence": 0.7
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".github/ISSUE_TEMPLATE.md\n.github/ISSUE_TEMPLATE_tmpl.md\n.github/PULL_REQUEST_TEMPLATE.md\n.gitignore\n.travis.yml\nAUTHORS\nbin/youtube-dl\nChangeLog\nCONTRIBUTING.md\ndevscripts/bash-completion.in\ndevscripts/bash-completion.py\ndevscripts/buildserver.py\ndevscripts/check-porn.py\ndevscripts/create-github-release.py\ndevscripts/fish-completion.in\ndevscripts/fish-completion.py\ndevscripts/generate_aes_testdata.py\ndevscripts/gh-pages/add-version.py\ndevscripts/gh-pages/generate-download.py\ndevscripts/gh-pages/sign-versions.py\ndevscripts/gh-pages/update-copyright.py\ndevscripts/gh-pages/update-feed.py\ndevscripts/gh-pages/update-sites.py\ndevscripts/install_jython.sh\ndevscripts/lazy_load_template.py\ndevscripts/make_contributing.py\ndevscripts/make_issue_template.py\ndevscripts/make_lazy_extractors.py\ndevscripts/make_readme.py\ndevscripts/make_supportedsites.py\ndevscripts/posix-locale.sh\ndevscripts/prepare_manpage.py\ndevscripts/release.sh\ndevscripts/run_tests.sh\ndevscripts/show-downloads-statistics.py\ndevscripts/SizeOfImage.patch\ndevscripts/SizeOfImage_w.patch\ndevscripts/wine-py2exe.sh\ndevscripts/zsh-completion.in\ndevscripts/zsh-completion.py\ndocs/.gitignore\ndocs/conf.py\ndocs/index.rst\ndocs/Makefile\ndocs/module_guide.rst\ndocs/supportedsites.md\nLICENSE\nMakefile\nMANIFEST.in\nREADME.md\nsetup.cfg\nsetup.py\ntest/__init__.py\ntest/helper.py\ntest/parameters.json\ntest/swftests/.gitignore\ntest/swftests/ArrayAccess.as\ntest/swftests/ClassCall.as\ntest/swftests/ClassConstruction.as\ntest/swftests/ConstantInt.as\ntest/swftests/ConstArrayAccess.as\ntest/swftests/DictCall.as\ntest/swftests/EqualsOperator.as\ntest/swftests/LocalVars.as\ntest/swftests/MemberAssignment.as\ntest/swftests/NeOperator.as\ntest/swftests/PrivateCall.as\ntest/swftests/PrivateVoidCall.as\ntest/swftests/StaticAssignment.as\ntest/swftests/StaticRetrieval.as\ntest/swftests/StringBasics.as\ntest/swftests/StringCharCodeAt.as\ntest/swftests/StringConversion.as\ntest/test_aes.py\ntest/test_age_restriction.py\ntest/test_all_urls.py\ntest/test_cache.py\ntest/test_compat.py\ntest/test_download.py\ntest/test_downloader_http.py\ntest/test_execution.py\ntest/test_http.py\ntest/test_InfoExtractor.py\ntest/test_iqiyi_sdk_interpreter.py\ntest/test_jsinterp.py\ntest/test_netrc.py\ntest/test_options.py\ntest/test_postprocessors.py\ntest/test_socks.py\ntest/test_subtitles.py\ntest/test_swfinterp.py\ntest/test_unicode_literals.py\ntest/test_update.py\ntest/test_utils.py\ntest/test_verbose_output.py\ntest/test_write_annotations.py\ntest/test_youtube_chapters.py\ntest/test_youtube_lists.py\ntest/test_youtube_signature.py\ntest/test_YoutubeDL.py\ntest/testcert.pem\ntest/testdata/f4m/custom_base_url.f4m\ntest/testdata/m3u8/pluzz_francetv_11507.m3u8\ntest/testdata/m3u8/teamcoco_11995.m3u8\ntest/testdata/m3u8/toggle_mobile_12211.m3u8\ntest/testdata/m3u8/twitch_vod.m3u8\ntest/testdata/m3u8/vidio.m3u8\ntest/testdata/mpd/float_duration.mpd\ntest/testdata/mpd/urls_only.mpd\ntest/testdata/xspf/foo_xspf.xspf\ntest/versions.json\ntox.ini\nyoutube-dl.plugin.zsh\nyoutube_dl/__init__.py\nyoutube_dl/__main__.py\nyoutube_dl/aes.py\nyoutube_dl/cache.py\nyoutube_dl/compat.py\nyoutube_dl/downloader/__init__.py\nyoutube_dl/downloader/common.py\nyoutube_dl/downloader/dash.py\nyoutube_dl/downloader/external.py\nyoutube_dl/downloader/f4m.py\nyoutube_dl/downloader/fragment.py\nyoutube_dl/downloader/hls.py\nyoutube_dl/downloader/http.py\nyoutube_dl/downloader/ism.py\nyoutube_dl/downloader/rtmp.py\nyoutube_dl/downloader/rtsp.py\nyoutube_dl/extractor/__init__.py\nyoutube_dl/extractor/abc.py\nyoutube_dl/extractor/abcnews.py\nyoutube_dl/extractor/abcotvs.py\nyoutube_dl/extractor/academicearth.py\nyoutube_dl/extractor/acast.py\nyoutube_dl/extractor/addanime.py\nyoutube_dl/extractor/adn.py\nyoutube_dl/extractor/adobepass.py\nyoutube_dl/extractor/adobetv.py\nyoutube_dl/extractor/adultswim.py\nyoutube_dl/extractor/aenetworks.py\nyoutube_dl/extractor/afreecatv.py\nyoutube_dl/extractor/airmozilla.py\nyoutube_dl/extractor/aliexpress.py\nyoutube_dl/extractor/aljazeera.py\nyoutube_dl/extractor/allocine.py\nyoutube_dl/extractor/alphaporno.py\nyoutube_dl/extractor/amcnetworks.py\nyoutube_dl/extractor/americastestkitchen.py\nyoutube_dl/extractor/amp.py\nyoutube_dl/extractor/animeondemand.py\nyoutube_dl/extractor/anitube.py\nyoutube_dl/extractor/anvato.py\nyoutube_dl/extractor/anysex.py\nyoutube_dl/extractor/aol.py\nyoutube_dl/extractor/aparat.py\nyoutube_dl/extractor/appleconnect.py\nyoutube_dl/extractor/appletrailers.py\nyoutube_dl/extractor/archiveorg.py\nyoutube_dl/extractor/ard.py\nyoutube_dl/extractor/arkena.py\nyoutube_dl/extractor/arte.py\nyoutube_dl/extractor/asiancrush.py\nyoutube_dl/extractor/atresplayer.py\nyoutube_dl/extractor/atttechchannel.py\nyoutube_dl/extractor/atvat.py\nyoutube_dl/extractor/audimedia.py\nyoutube_dl/extractor/audioboom.py\nyoutube_dl/extractor/audiomack.py\nyoutube_dl/extractor/awaan.py\nyoutube_dl/extractor/aws.py\nyoutube_dl/extractor/azmedien.py\nyoutube_dl/extractor/baidu.py\nyoutube_dl/extractor/bambuser.py\nyoutube_dl/extractor/bandcamp.py\nyoutube_dl/extractor/bbc.py\nyoutube_dl/extractor/beampro.py\nyoutube_dl/e",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "symbol_definition",
+   "description": "Definition of match_str",
+   "content": "  102          match_str = expected[len('re:'):]\n  103          match_rex = re.compile(match_str)\n  104  \n  105          self.assertTrue(\n  106              isinstance(got, compat_str),\n  107              'Expected a %s object, but got %s for field %s' % (\n  108                  compat_str.__name__, type(got).__name__, field))\n  109          self.assertTrue(\n  110              match_rex.match(got),\n  111              'field %s (value: %r) should match %r' % (field, got, match_str))\n  112      elif isinstance(expected, compat_str) and expected.startswith('startswith:'):\n  113          start_str = expected[len('startswith:'):]\n  114          self.assertTrue(\n  115              isinstance(got, compat_str),\n  116              'Expected a %s object, but got %s for field %s' % (\n  117                  compat_str.__name__, type(got).__name__, field))\n  118          self.assertTrue(\n  119              got.startswith(start_str),\n  120              'field %s (value: %r) should start with %r' % (field, got, start_str))\n  121      elif isinstance(expected, compat_str) and expected.startswith('contains:'):\n  122          contains_str = expected[len('contains:'):]\n  123          self.assertTrue(\n  124              isinstance(got, compat_str),\n  125              'Expected a %s object, but got %s for field %s' % (\n  126                  compat_str.__name__, type(got).__name__, field))\n  127          self.assertTrue(\n  128              contains_str in got,\n  129              'field %s (value: %r) should contain %r' % (field, got, contains_str))\n  130      elif isinstance(expected, type):\n  131          self.assertTrue(\n  132              isinstance(got, expected),\n  133              'Expected type %r for field %s, but got value %r of type %r' % (expected, field, got, type(got)))\n  134      elif isinstance(expected, dict) and isinstance(got, dict):\n  135          expect_dict(self, got, expected)\n  136      elif isinstance(expected, list) and isinstance(got, list):\n  137          self.assertEqual(\n  138              len(expected), len(got),\n  139              'Expect a list of length %d, but got a list of length %d for field %s' % (\n  140                  len(expected), len(got), field))\n  141          for index, (item_got, item_expected) in enumerate(zip(got, expected)):\n  142              type_got = type(item_got)\n  143              type_expected = type(item_expected)\n  144              self.assertEqual(\n  145                  type_expected, type_got,\n  146                  'Type mismatch for list item at index %d for field %s, expected %r, got %r' % (\n  147                      index, field, type_expected, type_got))\n  148              expect_value(self, item_got, item_expected, field)\n  149      else:\n  150          if isinstance(expected, compat_str) and expected.startswith('md5:'):\n  151              self.assertTrue(\n  152                  isinstance(got, compat_str),\n  153                  'Expected field %s to be a unicode object, but got value %r of type %r' % (field, got, type(got)))\n  154              got = 'md5:' + md5(got)\n  155          elif isinstance(expected, compat_str) and expected.startswith('mincount:'):\n  156              self.assertTrue(\n  157                  isinstance(got, (list, dict)),\n  158                  'Expected field %s to be a list or a dict, but it is of type %s' % (\n  159                      field, type(got).__name__))\n  160              expected_num = int(expected.partition(':')[2])\n  161              assertGreaterEqual(\n  162                  self, len(got), expected_num,\n  163                  'Expected %d items in field %s, but only got %d' % (expected_num, field, len(got)))\n  164              return\n  165          self.assertEqual(\n  166              expected, got,\n  167              'Invalid value for field %s, expected %r, got %r' % (field, expected, got))\n  168  \n  169  \n  170  def expect_dict(self, got_dict, expected_dict):\n  171      for info_field, expected in expected_dict.items():\n  172          got = got_dict.get(info_field)\n  173          expect_value(self, got, expected, info_field)\n  174  \n  175  \n  176  def expect_info_dict(self, got_dict, expected_dict):\n  177      expect_dict(self, got_dict, expected_dict)\n  178      # Check for the presence of mandatory fields\n  179      if got_dict.get('_type') not in ('playlist', 'multi_video'):\n  180          for key in ('id', 'url', 'title', 'ext'):\n  181              self.assertTrue(got_dict.get(key), 'Missing mandatory field %s' % key)\n  182      # Check for mandatory fields that are automatically set by YoutubeDL\n... (246 lines total, showing 102-182)",
+   "ref": "test/helper.py:102-182"
+  },
+  {
+   "id": "E3",
+   "kind": "tool:find_symbol",
+   "description": "find_symbol({\"name\": \"match_str\"}) -> ok",
+   "content": "test/helper.py:102: match_str = expected[len('re:'):]\nyoutube_dl/utils.py:2593: def match_str(filter_str, dct):",
+   "ref": ""
+  },
+  {
+   "id": "E4",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"test/test_utils.py\", \"start_line\": 1, \"end_line\": 220}) -> ok",
+   "content": "    1  #!/usr/bin/env python\n    2  # coding: utf-8\n    3  \n    4  from __future__ import unicode_literals\n    5  \n    6  # Allow direct execution\n    7  import os\n    8  import sys\n    9  import unittest\n   10  sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n   11  \n   12  \n   13  # Various small unit tests\n   14  import io\n   15  import json\n   16  import xml.etree.ElementTree\n   17  \n   18  from youtube_dl.utils import (\n   19      age_restricted,\n   20      args_to_str,\n   21      encode_base_n,\n   22      clean_html,\n   23      date_from_str,\n   24      DateRange,\n   25      detect_exe_version,\n   26      determine_ext,\n   27      dict_get,\n   28      encode_compat_str,\n   29      encodeFilename,\n   30      escape_rfc3986,\n   31      escape_url,\n   32      extract_attributes,\n   33      ExtractorError,\n   34      find_xpath_attr,\n   35      fix_xml_ampersands,\n   36      get_element_by_class,\n   37      get_element_by_attribute,\n   38      get_elements_by_class,\n   39      get_elements_by_attribute,\n   40      InAdvancePagedList,\n   41      intlist_to_bytes,\n   42      is_html,\n   43      js_to_json,\n   44      limit_length,\n   45      mimetype2ext,\n   46      month_by_name,\n   47      multipart_encode,\n   48      ohdave_rsa_encrypt,\n   49      OnDemandPagedList,\n   50      orderedSet,\n   51      parse_age_limit,\n   52      parse_duration,\n   53      parse_filesize,\n   54      parse_count,\n   55      parse_iso8601,\n   56      parse_resolution,\n   57      pkcs1pad,\n   58      read_batch_urls,\n   59      sanitize_filename,\n   60      sanitize_path,\n   61      sanitize_url,\n   62      expand_path,\n   63      prepend_extension,\n   64      replace_extension,\n   65      remove_start,\n   66      remove_end,\n   67      remove_quotes,\n   68      shell_quote,\n   69      smuggle_url,\n   70      str_to_int,\n   71      strip_jsonp,\n   72      timeconvert,\n   73      unescapeHTML,\n   74      unified_strdate,\n   75      unified_timestamp,\n   76      unsmuggle_url,\n   77      uppercase_escape,\n   78      lowercase_escape,\n   79      url_basename,\n   80      base_url,\n   81      urljoin,\n   82      urlencode_postdata,\n   83      urshift,\n   84      update_url_query,\n   85      version_tuple,\n   86      xpath_with_ns,\n   87      xpath_element,\n   88      xpath_text,\n   89      xpath_attr,\n   90      render_table,\n   91      match_str,\n   92      parse_dfxp_time_expr,\n   93      dfxp2srt,\n   94      cli_option,\n   95      cli_valueless_option,\n   96      cli_bool_option,\n   97      parse_codecs,\n   98  )\n   99  from youtube_dl.compat import (\n  100      compat_chr,\n  101      compat_etree_fromstring,\n  102      compat_getenv,\n  103      compat_os_name,\n  104      compat_setenv,\n  105      compat_urlparse,\n  106      compat_parse_qs,\n  107  )\n  108  \n  109  \n  110  class TestUtil(unittest.TestCase):\n  111      def test_timeconvert(self):\n  112          self.assertTrue(timeconvert('') is None)\n  113          self.assertTrue(timeconvert('bougrg') is None)\n  114  \n  115      def test_sanitize_filename(self):\n  116          self.assertEqual(sanitize_filename('abc'), 'abc')\n  117          self.assertEqual(sanitize_filename('abc_d-e'), 'abc_d-e')\n  118  \n  119          self.assertEqual(sanitize_filename('123'), '123')\n  120  \n  121          self.assertEqual('abc_de', sanitize_filename('abc/de'))\n  122          self.assertFalse('/' in sanitize_filename('abc/de///'))\n  123  \n  124          self.assertEqual('abc_de', sanitize_filename('abc/<>\\\\*|de'))\n  125          self.assertEqual('xxx', sanitize_filename('xxx/<>\\\\*|'))\n  126          self.assertEqual('yes no', sanitize_filename('yes? no'))\n  127          self.assertEqual('this - that', sanitize_filename('this: that'))\n  128  \n  129          self.assertEqual(sanitize_filename('AT&T'), 'AT&T')\n  130          aumlaut = 'ä'\n  131          self.assertEqual(sanitize_filename(aumlaut), aumlaut)\n  132          tests = '\\u043a\\u0438\\u0440\\u0438\\u043b\\u043b\\u0438\\u0446\\u0430'\n  133          self.assertEqual(sanitize_filename(tests), tests)\n  134  \n  135          self.assertEqual(\n  136              sanitize_filename('New World record at 0:12:34'),\n  137              'New World record at 0_12_34')\n  138  \n  139          self.assertEqual(sanitize_filename('--gasdgf'), '_-gasdgf')\n  140          self.assertEqual(sanitize_filename('--gasdgf', is_id=True), '--gasdgf')\n  141          self.assertEqual(sanitize_filename('.gasdgf'), 'gasdgf')\n  142          self.assertEqual(sanitize_filename('.gasdgf', is_id=True), '.gasdgf')\n  143  \n  144          forbidden = '\"\\0\\\\/'\n  145          for fc in forbidden:\n  146              for fbc in forbidden:\n  147                  self.assertTrue(fbc not in sanitize_filename(fc))\n  148  \n  149      def test_sanitize_filename_restricted(self):\n  150          self.assertEqual(sanitize_filename('abc', restricted=True), 'abc')\n  151          self.assertEqual(sanitize_filename('abc_d-e', restricted=True), 'abc_d-e')\n  152  \n  153    ",
+   "ref": "test/test_utils.py:1-220"
+  },
+  {
+   "id": "E5",
+   "kind": "tool:run_tests",
+   "description": "run_tests({}) -> failed",
+   "content": "$ python -m unittest -q test.test_utils.TestUtil.test_match_str\nexit_code=1 duration=2.04s\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\test\\test_utils.py\", line 1076, in test_match_str\n    self.assertFalse(match_str('is_live', {'is_live': False}))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+   "ref": "python -m unittest -q test.test_utils.TestUtil.test_match_str"
+  },
+  {
+   "id": "E6",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"youtube_dl/utils.py\", \"start_line\": 2593, \"end_line\": 2680}) -> ok",
+   "content": " 2593  def match_str(filter_str, dct):\n 2594      \"\"\" Filter a dictionary with a simple string syntax. Returns True (=passes filter) or false \"\"\"\n 2595  \n 2596      return all(\n 2597          _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\n 2598  \n 2599  \n 2600  def match_filter_func(filter_str):\n 2601      def _match_func(info_dict):\n 2602          if match_str(filter_str, info_dict):\n 2603              return None\n 2604          else:\n 2605              video_title = info_dict.get('title', info_dict.get('id', 'video'))\n 2606              return '%s does not pass filter %s, skipping ..' % (video_title, filter_str)\n 2607      return _match_func\n 2608  \n 2609  \n 2610  def parse_dfxp_time_expr(time_expr):\n 2611      if not time_expr:\n 2612          return\n 2613  \n 2614      mobj = re.match(r'^(?P<time_offset>\\d+(?:\\.\\d+)?)s?$', time_expr)\n 2615      if mobj:\n 2616          return float(mobj.group('time_offset'))\n 2617  \n 2618      mobj = re.match(r'^(\\d+):(\\d\\d):(\\d\\d(?:(?:\\.|:)\\d+)?)$', time_expr)\n 2619      if mobj:\n 2620          return 3600 * int(mobj.group(1)) + 60 * int(mobj.group(2)) + float(mobj.group(3).replace(':', '.'))\n 2621  \n 2622  \n 2623  def srt_subtitles_timecode(seconds):\n 2624      return '%02d:%02d:%02d,%03d' % (seconds / 3600, (seconds % 3600) / 60, seconds % 60, (seconds % 1) * 1000)\n 2625  \n 2626  \n 2627  def dfxp2srt(dfxp_data):\n 2628      '''\n 2629      @param dfxp_data A bytes-like object containing DFXP data\n 2630      @returns A unicode object containing converted SRT data\n 2631      '''\n 2632      LEGACY_NAMESPACES = (\n 2633          (b'http://www.w3.org/ns/ttml', [\n 2634              b'http://www.w3.org/2004/11/ttaf1',\n 2635              b'http://www.w3.org/2006/04/ttaf1',\n 2636              b'http://www.w3.org/2006/10/ttaf1',\n 2637          ]),\n 2638          (b'http://www.w3.org/ns/ttml#styling', [\n 2639              b'http://www.w3.org/ns/ttml#style',\n 2640          ]),\n 2641      )\n 2642  \n 2643      SUPPORTED_STYLING = [\n 2644          'color',\n 2645          'fontFamily',\n 2646          'fontSize',\n 2647          'fontStyle',\n 2648          'fontWeight',\n 2649          'textDecoration'\n 2650      ]\n 2651  \n 2652      _x = functools.partial(xpath_with_ns, ns_map={\n 2653          'ttml': 'http://www.w3.org/ns/ttml',\n 2654          'tts': 'http://www.w3.org/ns/ttml#styling',\n 2655      })\n 2656  \n 2657      styles = {}\n 2658      default_style = {}\n 2659  \n 2660      class TTMLPElementParser(object):\n 2661          _out = ''\n 2662          _unclosed_elements = []\n 2663          _applied_styles = []\n 2664  \n 2665          def start(self, tag, attrib):\n 2666              if tag in (_x('ttml:br'), 'br'):\n 2667                  self._out += '\\n'\n 2668              else:\n 2669                  unclosed_elements = []\n 2670                  style = {}\n 2671                  element_style_id = attrib.get('style')\n 2672                  if default_style:\n 2673                      style.update(default_style)\n 2674                  if element_style_id:\n 2675                      style.update(styles.get(element_style_id, {}))\n 2676                  for prop in SUPPORTED_STYLING:\n 2677                      prop_val = attrib.get(_x('tts:' + prop))\n 2678                      if prop_val:\n 2679                          style[prop] = prop_val\n 2680                  if style:\n... (3887 lines total, showing 2593-2680)",
+   "ref": "youtube_dl/utils.py:2593-2680"
+  },
+  {
+   "id": "E7",
+   "kind": "tool:run_python",
+   "description": "run_python({\"code\": \"from youtube_dl.utils import match_str\\nprint('is_live False:', match_str('is_live', {'is_live': False}))\\nprint('is_live True:', match_str('is_live', {'is_live': True}))\\nprint('!is_live True:', match_str('!is_live', {'is_live': True}))\\nprint('!is_live False:', match_str('!is_live', {'is_live': False}))\\nprint('title empty:', match_str('title', {'title': ''}))\\nprint('x>0 x=0:', match_str('x>0', {'x': 0}))\\nprint('y!=foobar42:', match_str('y!=foobar42', {'y': 'foobar42'}))\"}) -> ok",
+   "content": "is_live False: True\nis_live True: True\n!is_live True: False\n!is_live False: False\ntitle empty: True\nx>0 x=0: False\ny!=foobar42: False\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "The negation handling in match_str is inverted or missing, so '!is_live' / '!title' / '!x' queries return True when the field is truthy, causing the first failing negative assertion.",
+   "mechanism": "match_str parses a leading '!' to negate the result of the remaining match. If the negation flag is applied incorrectly (e.g. not applied, or applied to the wrong branch), then '!is_live' with {'is_live': True} evaluates the inner 'is_live' as True and returns True instead of False, producing 'AssertionError: True is not false'.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "match_str"
+   },
+   "confidence": 0.55,
+   "check": "Read the match_str implementation in youtube_dl/utils.py and trace the '!' branch; run a small probe calling match_str('!is_live', {'is_live': True}) and match_str('!title', {'title': ''}) to see which returns True.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E7"
+   ],
+   "reasoning": "E7 shows '!is_live' with {'is_live': True} returns False and with {'is_live': False} returns False. Negation is not inverted in the way H1 predicts (it does not return True for truthy fields). The actual failure is the bare-field case, not negation."
+  },
+  {
+   "id": "H2",
+   "statement": "The string-equality/inequality comparison for '=' and '!=' is broken (e.g. '!=' treated as '=' or substring matching), so 'y!=foobar42' returns True for {'y': 'foobar42'}.",
+   "mechanism": "If the operator parser mis-splits '!=' or falls through to a plain equality/substring check, 'y!=foobar42' with {'y': 'foobar42'} would match and return True, violating the assertFalse. This is a structurally different fault (operator parsing rather than negation).",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "match_str"
+   },
+   "confidence": 0.2,
+   "check": "Probe match_str('y!=foobar42', {'y': 'foobar42'}) and match_str('y=a212', {'y': 'foobar42'}); inspect the operator-splitting regex/logic in match_str.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E7"
+   ],
+   "reasoning": "E7 shows match_str('y!=foobar42', {'y': 'foobar42'}) returns False, which is the correct behaviour. The '!=' path is not broken."
+  },
+  {
+   "id": "H3",
+   "statement": "The numeric comparison path mishandles the '>0' / '>2K' / range cases, e.g. treating missing or zero values as satisfying '>0', so 'x>0' with {'x': 0} or {} returns True.",
+   "mechanism": "If the comparison operator parsing or the '?'-optional / K-suffix handling is wrong, a strict '>' could be evaluated as '>=' or a missing key could default to a value that passes, making 'x>0' with {'x': 0} return True and failing the assertFalse.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "match_str"
+   },
+   "confidence": 0.15,
+   "check": "Probe match_str('x>0', {'x': 0}), match_str('x>0', {}), and match_str('x>2K', {'x': 1200}); inspect the numeric branch of match_str.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E7"
+   ],
+   "reasoning": "E7 shows match_str('x>0', {'x': 0}) returns False, the correct behaviour. The numeric comparison path is not the source of the failure."
+  },
+  {
+   "id": "H4",
+   "statement": "The truthiness check for bare field names treats empty strings as truthy (or uses key presence rather than value truthiness), so 'title' with {'title': ''} returns True and '!title' with {'title': ''} returns False.",
+   "mechanism": "If the bare-key branch checks 'key in info_dict' instead of bool(info_dict.get(key)), then {'title': ''} passes 'title' (should be True per test, so this alone is fine) but '!title' would then be False, matching the assertFalse — however combined with a broken negation this could flip. More directly, if presence-based logic is used, '!is_live' with {} would be False instead of True, failing a different assertion.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "match_str"
+   },
+   "confidence": 0.1,
+   "check": "Probe match_str('!is_live', {}) and match_str('!title', {'title': ''}); inspect whether the bare-key branch uses 'in' or bool(get()).",
+   "status": "supported",
+   "evidence_for": [
+    "E6",
+    "E7"
+   ],
+   "evidence_against": [],
+   "reasoning": "E7 directly confirms the predicted behaviour: match_str('is_live', {'is_live': False}) returns True and match_str('title', {'title': ''}) returns True, while negation, numeric, and inequality cases behave correctly. E6 shows match_str delegates to _match_one (not shown in the inspected range), so the bare-field branch is where the truthiness check is wrong. The failing assertion 'is_live' with {'is_live': False} returning True matches H4's mechanism (key presence / non-truthiness check rather than value truthiness).",
+   "revised_statement": "The bare-field truthiness check in match_str treats a present-but-falsy value (e.g. boolean False) as satisfying the filter, so match_str('is_live', {'is_live': False}) returns True instead of False."
+  }
+ ],
+ "hypothesis_log": [
+  {
+   "round": 0,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The negation handling in match_str is inverted or missing, so '!is_live' / '!title' / '!x' queries return True when the field is truthy, causing the first failing negative assertion.",
+     "mechanism": "match_str parses a leading '!' to negate the result of the remaining match. If the negation flag is applied incorrectly (e.g. not applied, or applied to the wrong branch), then '!is_live' with {'is_live': True} evaluates the inner 'is_live' as True and returns True instead of False, producing 'AssertionError: True is not false'.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.55,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and trace the '!' branch; run a small probe calling match_str('!is_live', {'is_live': True}) and match_str('!title', {'title': ''}) to see which returns True.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "The string-equality/inequality comparison for '=' and '!=' is broken (e.g. '!=' treated as '=' or substring matching), so 'y!=foobar42' returns True for {'y': 'foobar42'}.",
+     "mechanism": "If the operator parser mis-splits '!=' or falls through to a plain equality/substring check, 'y!=foobar42' with {'y': 'foobar42'} would match and return True, violating the assertFalse. This is a structurally different fault (operator parsing rather than negation).",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Probe match_str('y!=foobar42', {'y': 'foobar42'}) and match_str('y=a212', {'y': 'foobar42'}); inspect the operator-splitting regex/logic in match_str.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The numeric comparison path mishandles the '>0' / '>2K' / range cases, e.g. treating missing or zero values as satisfying '>0', so 'x>0' with {'x': 0} or {} returns True.",
+     "mechanism": "If the comparison operator parsing or the '?'-optional / K-suffix handling is wrong, a strict '>' could be evaluated as '>=' or a missing key could default to a value that passes, making 'x>0' with {'x': 0} return True and failing the assertFalse.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.15,
+     "check": "Probe match_str('x>0', {'x': 0}), match_str('x>0', {}), and match_str('x>2K', {'x': 1200}); inspect the numeric branch of match_str.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The truthiness check for bare field names treats empty strings as truthy (or uses key presence rather than value truthiness), so 'title' with {'title': ''} returns True and '!title' with {'title': ''} returns False.",
+     "mechanism": "If the bare-key branch checks 'key in info_dict' instead of bool(info_dict.get(key)), then {'title': ''} passes 'title' (should be True per test, so this alone is fine) but '!title' would then be False, matching the assertFalse — however combined with a broken negation this could flip. More directly, if presence-based logic is used, '!is_live' with {} would be False instead of True, failing a different assertion.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Probe match_str('!is_live', {}) and match_str('!title', {'title': ''}); inspect whether the bare-key branch uses 'in' or bool(get()).",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The negation handling in match_str is inverted or missing, so '!is_live' / '!title' / '!x' queries return True when the field is truthy, causing the first failing negative assertion.",
+     "mechanism": "match_str parses a leading '!' to negate the result of the remaining match. If the negation flag is applied incorrectly (e.g. not applied, or applied to the wrong branch), then '!is_live' with {'is_live': True} evaluates the inner 'is_live' as True and returns True instead of False, producing 'AssertionError: True is not false'.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.55,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and trace the '!' branch; run a small probe calling match_str('!is_live', {'is_live': True}) and match_str('!title', {'title': ''}) to see which returns True.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E5"
+     ],
+     "reasoning": "E5 shows the actual failing assertion is line 1076: assertFalse(match_str('is_live', {'is_live': False})) — a bare field name with a False value, not a negation case. H1 predicted a '!field' failure; that is not what fails. The negation handling is not implicated by the observed failure."
+    },
+    {
+     "id": "H2",
+     "statement": "The string-equality/inequality comparison for '=' and '!=' is broken (e.g. '!=' treated as '=' or substring matching), so 'y!=foobar42' returns True for {'y': 'foobar42'}.",
+     "mechanism": "If the operator parser mis-splits '!=' or falls through to a plain equality/substring check, 'y!=foobar42' with {'y': 'foobar42'} would match and return True, violating the assertFalse. This is a structurally different fault (operator parsing rather than negation).",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Probe match_str('y!=foobar42', {'y': 'foobar42'}) and match_str('y=a212', {'y': 'foobar42'}); inspect the operator-splitting regex/logic in match_str.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": [],
+     "reasoning": "The test fails earlier at line 1076 before reaching the '=' / '!=' assertions, so the string-equality path is not exercised by the observed failure. Cannot be confirmed or refuted from available evidence."
+    },
+    {
+     "id": "H3",
+     "statement": "The numeric comparison path mishandles the '>0' / '>2K' / range cases, e.g. treating missing or zero values as satisfying '>0', so 'x>0' with {'x': 0} or {} returns True.",
+     "mechanism": "If the comparison operator parsing or the '?'-optional / K-suffix handling is wrong, a strict '>' could be evaluated as '>=' or a missing key could default to a value that passes, making 'x>0' with {'x': 0} return True and failing the assertFalse.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.15,
+     "check": "Probe match_str('x>0', {'x': 0}), match_str('x>0', {}), and match_str('x>2K', {'x': 1200}); inspect the numeric branch of match_str.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": [],
+     "reasoning": "The numeric comparison assertions (x>0, x>2K, ranges) occur earlier in the test but the failure is at line 1076, meaning those earlier assertions passed. So the numeric path is not the cause of this failure, though H3's specific claims are not directly confirmed."
+    },
+    {
+     "id": "H4",
+     "statement": "The truthiness check for bare field names treats empty strings as truthy (or uses key presence rather than value truthiness), so 'title' with {'title': ''} returns True and '!title' with {'title': ''} returns False.",
+     "mechanism": "If the bare-key branch checks 'key in info_dict' instead of bool(info_dict.get(key)), then {'title': ''} passes 'title' (should be True per test, so this alone is fine) but '!title' would then be False, matching the assertFalse — however combined with a broken negation this could flip. More directly, if presence-based logic is used, '!is_live' with {} would be False instead of True, failing a different assertion.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Probe match_str('!is_live', {}) and match_str('!title', {'title': ''}); inspect whether the bare-key branch uses 'in' or bool(get()).",
+     "status": "revised",
+     "evidence_for": [
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E5 shows the failure is a bare-field truthiness check: match_str('is_live', {'is_live': False}) returns True when it should be False. This is consistent with the bare-field truthiness path treating a False value as truthy (or using key presence rather than value truthiness). H4's mechanism (truthiness of bare field names) is correct but its specific example (empty string) is not the observed case; the observed case is a boolean False value. Revise to reflect the boolean-False case.",
+     "revised_statement": "The bare-field truthiness check in match_str treats a present-but-falsy value (e.g. boolean False) as satisfying the filter, so match_str('is_live', {'is_live': False}) returns True instead of False."
+    }
+   ],
+   "next_step": "Inspect youtube_dl/utils.py::match_str (around line 2593) to confirm the bare-field branch uses key presence or a truthiness test that mishandles boolean False, verifying H4's revised mechanism."
+  },
+  {
+   "round": 2,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The negation handling in match_str is inverted or missing, so '!is_live' / '!title' / '!x' queries return True when the field is truthy, causing the first failing negative assertion.",
+     "mechanism": "match_str parses a leading '!' to negate the result of the remaining match. If the negation flag is applied incorrectly (e.g. not applied, or applied to the wrong branch), then '!is_live' with {'is_live': True} evaluates the inner 'is_live' as True and returns True instead of False, producing 'AssertionError: True is not false'.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.55,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and trace the '!' branch; run a small probe calling match_str('!is_live', {'is_live': True}) and match_str('!title', {'title': ''}) to see which returns True.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows '!is_live' with {'is_live': True} returns False and with {'is_live': False} returns False. Negation is not inverted in the way H1 predicts (it does not return True for truthy fields). The actual failure is the bare-field case, not negation."
+    },
+    {
+     "id": "H2",
+     "statement": "The string-equality/inequality comparison for '=' and '!=' is broken (e.g. '!=' treated as '=' or substring matching), so 'y!=foobar42' returns True for {'y': 'foobar42'}.",
+     "mechanism": "If the operator parser mis-splits '!=' or falls through to a plain equality/substring check, 'y!=foobar42' with {'y': 'foobar42'} would match and return True, violating the assertFalse. This is a structurally different fault (operator parsing rather than negation).",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Probe match_str('y!=foobar42', {'y': 'foobar42'}) and match_str('y=a212', {'y': 'foobar42'}); inspect the operator-splitting regex/logic in match_str.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows match_str('y!=foobar42', {'y': 'foobar42'}) returns False, which is the correct behaviour. The '!=' path is not broken."
+    },
+    {
+     "id": "H3",
+     "statement": "The numeric comparison path mishandles the '>0' / '>2K' / range cases, e.g. treating missing or zero values as satisfying '>0', so 'x>0' with {'x': 0} or {} returns True.",
+     "mechanism": "If the comparison operator parsing or the '?'-optional / K-suffix handling is wrong, a strict '>' could be evaluated as '>=' or a missing key could default to a value that passes, making 'x>0' with {'x': 0} return True and failing the assertFalse.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.15,
+     "check": "Probe match_str('x>0', {'x': 0}), match_str('x>0', {}), and match_str('x>2K', {'x': 1200}); inspect the numeric branch of match_str.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows match_str('x>0', {'x': 0}) returns False, the correct behaviour. The numeric comparison path is not the source of the failure."
+    },
+    {
+     "id": "H4",
+     "statement": "The truthiness check for bare field names treats empty strings as truthy (or uses key presence rather than value truthiness), so 'title' with {'title': ''} returns True and '!title' with {'title': ''} returns False.",
+     "mechanism": "If the bare-key branch checks 'key in info_dict' instead of bool(info_dict.get(key)), then {'title': ''} passes 'title' (should be True per test, so this alone is fine) but '!title' would then be False, matching the assertFalse — however combined with a broken negation this could flip. More directly, if presence-based logic is used, '!is_live' with {} would be False instead of True, failing a different assertion.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Probe match_str('!is_live', {}) and match_str('!title', {'title': ''}); inspect whether the bare-key branch uses 'in' or bool(get()).",
+     "status": "supported",
+     "evidence_for": [
+      "E6",
+      "E7"
+     ],
+     "evidence_against": [],
+     "reasoning": "E7 directly confirms the predicted behaviour: match_str('is_live', {'is_live': False}) returns True and match_str('title', {'title': ''}) returns True, while negation, numeric, and inequality cases behave correctly. E6 shows match_str delegates to _match_one (not shown in the inspected range), so the bare-field branch is where the truthiness check is wrong. The failing assertion 'is_live' with {'is_live': False} returning True matches H4's mechanism (key presence / non-truthiness check rather than value truthiness).",
+     "revised_statement": "The bare-field truthiness check in match_str treats a present-but-falsy value (e.g. boolean False) as satisfying the filter, so match_str('is_live', {'is_live': False}) returns True instead of False."
+    }
+   ],
+   "next_step": "Inspect _match_one in youtube_dl/utils.py to confirm the bare-field branch uses key presence (e.g. 'field in dct') instead of bool(dct.get(field)), which is the root cause of the failing assertion."
+  }
+ ],
+ "tool_calls": [
+  {
+   "tool": "find_symbol",
+   "args": {
+    "name": "match_str"
+   },
+   "ok": true,
+   "output": "test/helper.py:102: match_str = expected[len('re:'):]\nyoutube_dl/utils.py:2593: def match_str(filter_str, dct):",
+   "duration_s": 0.234,
+   "ref": "",
+   "rationale": "E2 shows match_str resolved to test/helper.py, not youtube_dl/utils.py; need the actual definition location of the match_str used by the test to inspect its logic.",
+   "prediction": "If H1 is true, the real match_str definition will be in youtube_dl/utils.py and its negation branch will be missing or inverted.",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "test/test_utils.py",
+    "start_line": 1,
+    "end_line": 220
+   },
+   "ok": true,
+   "output": "    1  #!/usr/bin/env python\n    2  # coding: utf-8\n    3  \n    4  from __future__ import unicode_literals\n    5  \n    6  # Allow direct execution\n    7  import os\n    8  import sys\n    9  import unittest\n   10  sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n   11  \n   12  \n   13  # Various small unit tests\n   14  import io\n   15  import json\n   16  import xml.etree.ElementTree\n   17  \n   18  from youtube_dl.utils import (\n   19      age_restricted,\n   20      args_to_str,\n   21      encode_base_n,\n   22      clean_html,\n   23      date_from_str,\n   24      DateRange,\n   25      detect_exe_version,\n   26      determine_ext,\n   27      dict_get,\n   28      encode_compat_str,\n   29      encodeFilename,\n   30      escape_rfc3986,\n   31      escape_url,\n   32      extract_attributes,\n   33      ExtractorError,\n   34      find_xpath_attr,\n   35      fix_xml_ampersands,\n   36      get_element_by_class,\n   37      get_element_by_attribute,\n   38      get_elements_by_class,\n   39      get_elements_by_attribute,\n   40      InAdvancePagedList,\n   41      intlist_to_bytes,\n   42      is_html,\n   43      js_to_json,\n   44      limit_length,\n   45      mimetype2ext,\n   46      month_by_name,\n   47      multipart_encode,\n   48      ohdave_rsa_encrypt,\n   49      OnDemandPagedList,\n   50      orderedSet,\n   51      parse_age_limit,\n   52      parse_duration,\n   53      parse_filesize,\n   54      parse_count,\n   55      parse_iso8601,\n   56      parse_resolution,\n   57      pkcs1pad,\n   58      read_batch_urls,\n   59      sanitize_filename,\n   60      sanitize_path,\n   61      sanitize_url,\n   62      expand_path,\n   63      prepend_extension,\n   64      replace_extension,\n   65      remove_start,\n   66      remove_end,\n   67      remove_quotes,\n   68      shell_quote,\n   69      smuggle_url,\n   70      str_to_int,\n   71      strip_jsonp,\n   72      timeconvert,\n   73      unescapeHTML,\n   74      unified_strdate,\n   75      unified_timestamp,\n   76      unsmuggle_url,\n   77      uppercase_escape,\n   78      lowercase_escape,\n   79      url_basename,\n   80      base_url,\n   81      urljoin,\n   82      urlencode_postdata,\n   83      urshift,\n   84      update_url_query,\n   85      version_tuple,\n   86      xpath_with_ns,\n   87      xpath_element,\n   88      xpath_text,\n   89      xpath_attr,\n   90      render_table,\n   91      match_str,\n   92      parse_dfxp_time_expr,\n   93      dfxp2srt,\n   94      cli_option,\n   95      cli_valueless_option,\n   96      cli_bool_option,\n   97      parse_codecs,\n   98  )\n   99  from youtube_dl.compat import (\n  100      compat_chr,\n  101      compat_etree_fromstring,\n  102      compat_getenv,\n  103      compat_os_name,\n  104      compat_setenv,\n  105      compat_urlparse,\n  106      compat_parse_qs,\n  107  )\n  108  \n  109  \n  110  class TestUtil(unittest.TestCase):\n  111      def test_timeconvert(self):\n  112          self.assertTrue(timeconvert('') is None)\n  113          self.assertTrue(timeconvert('bougrg') is None)\n  114  \n  115      def test_sanitize_filename(self):\n  116          self.assertEqual(sanitize_filename('abc'), 'abc')\n  117          self.assertEqual(sanitize_filename('abc_d-e'), 'abc_d-e')\n  118  \n  119          self.assertEqual(sanitize_filename('123'), '123')\n  120  \n  121          self.assertEqual('abc_de', sanitize_filename('abc/de'))\n  122          self.assertFalse('/' in sanitize_filename('abc/de///'))\n  123  \n  124          self.assertEqual('abc_de', sanitize_filename('abc/<>\\\\*|de'))\n  125          self.assertEqual('xxx', sanitize_filename('xxx/<>\\\\*|'))\n  126          self.assertEqual('yes no', sanitize_filename('yes? no'))\n  127          self.assertEqual('this - that', sanitize_filename('this: that'))\n  128  \n  129          self.assertEqual(sanitize_filename('AT&T'), 'AT&T')\n  130          aumlaut = 'ä'\n  131          self.assertEqual(sanitize_filename(aumlaut), aumlaut)\n  132          tests = '\\u043a\\u0438\\u0440\\u0438\\u043b\\u043b\\u0438\\u0446\\u0430'\n  133          self.assertEqual(sanitize_filename(tests), tests)\n  134  \n  135          self.assertEqual(\n  136              sanitize_filename('New World record at 0:12:34'),\n  137              'New World record at 0_12_34')\n  138  \n  139          self.assertEqual(sanitize_filename('--gasdgf'), '_-gasdgf')\n  140          self.assertEqual(sanitize_filename('--gasdgf', is_id=True), '--gasdgf')\n  141          self.assertEqual(sanitize_filename('.gasdgf'), 'gasdgf')\n  142          self.assertEqual(sanitize_filename('.gasdgf', is_id=True), '.gasdgf')\n  143  \n  144          forbidden = '\"\\0\\\\/'\n  145          for fc in forbidden:\n  146              for fbc in forbidden:\n  147                  self.assertTrue(fbc not in sanitize_filename(fc))\n  148  \n  149      def test_sanitize_filename_restricted(self):\n  150          self.assertEqual(sanitize_filename('abc', restricted=True), 'abc')\n  151          self.assertEqual(sanitize_filename('abc_d-e', restricted=True), 'abc_d-e')\n  152  \n  153          self.assertEqual(sanitize_filename('123', restricted=True), '123')\n  154  \n  155          self.assertEqual('abc_de', sanitize_filename('abc/de', restricted=True))\n  156          self.assertFalse('/' in sanitize_filename('abc/de///', restricted=True))\n  157  \n  158          self.assertEqual('abc_de', sanitize_filename('abc/<>\\\\*|de', restricted=True))\n  159          self.assertEqual('xxx', sanitize_filename('xxx/<>\\\\*|', restricted=True))\n  160          self.assertEqual('yes_no', sanitize_filename('yes? no', restricted=True))\n  161          self.assertEqual('this_-_that', sanitize_filename('this: that', restricted=True))\n  162  \n  163          tests = 'aäb\\u4e2d\\u56fd\\u7684c'\n  164          self.assertEqual(sanitize_filename(tests, restricted=True), 'aab_c')\n  165          self.assertTrue(sanitize_filename('\\xf6', restricted=True) != '')  # No empty filename\n  166  \n  167          forbidden = '\"\\0\\\\/&!: \\'\\t\\n()[]{}$;`^,#'\n  168          for fc in forbidden:\n  169              for fbc in forbidden:\n  170                  self.assertTrue(fbc not in sanitize_filename(fc, restricted=True))\n  171  \n  172          # Handle a common case more neatly\n  173          self.assertEqual(sanitize_filename('\\u5927\\u58f0\\u5e26 - Song', restricted=True), 'Song')\n  174          self.assertEqual(sanitize_filename('\\u603b\\u7edf: Speech', restricted=True), 'Speech')\n  175          # .. but make sure the file name is never empty\n  176          self.assertTrue(sanitize_filename('-', restricted=True) != '')\n  177          self.assertTrue(sanitize_filename(':', restricted=True) != '')\n  178  \n  179          self.assertEqual(sanitize_filename(\n  180              'ÂÃÄÀÁÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖŐØŒÙÚÛÜŰÝÞßàáâãäåæçèéêëìíîïðñòóôõöőøœùúûüűýþÿ', restricted=True),\n  181              'AAAAAAAECEEEEIIIIDNOOOOOOOOEUUUUUYPssaaaaaaaeceeeeiiiionooooooooeuuuuuypy')\n  182  \n  183      def test_sanitize_ids(self):\n  184          self.assertEqual(sanitize_filename('_n_cd26wFpw', is_id=True), '_n_cd26wFpw')\n  185          self.assertEqual(sanitize_filename('_BD_eEpuzXw', is_id=True), '_BD_eEpuzXw')\n  186          self.assertEqual(sanitize_filename('N0Y__7-UOdI', is_id=True), 'N0Y__7-UOdI')\n  187  \n  188      def test_sanitize_path(self):\n  189          if sys.platform != 'win32':\n  190              return\n  191  \n  192          self.assertEqual(sanitize_path('abc'), 'abc')\n  193          self.assertEqual(sanitize_path('abc/def'), 'abc\\\\def')\n  194          self.assertEqual(sanitize_path('abc\\\\def'), 'abc\\\\def')\n  195          self.assertEqual(sanitize_path('abc|def'), 'abc#def')\n  196          self.assertEqual(sanitize_path('<>:\"|?*'), '#######')\n  197          self.assertEqual(sanitize_path('C:/abc/def'), 'C:\\\\abc\\\\def')\n  198          self.assertEqual(sanitize_path('C?:/abc/def'), 'C##\\\\abc\\\\def')\n  199  \n  200          self.assertEqual(sanitize_path('\\\\\\\\?\\\\UNC\\\\ComputerName\\\\abc'), '\\\\\\\\?\\\\UNC\\\\ComputerName\\\\abc')\n  201          self.assertEqual(sanitize_path('\\\\\\\\?\\\\UNC/ComputerName/abc'), '\\\\\\\\?\\\\UNC\\\\ComputerName\\\\abc')\n  202  \n  203          self.assertEqual(sanitize_path('\\\\\\\\?\\\\C:\\\\abc'), '\\\\\\\\?\\\\C:\\\\abc')\n  204          self.assertEqual(sanitize_path('\\\\\\\\?\\\\C:/abc'), '\\\\\\\\?\\\\C:\\\\abc')\n  205          self.assertEqual(sanitize_path('\\\\\\\\?\\\\C:\\\\ab?c\\\\de:f'), '\\\\\\\\?\\\\C:\\\\ab#c\\\\de#f')\n  206          self.assertEqual(sanitize_path('\\\\\\\\?\\\\C:\\\\abc'), '\\\\\\\\?\\\\C:\\\\abc')\n  207  \n  208          self.assertEqual(\n  209              sanitize_path('youtube/%(uploader)s/%(autonumber)s-%(title)s-%(upload_date)s.%(ext)s'),\n  210              'youtube\\\\%(uploader)s\\\\%(autonumber)s-%(title)s-%(upload_date)s.%(ext)s')\n  211  \n  212          self.assertEqual(\n  213              sanitize_path('youtube/TheWreckingYard ./00001-Not bad, Especially for Free! (1987 Yamaha 700)-20141116.mp4.part'),\n  214              'youtube\\\\TheWreckingYard #\\\\00001-Not bad, Especially for Free! (1987 Yamaha 700)-20141116.mp4.part')\n  215          self.assertEqual(sanitize_path('abc/def...'), 'abc\\\\def..#')\n  216          self.assertEqual(sanitize_path('abc.../def'), 'abc..#\\\\def')\n  217          self.assertEqual(sanitize_path('abc.../def...'), 'abc..#\\\\def..#')\n  218  \n  219          self.assertEqual(sanitize_path('../abc'), '..\\\\abc')\n  220          self.assertEqual(sanitize_path('../../abc'), '..\\\\..\\\\abc')\n... (1327 lines total, showing 1-220)",
+   "duration_s": 0.001,
+   "ref": "test/test_utils.py:1-220",
+   "rationale": "Need to see the exact assertions in test_match_str to know which negative case fails and how match_str is imported/called.",
+   "prediction": "If H1 is true, the first failing assertion will be a '!field' case where the field is truthy, and match_str will be imported from youtube_dl.utils.",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "run_tests",
+   "args": {},
+   "ok": false,
+   "output": "$ python -m unittest -q test.test_utils.TestUtil.test_match_str\nexit_code=1 duration=2.04s\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\test\\test_utils.py\", line 1076, in test_match_str\n    self.assertFalse(match_str('is_live', {'is_live': False}))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+   "duration_s": 2.039,
+   "ref": "python -m unittest -q test.test_utils.TestUtil.test_match_str",
+   "rationale": "Re-running the failing test gives the exact failing assertion line and traceback, discriminating among H1-H4.",
+   "prediction": "If H1 is true, the traceback will point to a '!is_live' or '!title' assertion line in test_match_str.",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "youtube_dl/utils.py",
+    "start_line": 2593,
+    "end_line": 2680
+   },
+   "ok": true,
+   "output": " 2593  def match_str(filter_str, dct):\n 2594      \"\"\" Filter a dictionary with a simple string syntax. Returns True (=passes filter) or false \"\"\"\n 2595  \n 2596      return all(\n 2597          _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\n 2598  \n 2599  \n 2600  def match_filter_func(filter_str):\n 2601      def _match_func(info_dict):\n 2602          if match_str(filter_str, info_dict):\n 2603              return None\n 2604          else:\n 2605              video_title = info_dict.get('title', info_dict.get('id', 'video'))\n 2606              return '%s does not pass filter %s, skipping ..' % (video_title, filter_str)\n 2607      return _match_func\n 2608  \n 2609  \n 2610  def parse_dfxp_time_expr(time_expr):\n 2611      if not time_expr:\n 2612          return\n 2613  \n 2614      mobj = re.match(r'^(?P<time_offset>\\d+(?:\\.\\d+)?)s?$', time_expr)\n 2615      if mobj:\n 2616          return float(mobj.group('time_offset'))\n 2617  \n 2618      mobj = re.match(r'^(\\d+):(\\d\\d):(\\d\\d(?:(?:\\.|:)\\d+)?)$', time_expr)\n 2619      if mobj:\n 2620          return 3600 * int(mobj.group(1)) + 60 * int(mobj.group(2)) + float(mobj.group(3).replace(':', '.'))\n 2621  \n 2622  \n 2623  def srt_subtitles_timecode(seconds):\n 2624      return '%02d:%02d:%02d,%03d' % (seconds / 3600, (seconds % 3600) / 60, seconds % 60, (seconds % 1) * 1000)\n 2625  \n 2626  \n 2627  def dfxp2srt(dfxp_data):\n 2628      '''\n 2629      @param dfxp_data A bytes-like object containing DFXP data\n 2630      @returns A unicode object containing converted SRT data\n 2631      '''\n 2632      LEGACY_NAMESPACES = (\n 2633          (b'http://www.w3.org/ns/ttml', [\n 2634              b'http://www.w3.org/2004/11/ttaf1',\n 2635              b'http://www.w3.org/2006/04/ttaf1',\n 2636              b'http://www.w3.org/2006/10/ttaf1',\n 2637          ]),\n 2638          (b'http://www.w3.org/ns/ttml#styling', [\n 2639              b'http://www.w3.org/ns/ttml#style',\n 2640          ]),\n 2641      )\n 2642  \n 2643      SUPPORTED_STYLING = [\n 2644          'color',\n 2645          'fontFamily',\n 2646          'fontSize',\n 2647          'fontStyle',\n 2648          'fontWeight',\n 2649          'textDecoration'\n 2650      ]\n 2651  \n 2652      _x = functools.partial(xpath_with_ns, ns_map={\n 2653          'ttml': 'http://www.w3.org/ns/ttml',\n 2654          'tts': 'http://www.w3.org/ns/ttml#styling',\n 2655      })\n 2656  \n 2657      styles = {}\n 2658      default_style = {}\n 2659  \n 2660      class TTMLPElementParser(object):\n 2661          _out = ''\n 2662          _unclosed_elements = []\n 2663          _applied_styles = []\n 2664  \n 2665          def start(self, tag, attrib):\n 2666              if tag in (_x('ttml:br'), 'br'):\n 2667                  self._out += '\\n'\n 2668              else:\n 2669                  unclosed_elements = []\n 2670                  style = {}\n 2671                  element_style_id = attrib.get('style')\n 2672                  if default_style:\n 2673                      style.update(default_style)\n 2674                  if element_style_id:\n 2675                      style.update(styles.get(element_style_id, {}))\n 2676                  for prop in SUPPORTED_STYLING:\n 2677                      prop_val = attrib.get(_x('tts:' + prop))\n 2678                      if prop_val:\n 2679                          style[prop] = prop_val\n 2680                  if style:\n... (3887 lines total, showing 2593-2680)",
+   "duration_s": 0.002,
+   "ref": "youtube_dl/utils.py:2593-2680",
+   "rationale": "The failing assertion is match_str('is_live', {'is_live': False}) returning True. This is a bare-field truthiness check, not negation (H1) nor numeric (H3) nor '=' (H2). Reading the actual match_str implementation will reveal how bare field names are evaluated.",
+   "prediction": "If H4 is true, the bare-field branch checks key presence (e.g. 'field in dct') rather than value truthiness, so {'is_live': False} returns True.",
+   "hypothesis_id": "H4",
+   "round": 2
+  },
+  {
+   "tool": "run_python",
+   "args": {
+    "code": "from youtube_dl.utils import match_str\nprint('is_live False:', match_str('is_live', {'is_live': False}))\nprint('is_live True:', match_str('is_live', {'is_live': True}))\nprint('!is_live True:', match_str('!is_live', {'is_live': True}))\nprint('!is_live False:', match_str('!is_live', {'is_live': False}))\nprint('title empty:', match_str('title', {'title': ''}))\nprint('x>0 x=0:', match_str('x>0', {'x': 0}))\nprint('y!=foobar42:', match_str('y!=foobar42', {'y': 'foobar42'}))"
+   },
+   "ok": true,
+   "output": "is_live False: True\nis_live True: True\n!is_live True: False\n!is_live False: False\ntitle empty: True\nx>0 x=0: False\ny!=foobar42: False\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+   "duration_s": 1.813,
+   "ref": "",
+   "rationale": "Probe actual behaviour across bare-field, negation, numeric and inequality cases to see which branch is broken and discriminate H1/H2/H3/H4.",
+   "prediction": "If H4 is true, 'is_live' with False returns True and 'title' with '' returns True, while negation/numeric/inequality cases behave correctly.",
+   "hypothesis_id": "H4",
+   "round": 2
+  }
+ ],
+ "audit": {
+  "attempts": 1,
+  "invalid_citations": [],
+  "dropped": [],
+  "total_citations": 4,
+  "valid_citations": 4,
+  "groundedness": 1.0,
+  "limits": {
+   "max_rounds": 6,
+   "max_tool_calls": 20,
+   "max_actions_per_round": 3,
+   "max_hypotheses": 4
+  }
+ },
+ "usage": {
+  "llm_calls": 7,
+  "prompt_tokens": 29698,
+  "completion_tokens": 3615,
+  "total_tokens": 33313,
+  "records": [
+   {
+    "node": "analyze_issue",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1233,
+    "completion_tokens": 221,
+    "latency_s": 1.77,
+    "ok": true
+   },
+   {
+    "node": "generate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 4282,
+    "completion_tokens": 918,
+    "latency_s": 4.27,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3766,
+    "completion_tokens": 310,
+    "latency_s": 1.53,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3636,
+    "completion_tokens": 568,
+    "latency_s": 2.88,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 5528,
+    "completion_tokens": 441,
+    "latency_s": 2.33,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3559,
+    "completion_tokens": 571,
+    "latency_s": 2.5,
+    "ok": true
+   },
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 7694,
+    "completion_tokens": 586,
+    "latency_s": 2.81,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 6,
+  "max_tool_calls": 20,
+  "max_actions_per_round": 3,
+  "max_hypotheses": 4
+ },
+ "stop_reason": "agent converged on a supported hypothesis",
+ "duration_s": 23.1,
+ "steps": [
+  {
+   "node": "analyze_issue",
+   "t": 1.78,
+   "summary": "2 symptoms, symbols: match_str, TestUtil.test_match_str",
+   "analysis": {
+    "symptoms": [
+     "test_match_str fails with 'AssertionError: True is not false' (exit code 1), meaning some match_str call returned True where the test expected False.",
+     "The test run also emits the warning line 'if error_code is not 0:' before the failure summary."
+    ],
+    "expected_behavior": "match_str must evaluate the query string against the info dict and return a boolean consistent with each assertion in test_match_str, e.g. 'x>0' with {'x': 0} must be False, '!is_live' with {'is_live': True} must be False, and '!title' with {'title': ''} must be False. The failing assertion indicates at least one such negative case is incorrectly returning True.",
+    "implicated_symbols": [
+     "match_str",
+     "TestUtil.test_match_str"
+    ],
+    "suspected_areas": [
+     "youtube_dl/utils.py",
+     "test/test_utils.py"
+    ],
+    "repro_command": "python -m unittest -q test.test_utils.TestUtil.test_match_str"
+   }
+  },
+  {
+   "node": "retrieve_evidence",
+   "t": 2.65,
+   "summary": "2 evidence items retrieved",
+   "evidence_ids": [
+    "E1",
+    "E2"
+   ]
+  },
+  {
+   "node": "generate_hypotheses",
+   "t": 6.92,
+   "summary": "4 hypotheses: youtube_dl/utils.py::match_str; youtube_dl/utils.py::match_str; youtube_dl/utils.py::match_str; youtube_dl/utils.py::match_str",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The negation handling in match_str is inverted or missing, so '!is_live' / '!title' / '!x' queries return True when the field is truthy, causing the first failing negative assertion.",
+     "mechanism": "match_str parses a leading '!' to negate the result of the remaining match. If the negation flag is applied incorrectly (e.g. not applied, or applied to the wrong branch), then '!is_live' with {'is_live': True} evaluates the inner 'is_live' as True and returns True instead of False, producing 'AssertionError: True is not false'.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.55,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and trace the '!' branch; run a small probe calling match_str('!is_live', {'is_live': True}) and match_str('!title', {'title': ''}) to see which returns True.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "The string-equality/inequality comparison for '=' and '!=' is broken (e.g. '!=' treated as '=' or substring matching), so 'y!=foobar42' returns True for {'y': 'foobar42'}.",
+     "mechanism": "If the operator parser mis-splits '!=' or falls through to a plain equality/substring check, 'y!=foobar42' with {'y': 'foobar42'} would match and return True, violating the assertFalse. This is a structurally different fault (operator parsing rather than negation).",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Probe match_str('y!=foobar42', {'y': 'foobar42'}) and match_str('y=a212', {'y': 'foobar42'}); inspect the operator-splitting regex/logic in match_str.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The numeric comparison path mishandles the '>0' / '>2K' / range cases, e.g. treating missing or zero values as satisfying '>0', so 'x>0' with {'x': 0} or {} returns True.",
+     "mechanism": "If the comparison operator parsing or the '?'-optional / K-suffix handling is wrong, a strict '>' could be evaluated as '>=' or a missing key could default to a value that passes, making 'x>0' with {'x': 0} return True and failing the assertFalse.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.15,
+     "check": "Probe match_str('x>0', {'x': 0}), match_str('x>0', {}), and match_str('x>2K', {'x': 1200}); inspect the numeric branch of match_str.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The truthiness check for bare field names treats empty strings as truthy (or uses key presence rather than value truthiness), so 'title' with {'title': ''} returns True and '!title' with {'title': ''} returns False.",
+     "mechanism": "If the bare-key branch checks 'key in info_dict' instead of bool(info_dict.get(key)), then {'title': ''} passes 'title' (should be True per test, so this alone is fine) but '!title' would then be False, matching the assertFalse — however combined with a broken negation this could flip. More directly, if presence-based logic is used, '!is_live' with {} would be False instead of True, failing a different assertion.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Probe match_str('!is_live', {}) and match_str('!title', {'title': ''}); inspect whether the bare-key branch uses 'in' or bool(get()).",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 10.72,
+   "summary": "round 1: find_symbol(ok), inspect_file(ok), run_tests(fail)",
+   "tool_calls": [
+    {
+     "tool": "find_symbol",
+     "args": {
+      "name": "match_str"
+     },
+     "ok": true,
+     "output": "test/helper.py:102: match_str = expected[len('re:'):]\nyoutube_dl/utils.py:2593: def match_str(filter_str, dct):",
+     "duration_s": 0.234,
+     "ref": "",
+     "rationale": "E2 shows match_str resolved to test/helper.py, not youtube_dl/utils.py; need the actual definition location of the match_str used by the test to inspect its logic.",
+     "prediction": "If H1 is true, the real match_str definition will be in youtube_dl/utils.py and its negation branch will be missing or inverted.",
+     "hypothesis_id": "H1",
+     "round": 1
+    },
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "test/test_utils.py",
+      "start_line": 1,
+      "end_line": 220
+     },
+     "ok": true,
+     "output": "    1  #!/usr/bin/env python\n    2  # coding: utf-8\n    3  \n    4  from __future__ import unicode_literals\n    5  \n    6  # Allow direct execution\n    7  import os\n    8  import sys\n    9  import unittest\n   10  sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n   11  \n   12  \n   13  # Various small unit tests\n   14  import io\n   15  import json\n   16  import xml.etree.ElementTree\n   17  \n   18  from youtube_dl.utils import (\n   19      age_restricted,\n   20      args_to_str,\n   21      encode_base_n,\n   22      clean_html,\n   23      date_from_str,\n   24      DateRange,\n   25      detect_exe_version,\n   26      determine_ext,\n   27      dict_get,\n   28      encode_compat_str,\n   29      encodeFilename,\n   30      escape_rfc3986,\n   31      escape_url,\n   32      extract_attributes,\n   33      ExtractorError,\n   34      find_xpath_attr,\n   35      fix_xml_ampersands,\n   36      get_element_by_class,\n   37      get_element_by_attribute,\n   38      get_elements_by_class,\n   39      get_elements_by_attribute,\n   40      InAdvancePagedList,\n   41      intlist_to_bytes,\n   42      is_html,\n   43      js_to_json,\n   44      limit_length,\n   45      mimetype2ext,\n   46      month_by_name,\n   47      multipart_encode,\n   48      ohdave_rsa_encrypt,\n   49      OnDemandPagedList,\n   50      orderedSet,\n   51      parse_age_limit,\n   52      parse_duration,\n   53      parse_filesize,\n   54      parse_count,\n   55      parse_iso8601,\n   56      parse_resolution,\n   57      pkcs1pad,\n   58      read_batch_urls,\n   59      sanitize_filename,\n   60      sanitize_path,\n   61      sanitize_url,\n   62      expand_path,\n   63      prepend_extension,\n   64      replace_extension,\n   65      remove_start,\n   66      remove_end,\n   67      remove_quotes,\n   68      shell_quote,\n   69      smuggle_url,\n   70      str_to_int,\n   71      strip_jsonp,\n   72      timeconvert,\n   73      unescapeHTML,\n   74      unified_strdate,\n   75      unified_timestamp,\n   76      unsmuggle_url,\n   77      uppercase_escape,\n   78      lowercase_escape,\n   79      url_basename,\n   80      base_url,\n   81      urljoin,\n   82      urlencode_postdata,\n   83      urshift,\n   84      update_url_query,\n   85      version_tuple,\n   86      xpath_with_ns,\n   87      xpath_element,\n   88      xpath_text,\n   89      xpath_attr,\n   90      render_table,\n   91      match_str,\n   92      parse_dfxp_time_expr,\n   93      dfxp2srt,\n   94      cli_option,\n   95      cli_valueless_option,\n   96      cli_bool_option,\n   97      parse_codecs,\n   98  )\n   99  from youtube_dl.compat import (\n  100      compat_chr,\n  101      compat_etree_fromstring,\n  102      compat_getenv,\n  103      compat_os_name,\n  104      compat_setenv,\n  105      compat_urlparse,\n  106      compat_parse_qs,\n  107  )\n  108  \n  109  \n  110  class TestUtil(unittest.TestCase):\n  111      def test_timeconvert(self):\n  112          self.assertTrue(timeconvert('') is None)\n  113          self.assertTrue(timeconvert('bougrg') is None)\n  114  \n  115      def test_sanitize_filename(self):\n  116          self.assertEqual(sanitize_filename('abc'), 'abc')\n  117          self.assertEqual(sanitize_filename('abc_d-e'), 'abc_d-e')\n  118  \n  119          self.assertEqual(sanitize_filename('123'), '123')\n  120  \n  121          self.assertEqual('abc_de', sanitize_filename('abc/de'))\n  122          self.assertFalse('/' in sanitize_filename('abc/de///'))\n  123  \n  124          self.assertEqual('abc_de', sanitize_filename('abc/<>\\\\*|de'))\n  125          self.assertEqual('xxx', sanitize_filename('xxx/<>\\\\*|'))\n  126          self.assertEqual('yes no', sanitize_filename('yes? no'))\n  127          self.assertEqual('this - that', sanitize_filename('this: that'))\n  128  \n  129          self.assertEqual(sanitize_filename('AT&T'), 'AT&T')\n  130          aumlaut = 'ä'\n  131          self.assertEqual(sanitize_filename(aumlaut), aumlaut)\n  132          tests = '\\u043a\\u0438\\u0440\\u0438\\u043b\\u043b\\u0438\\u0446\\u0430'\n  133          self.assertEqual(sanitize_filename(tests), tests)\n  134  \n  135          self.assertEqual(\n  136              sanitize_filename('New World record at 0:12:34'),\n  137              'New World record at 0_12_34')\n  138  \n  139          self.assertEqual(sanitize_filename('--gasdgf'), '_-gasdgf')\n  140          self.assertEqual(sanitize_filename('--gasdgf', is_id=True), '--gasdgf')\n  141          self.assertEqual(sanitize_filename('.gasdgf'), 'gasdgf')\n  142          self.assertEqual(sanitize_filename('.gasdgf', is_id=True), '.gasdgf')\n  143  \n  144          forbidden = '\"\\0\\\\/'\n  145          for fc in forbidden:\n  146              for fbc in forbidden:\n  147                  self.assertTrue(fbc not in sanitize_filename(fc))\n  148  \n  149      def test_sanitize_filename_restricted(self):\n  150          self.assertEqual(sanitize_filename('abc', restricted=True), 'abc')\n  151          self.assertEqual(sanitize_filename('abc_d-e', restricted=True), 'abc_d-e')\n  152  \n  153          self.assertEqual(sanitize_filename('123', restricted=True), '123')\n  154  \n  155          self.assertEqual('abc_de', sanitize_filename('abc/de', restricted=True))\n  156          self.assertFalse('/' in sanitize_filename('abc/de///', restricted=True))\n  157  \n  158          self.assertEqual('abc_de', sanitize_filename('abc/<>\\\\*|de', restricted=True))\n  159          self.assertEqual('xxx', sanitize_filename('xxx/<>\\\\*|', restricted=True))\n  160          self.assertEqual('yes_no', sanitize_filename('yes? no', restricted=True))\n  161          self.assertEqual('this_-_that', sanitize_filename('this: that', restricted=True))\n  162  \n  163          tests = 'aäb\\u4e2d\\u56fd\\u7684c'\n  164          self.assertEqual(sanitize_filename(tests, restricted=True), 'aab_c')\n  165          self.assertTrue(sanitize_filename('\\xf6', restricted=True) != '')  # No empty filename\n  166  \n  167          forbidden = '\"\\0\\\\/&!: \\'\\t\\n()[]{}$;`^,#'\n  168          for fc in forbidden:\n  169              for fbc in forbidden:\n  170                  self.assertTrue(fbc not in sanitize_filename(fc, restricted=True))\n  171  \n  172          # Handle a common case more neatly\n  173          self.assertEqual(sanitize_filename('\\u5927\\u58f0\\u5e26 - Song', restricted=True), 'Song')\n  174          self.assertEqual(sanitize_filename('\\u603b\\u7edf: Speech', restricted=True), 'Speech')\n  175          # .. but make sure the file name is never empty\n  176          self.assertTrue(sanitize_filename('-', restricted=True) != '')\n  177          self.assertTrue(sanitize_filename(':', restricted=True) != '')\n  178  \n  179          self.assertEqual(sanitize_filename(\n  180              'ÂÃÄÀÁÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖŐØŒÙÚÛÜŰÝÞßàáâãäåæçèéêëìíîïðñòóôõöőøœùúûüűýþÿ', restricted=True),\n  181              'AAAAAAAECEEEEIIIIDNOOOOOOOOEUUUUUYPssaaaaaaaeceeeeiiiionooooooooeuuuuuypy')\n  182  \n  183      def test_sanitize_ids(self):\n  184          self.assertEqual(sanitize_filename('_n_cd26wFpw', is_id=True), '_n_cd26wFpw')\n  185          self.assertEqual(sanitize_filename('_BD_eEpuzXw', is_id=True), '_BD_eEpuzXw')\n  186          self.assertEqual(sanitize_filename('N0Y__7-UOdI', is_id=True), 'N0Y__7-UOdI')\n  187  \n  188      def test_sanitize_path(self):\n  189          if sys.platform != 'win32':\n  190              return\n  191  \n  192          self.assertEqual(sanitize_path('abc'), 'abc')\n  193          self.assertEqual(sanitize_path('abc/def'), 'abc\\\\def')\n  194          self.assertEqual(sanitize_path('abc\\\\def'), 'abc\\\\def')\n  195          self.assertEqual(sanitize_path('abc|def'), 'abc#def')\n  196          self.assertEqual(sanitize_path('<>:\"|?*'), '#######')\n  197          self.assertEqual(sanitize_path('C:/abc/def'), 'C:\\\\abc\\\\def')\n  198          self.assertEqual(sanitize_path('C?:/abc/def'), 'C##\\\\abc\\\\def')\n  199  \n  200          self.assertEqual(sanitize_path('\\\\\\\\?\\\\UNC\\\\ComputerName\\\\abc'), '\\\\\\\\?\\\\UNC\\\\ComputerName\\\\abc')\n  201          self.assertEqual(sanitize_path('\\\\\\\\?\\\\UNC/ComputerName/abc'), '\\\\\\\\?\\\\UNC\\\\ComputerName\\\\abc')\n  202  \n  203          self.assertEqual(sanitize_path('\\\\\\\\?\\\\C:\\\\abc'), '\\\\\\\\?\\\\C:\\\\abc')\n  204          self.assertEqual(sanitize_path('\\\\\\\\?\\\\C:/abc'), '\\\\\\\\?\\\\C:\\\\abc')\n  205          self.assertEqual(sanitize_path('\\\\\\\\?\\\\C:\\\\ab?c\\\\de:f'), '\\\\\\\\?\\\\C:\\\\ab#c\\\\de#f')\n  206          self.assertEqual(sanitize_path('\\\\\\\\?\\\\C:\\\\abc'), '\\\\\\\\?\\\\C:\\\\abc')\n  207  \n  208          self.assertEqual(\n  209              sanitize_path('youtube/%(uploader)s/%(autonumber)s-%(title)s-%(upload_date)s.%(ext)s'),\n  210              'youtube\\\\%(uploader)s\\\\%(autonumber)s-%(title)s-%(upload_date)s.%(ext)s')\n  211  \n  212          self.assertEqual(\n  213              sanitize_path('youtube/TheWreckingYard ./00001-Not bad, Especially for Free! (1987 Yamaha 700)-20141116.mp4.part'),\n  214              'youtube\\\\TheWreckingYard #\\\\00001-Not bad, Especially for Free! (1987 Yamaha 700)-20141116.mp4.part')\n  215          self.assertEqual(sanitize_path('abc/def...'), 'abc\\\\def..#')\n  216          self.assertEqual(sanitize_path('abc.../def'), 'abc..#\\\\def')\n  217          self.assertEqual(sanitize_path('abc.../def...'), 'abc..#\\\\def..#')\n  218  \n  219          self.assertEqual(sanitize_path('../abc'), '..\\\\abc')\n  220          self.assertEqual(sanitize_path('../../abc'), '..\\\\..\\\\abc')\n... (1327 lines total, showing 1-220)",
+     "duration_s": 0.001,
+     "ref": "test/test_utils.py:1-220",
+     "rationale": "Need to see the exact assertions in test_match_str to know which negative case fails and how match_str is imported/called.",
+     "prediction": "If H1 is true, the first failing assertion will be a '!field' case where the field is truthy, and match_str will be imported from youtube_dl.utils.",
+     "hypothesis_id": "H1",
+     "round": 1
+    },
+    {
+     "tool": "run_tests",
+     "args": {},
+     "ok": false,
+     "output": "$ python -m unittest -q test.test_utils.TestUtil.test_match_str\nexit_code=1 duration=2.04s\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\test\\test_utils.py\", line 1076, in test_match_str\n    self.assertFalse(match_str('is_live', {'is_live': False}))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+     "duration_s": 2.039,
+     "ref": "python -m unittest -q test.test_utils.TestUtil.test_match_str",
+     "rationale": "Re-running the failing test gives the exact failing assertion line and traceback, discriminating among H1-H4.",
+     "prediction": "If H1 is true, the traceback will point to a '!is_live' or '!title' assertion line in test_match_str.",
+     "hypothesis_id": "H1",
+     "round": 1
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 13.6,
+   "summary": "round 1: H1=contradicted, H2=untested, H3=untested, H4=revised",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The negation handling in match_str is inverted or missing, so '!is_live' / '!title' / '!x' queries return True when the field is truthy, causing the first failing negative assertion.",
+     "mechanism": "match_str parses a leading '!' to negate the result of the remaining match. If the negation flag is applied incorrectly (e.g. not applied, or applied to the wrong branch), then '!is_live' with {'is_live': True} evaluates the inner 'is_live' as True and returns True instead of False, producing 'AssertionError: True is not false'.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.55,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and trace the '!' branch; run a small probe calling match_str('!is_live', {'is_live': True}) and match_str('!title', {'title': ''}) to see which returns True.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E5"
+     ],
+     "reasoning": "E5 shows the actual failing assertion is line 1076: assertFalse(match_str('is_live', {'is_live': False})) — a bare field name with a False value, not a negation case. H1 predicted a '!field' failure; that is not what fails. The negation handling is not implicated by the observed failure."
+    },
+    {
+     "id": "H2",
+     "statement": "The string-equality/inequality comparison for '=' and '!=' is broken (e.g. '!=' treated as '=' or substring matching), so 'y!=foobar42' returns True for {'y': 'foobar42'}.",
+     "mechanism": "If the operator parser mis-splits '!=' or falls through to a plain equality/substring check, 'y!=foobar42' with {'y': 'foobar42'} would match and return True, violating the assertFalse. This is a structurally different fault (operator parsing rather than negation).",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Probe match_str('y!=foobar42', {'y': 'foobar42'}) and match_str('y=a212', {'y': 'foobar42'}); inspect the operator-splitting regex/logic in match_str.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": [],
+     "reasoning": "The test fails earlier at line 1076 before reaching the '=' / '!=' assertions, so the string-equality path is not exercised by the observed failure. Cannot be confirmed or refuted from available evidence."
+    },
+    {
+     "id": "H3",
+     "statement": "The numeric comparison path mishandles the '>0' / '>2K' / range cases, e.g. treating missing or zero values as satisfying '>0', so 'x>0' with {'x': 0} or {} returns True.",
+     "mechanism": "If the comparison operator parsing or the '?'-optional / K-suffix handling is wrong, a strict '>' could be evaluated as '>=' or a missing key could default to a value that passes, making 'x>0' with {'x': 0} return True and failing the assertFalse.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.15,
+     "check": "Probe match_str('x>0', {'x': 0}), match_str('x>0', {}), and match_str('x>2K', {'x': 1200}); inspect the numeric branch of match_str.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": [],
+     "reasoning": "The numeric comparison assertions (x>0, x>2K, ranges) occur earlier in the test but the failure is at line 1076, meaning those earlier assertions passed. So the numeric path is not the cause of this failure, though H3's specific claims are not directly confirmed."
+    },
+    {
+     "id": "H4",
+     "statement": "The truthiness check for bare field names treats empty strings as truthy (or uses key presence rather than value truthiness), so 'title' with {'title': ''} returns True and '!title' with {'title': ''} returns False.",
+     "mechanism": "If the bare-key branch checks 'key in info_dict' instead of bool(info_dict.get(key)), then {'title': ''} passes 'title' (should be True per test, so this alone is fine) but '!title' would then be False, matching the assertFalse — however combined with a broken negation this could flip. More directly, if presence-based logic is used, '!is_live' with {} would be False instead of True, failing a different assertion.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Probe match_str('!is_live', {}) and match_str('!title', {'title': ''}); inspect whether the bare-key branch uses 'in' or bool(get()).",
+     "status": "revised",
+     "evidence_for": [
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E5 shows the failure is a bare-field truthiness check: match_str('is_live', {'is_live': False}) returns True when it should be False. This is consistent with the bare-field truthiness path treating a False value as truthy (or using key presence rather than value truthiness). H4's mechanism (truthiness of bare field names) is correct but its specific example (empty string) is not the observed case; the observed case is a boolean False value. Revise to reflect the boolean-False case.",
+     "revised_statement": "The bare-field truthiness check in match_str treats a present-but-falsy value (e.g. boolean False) as satisfying the filter, so match_str('is_live', {'is_live': False}) returns True instead of False."
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 17.75,
+   "summary": "round 2: inspect_file(ok), run_python(ok)",
+   "tool_calls": [
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "youtube_dl/utils.py",
+      "start_line": 2593,
+      "end_line": 2680
+     },
+     "ok": true,
+     "output": " 2593  def match_str(filter_str, dct):\n 2594      \"\"\" Filter a dictionary with a simple string syntax. Returns True (=passes filter) or false \"\"\"\n 2595  \n 2596      return all(\n 2597          _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\n 2598  \n 2599  \n 2600  def match_filter_func(filter_str):\n 2601      def _match_func(info_dict):\n 2602          if match_str(filter_str, info_dict):\n 2603              return None\n 2604          else:\n 2605              video_title = info_dict.get('title', info_dict.get('id', 'video'))\n 2606              return '%s does not pass filter %s, skipping ..' % (video_title, filter_str)\n 2607      return _match_func\n 2608  \n 2609  \n 2610  def parse_dfxp_time_expr(time_expr):\n 2611      if not time_expr:\n 2612          return\n 2613  \n 2614      mobj = re.match(r'^(?P<time_offset>\\d+(?:\\.\\d+)?)s?$', time_expr)\n 2615      if mobj:\n 2616          return float(mobj.group('time_offset'))\n 2617  \n 2618      mobj = re.match(r'^(\\d+):(\\d\\d):(\\d\\d(?:(?:\\.|:)\\d+)?)$', time_expr)\n 2619      if mobj:\n 2620          return 3600 * int(mobj.group(1)) + 60 * int(mobj.group(2)) + float(mobj.group(3).replace(':', '.'))\n 2621  \n 2622  \n 2623  def srt_subtitles_timecode(seconds):\n 2624      return '%02d:%02d:%02d,%03d' % (seconds / 3600, (seconds % 3600) / 60, seconds % 60, (seconds % 1) * 1000)\n 2625  \n 2626  \n 2627  def dfxp2srt(dfxp_data):\n 2628      '''\n 2629      @param dfxp_data A bytes-like object containing DFXP data\n 2630      @returns A unicode object containing converted SRT data\n 2631      '''\n 2632      LEGACY_NAMESPACES = (\n 2633          (b'http://www.w3.org/ns/ttml', [\n 2634              b'http://www.w3.org/2004/11/ttaf1',\n 2635              b'http://www.w3.org/2006/04/ttaf1',\n 2636              b'http://www.w3.org/2006/10/ttaf1',\n 2637          ]),\n 2638          (b'http://www.w3.org/ns/ttml#styling', [\n 2639              b'http://www.w3.org/ns/ttml#style',\n 2640          ]),\n 2641      )\n 2642  \n 2643      SUPPORTED_STYLING = [\n 2644          'color',\n 2645          'fontFamily',\n 2646          'fontSize',\n 2647          'fontStyle',\n 2648          'fontWeight',\n 2649          'textDecoration'\n 2650      ]\n 2651  \n 2652      _x = functools.partial(xpath_with_ns, ns_map={\n 2653          'ttml': 'http://www.w3.org/ns/ttml',\n 2654          'tts': 'http://www.w3.org/ns/ttml#styling',\n 2655      })\n 2656  \n 2657      styles = {}\n 2658      default_style = {}\n 2659  \n 2660      class TTMLPElementParser(object):\n 2661          _out = ''\n 2662          _unclosed_elements = []\n 2663          _applied_styles = []\n 2664  \n 2665          def start(self, tag, attrib):\n 2666              if tag in (_x('ttml:br'), 'br'):\n 2667                  self._out += '\\n'\n 2668              else:\n 2669                  unclosed_elements = []\n 2670                  style = {}\n 2671                  element_style_id = attrib.get('style')\n 2672                  if default_style:\n 2673                      style.update(default_style)\n 2674                  if element_style_id:\n 2675                      style.update(styles.get(element_style_id, {}))\n 2676                  for prop in SUPPORTED_STYLING:\n 2677                      prop_val = attrib.get(_x('tts:' + prop))\n 2678                      if prop_val:\n 2679                          style[prop] = prop_val\n 2680                  if style:\n... (3887 lines total, showing 2593-2680)",
+     "duration_s": 0.002,
+     "ref": "youtube_dl/utils.py:2593-2680",
+     "rationale": "The failing assertion is match_str('is_live', {'is_live': False}) returning True. This is a bare-field truthiness check, not negation (H1) nor numeric (H3) nor '=' (H2). Reading the actual match_str implementation will reveal how bare field names are evaluated.",
+     "prediction": "If H4 is true, the bare-field branch checks key presence (e.g. 'field in dct') rather than value truthiness, so {'is_live': False} returns True.",
+     "hypothesis_id": "H4",
+     "round": 2
+    },
+    {
+     "tool": "run_python",
+     "args": {
+      "code": "from youtube_dl.utils import match_str\nprint('is_live False:', match_str('is_live', {'is_live': False}))\nprint('is_live True:', match_str('is_live', {'is_live': True}))\nprint('!is_live True:', match_str('!is_live', {'is_live': True}))\nprint('!is_live False:', match_str('!is_live', {'is_live': False}))\nprint('title empty:', match_str('title', {'title': ''}))\nprint('x>0 x=0:', match_str('x>0', {'x': 0}))\nprint('y!=foobar42:', match_str('y!=foobar42', {'y': 'foobar42'}))"
+     },
+     "ok": true,
+     "output": "is_live False: True\nis_live True: True\n!is_live True: False\n!is_live False: False\ntitle empty: True\nx>0 x=0: False\ny!=foobar42: False\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+     "duration_s": 1.813,
+     "ref": "",
+     "rationale": "Probe actual behaviour across bare-field, negation, numeric and inequality cases to see which branch is broken and discriminate H1/H2/H3/H4.",
+     "prediction": "If H4 is true, 'is_live' with False returns True and 'title' with '' returns True, while negation/numeric/inequality cases behave correctly.",
+     "hypothesis_id": "H4",
+     "round": 2
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 20.24,
+   "summary": "round 2: H1=contradicted, H2=contradicted, H3=contradicted, H4=supported — done",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The negation handling in match_str is inverted or missing, so '!is_live' / '!title' / '!x' queries return True when the field is truthy, causing the first failing negative assertion.",
+     "mechanism": "match_str parses a leading '!' to negate the result of the remaining match. If the negation flag is applied incorrectly (e.g. not applied, or applied to the wrong branch), then '!is_live' with {'is_live': True} evaluates the inner 'is_live' as True and returns True instead of False, producing 'AssertionError: True is not false'.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.55,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and trace the '!' branch; run a small probe calling match_str('!is_live', {'is_live': True}) and match_str('!title', {'title': ''}) to see which returns True.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows '!is_live' with {'is_live': True} returns False and with {'is_live': False} returns False. Negation is not inverted in the way H1 predicts (it does not return True for truthy fields). The actual failure is the bare-field case, not negation."
+    },
+    {
+     "id": "H2",
+     "statement": "The string-equality/inequality comparison for '=' and '!=' is broken (e.g. '!=' treated as '=' or substring matching), so 'y!=foobar42' returns True for {'y': 'foobar42'}.",
+     "mechanism": "If the operator parser mis-splits '!=' or falls through to a plain equality/substring check, 'y!=foobar42' with {'y': 'foobar42'} would match and return True, violating the assertFalse. This is a structurally different fault (operator parsing rather than negation).",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Probe match_str('y!=foobar42', {'y': 'foobar42'}) and match_str('y=a212', {'y': 'foobar42'}); inspect the operator-splitting regex/logic in match_str.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows match_str('y!=foobar42', {'y': 'foobar42'}) returns False, which is the correct behaviour. The '!=' path is not broken."
+    },
+    {
+     "id": "H3",
+     "statement": "The numeric comparison path mishandles the '>0' / '>2K' / range cases, e.g. treating missing or zero values as satisfying '>0', so 'x>0' with {'x': 0} or {} returns True.",
+     "mechanism": "If the comparison operator parsing or the '?'-optional / K-suffix handling is wrong, a strict '>' could be evaluated as '>=' or a missing key could default to a value that passes, making 'x>0' with {'x': 0} return True and failing the assertFalse.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.15,
+     "check": "Probe match_str('x>0', {'x': 0}), match_str('x>0', {}), and match_str('x>2K', {'x': 1200}); inspect the numeric branch of match_str.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows match_str('x>0', {'x': 0}) returns False, the correct behaviour. The numeric comparison path is not the source of the failure."
+    },
+    {
+     "id": "H4",
+     "statement": "The truthiness check for bare field names treats empty strings as truthy (or uses key presence rather than value truthiness), so 'title' with {'title': ''} returns True and '!title' with {'title': ''} returns False.",
+     "mechanism": "If the bare-key branch checks 'key in info_dict' instead of bool(info_dict.get(key)), then {'title': ''} passes 'title' (should be True per test, so this alone is fine) but '!title' would then be False, matching the assertFalse — however combined with a broken negation this could flip. More directly, if presence-based logic is used, '!is_live' with {} would be False instead of True, failing a different assertion.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Probe match_str('!is_live', {}) and match_str('!title', {'title': ''}); inspect whether the bare-key branch uses 'in' or bool(get()).",
+     "status": "supported",
+     "evidence_for": [
+      "E6",
+      "E7"
+     ],
+     "evidence_against": [],
+     "reasoning": "E7 directly confirms the predicted behaviour: match_str('is_live', {'is_live': False}) returns True and match_str('title', {'title': ''}) returns True, while negation, numeric, and inequality cases behave correctly. E6 shows match_str delegates to _match_one (not shown in the inspected range), so the bare-field branch is where the truthiness check is wrong. The failing assertion 'is_live' with {'is_live': False} returning True matches H4's mechanism (key presence / non-truthiness check rather than value truthiness).",
+     "revised_statement": "The bare-field truthiness check in match_str treats a present-but-falsy value (e.g. boolean False) as satisfying the filter, so match_str('is_live', {'is_live': False}) returns True instead of False."
+    }
+   ]
+  },
+  {
+   "node": "write_report",
+   "t": 23.05,
+   "summary": "youtube_dl/utils.py::_match_one (confidence 0.7)",
+   "report": {
+    "fault_location": {
+     "file": "youtube_dl/utils.py",
+     "function": "_match_one",
+     "line_range": "unknown"
+    },
+    "failure_mechanism": "The bare-field truthiness branch of the filter matcher treats a present-but-falsy value (e.g. False, None, empty string) as passing, so 'is_live' with {'is_live': False} returns True instead of False. The probe confirms this: 'is_live' returns True for both True and False values, and 'title' returns True for an empty string, while negation ('!is_live') returns False for both True and False. This indicates the check is based on key presence or a non-truthiness comparison rather than the value's truthiness, producing the observed 'True is not false' failure at the 'is_live' False assertion.",
+    "evidence": [
+     {
+      "evidence_id": "E5",
+      "claim": "The failing assertion is match_str('is_live', {'is_live': False}) returning True, with the traceback pointing at test_utils.py line 1076."
+     },
+     {
+      "evidence_id": "E7",
+      "claim": "Probe shows 'is_live' returns True for both True and False values, 'title' returns True for an empty string, and '!is_live' returns False for both True and False, isolating the bare-field truthiness handling."
+     },
+     {
+      "evidence_id": "E6",
+      "claim": "match_str delegates each '&'-separated part to _match_one, so the fault lies in _match_one's per-field evaluation rather than in match_str itself."
+     },
+     {
+      "evidence_id": "E3",
+      "claim": "match_str is defined at youtube_dl/utils.py:2593, confirming the location of the filter logic."
+     }
+    ],
+    "uncertainty": {
+     "summary": "The exact code of _match_one was not inspected, so the precise faulty expression (key-presence check vs. inverted/incorrect truthiness test) is inferred from behavior only.",
+     "alternatives": [
+      "_match_one uses 'field in dct' (key presence) instead of dct.get(field) truthiness for bare field names.",
+      "_match_one compares the value against a string form (e.g. str(value)) causing False to be treated as non-empty/truthy.",
+      "The negation path is also affected, but the primary failing assertion is the non-negated 'is_live' False case."
+     ],
+     "unverified": [
+      "The actual source lines of _match_one were not read.",
+      "Whether other assertions in test_match_str (numeric, string equality) also fail after the first failure, since unittest stops at the first failing assertion.",
+      "Whether the reference fix changed only the bare-field truthiness branch."
+     ]
+    },
+    "confidence": 0.7
+   }
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:44:37",
+ "bug_report": "# Failing test report: youtube-dl bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_match_str` -> FAILED (exit code 1, 3.0s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:1045\n    def test_match_str(self):\n        self.assertRaises(ValueError, match_str, 'xy>foobar', {})\n        self.assertFalse(match_str('xy', {'x': 1200}))\n        self.assertTrue(match_str('!xy', {'x': 1200}))\n        self.assertTrue(match_str('x', {'x': 1200}))\n        self.assertFalse(match_str('!x', {'x': 1200}))\n        self.assertTrue(match_str('x', {'x': 0}))\n        self.assertFalse(match_str('x>0', {'x': 0}))\n        self.assertFalse(match_str('x>0', {}))\n        self.assertTrue(match_str('x>?0', {}))\n        self.assertTrue(match_str('x>1K', {'x': 1200}))\n        self.assertFalse(match_str('x>2K', {'x': 1200}))\n        self.assertTrue(match_str('x>=1200 & x < 1300', {'x': 1200}))\n        self.assertFalse(match_str('x>=1100 & x < 1200', {'x': 1200}))\n        self.assertFalse(match_str('y=a212', {'y': 'foobar42'}))\n        self.assertTrue(match_str('y=foobar42', {'y': 'foobar42'}))\n        self.assertFalse(match_str('y!=foobar42', {'y': 'foobar42'}))\n        self.assertTrue(match_str('y!=foobar2', {'y': 'foobar42'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 90, 'description': 'foo'}))\n        self.assertTrue(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'description': 'foo'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'dislike_count': 60, 'description': 'foo'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'dislike_count': 10}))\n        self.assertTrue(match_str('is_live', {'is_live': True}))\n        self.assertFalse(match_str('is_live', {'is_live': False}))\n        self.assertFalse(match_str('is_live', {'is_live': None}))\n        self.assertFalse(match_str('is_live', {}))\n        self.assertFalse(match_str('!is_live', {'is_live': True}))\n        self.assertTrue(match_str('!is_live', {'is_live': False}))\n        self.assertTrue(match_str('!is_live', {'is_live': None}))\n        self.assertTrue(match_str('!is_live', {}))\n        self.assertTrue(match_str('title', {'title': 'abc'}))\n        self.assertTrue(match_str('title', {'title': ''}))\n        self.assertFalse(match_str('!title', {'title': 'abc'}))\n        self.assertFalse(match_str('!title', {'title': ''}))\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_match_str`\n\n```\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (failures=1)\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

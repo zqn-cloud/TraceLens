@@ -1,0 +1,90 @@
+{
+ "case_id": "thefuck-2",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/utils.py",
+   "function": "get_all_executables",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "get_all_executables() splits the PATH environment variable on the wrong separator (or uses os.pathsep incorrectly) so that on Windows-style paths like 'C:\\\\foo;C:\\\\bar;...' it splits on ':' rather than ';'. The mock call list shows Path was called with 'C', '\\\\foo;C', '\\\\bar;C', '\\\\baz;C', '\\\\foo\\\\bar' — i.e. the string was split at each colon, leaving the semicolons embedded in the segments. The test expects splitting on ';' to yield 'C:\\\\foo', 'C:\\\\bar', etc. The fix is to split PATH using os.pathsep (which the os_environ_pathsep fixture sets to ';' for this parametrization) instead of a hardcoded ':' or os.sep.",
+  "evidence": [
+   {
+    "evidence_id": "E1",
+    "claim": "The repository contains thefuck/utils.py (implied by the source map listing and the test importing get_all_executables from thefuck.utils), which is where get_all_executables is defined."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The actual source of get_all_executables was not provided in the retrieved evidence, so the exact line and the precise separator expression are inferred from the mock call pattern rather than observed directly.",
+   "alternatives": [
+    "get_all_executables may use os.pathsep but the os_environ_pathsep fixture fails to set it correctly on this platform",
+    "The function may split on os.sep or a hardcoded ':' instead of os.pathsep",
+    "The function may iterate over PATH entries but pass the wrong variable to Path()"
+   ],
+   "unverified": [
+    "The exact implementation of get_all_executables in thefuck/utils.py",
+    "Whether the os_environ_pathsep fixture correctly patches os.pathsep",
+    "Whether the reference fix changed the split separator or the fixture"
+   ]
+  },
+  "confidence": 0.75
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".github/ISSUE_TEMPLATE.md\n.gitignore\n.pytest_cache/.gitignore\n.pytest_cache/CACHEDIR.TAG\n.pytest_cache/README.md\n.pytest_cache/v/cache/lastfailed\n.pytest_cache/v/cache/nodeids\n.pytest_cache/v/cache/stepwise\n.travis.yml\nappveyor.yml\nCONTRIBUTING.md\nfastentrypoints.py\ninstall.sh\nLICENSE.md\nMANIFEST.in\nREADME.md\nrelease.py\nrequirements.txt\nsetup.cfg\nsetup.py\nsnapcraft.yaml\ntests/__init__.py\ntests/conftest.py\ntests/entrypoints/__init__.py\ntests/entrypoints/test_alias.py\ntests/entrypoints/test_fix_command.py\ntests/entrypoints/test_not_configured.py\ntests/functional/__init__.py\ntests/functional/plots.py\ntests/functional/test_bash.py\ntests/functional/test_fish.py\ntests/functional/test_tcsh.py\ntests/functional/test_zsh.py\ntests/output_readers/test_rerun.py\ntests/rules/__init__.py\ntests/rules/test_adb_unknown_command.py\ntests/rules/test_ag_literal.py\ntests/rules/test_apt_get.py\ntests/rules/test_apt_get_search.py\ntests/rules/test_apt_invalid_operation.py\ntests/rules/test_apt_list_upgradable.py\ntests/rules/test_apt_upgrade.py\ntests/rules/test_aws_cli.py\ntests/rules/test_az_cli.py\ntests/rules/test_brew_cask_dependency.py\ntests/rules/test_brew_install.py\ntests/rules/test_brew_link.py\ntests/rules/test_brew_reinstall.py\ntests/rules/test_brew_uninstall.py\ntests/rules/test_brew_unknown_command.py\ntests/rules/test_brew_update_formula.py\ntests/rules/test_cargo_no_command.py\ntests/rules/test_cat_dir.py\ntests/rules/test_cd_correction.py\ntests/rules/test_cd_mkdir.py\ntests/rules/test_cd_parent.py\ntests/rules/test_chmod_x.py\ntests/rules/test_composer_not_command.py\ntests/rules/test_cp_omitting_directory.py\ntests/rules/test_dirty_untar.py\ntests/rules/test_dirty_unzip.py\ntests/rules/test_django_south_ghost.py\ntests/rules/test_django_south_merge.py\ntests/rules/test_dnf_no_such_command.py\ntests/rules/test_docker_login.py\ntests/rules/test_docker_not_command.py\ntests/rules/test_dry.py\ntests/rules/test_fab_command_not_found.py\ntests/rules/test_fix_alt_space.py\ntests/rules/test_fix_file.py\ntests/rules/test_gem_unknown_command.py\ntests/rules/test_git_add.py\ntests/rules/test_git_add_force.py\ntests/rules/test_git_bisect_usage.py\ntests/rules/test_git_branch_delete.py\ntests/rules/test_git_branch_exists.py\ntests/rules/test_git_branch_list.py\ntests/rules/test_git_checkout.py\ntests/rules/test_git_commit_amend.py\ntests/rules/test_git_commit_reset.py\ntests/rules/test_git_diff_no_index.py\ntests/rules/test_git_diff_staged.py\ntests/rules/test_git_fix_stash.py\ntests/rules/test_git_flag_after_filename.py\ntests/rules/test_git_help_aliased.py\ntests/rules/test_git_merge.py\ntests/rules/test_git_merge_unrelated.py\ntests/rules/test_git_not_command.py\ntests/rules/test_git_pull.py\ntests/rules/test_git_pull_clone.py\ntests/rules/test_git_pull_uncommitted_changes.py\ntests/rules/test_git_pull_unstaged_changes.py\ntests/rules/test_git_push.py\ntests/rules/test_git_push_different_branch_names.py\ntests/rules/test_git_push_force.py\ntests/rules/test_git_push_pull.py\ntests/rules/test_git_push_without_commits.py\ntests/rules/test_git_rebase_merge_dir.py\ntests/rules/test_git_rebase_no_changes.py\ntests/rules/test_git_remote_delete.py\ntests/rules/test_git_remote_seturl_add.py\ntests/rules/test_git_rm_local_modifications.py\ntests/rules/test_git_rm_recursive.py\ntests/rules/test_git_rm_staged.py\ntests/rules/test_git_stash.py\ntests/rules/test_git_stash_pop.py\ntests/rules/test_git_tag_force.py\ntests/rules/test_git_two_dashes.py\ntests/rules/test_go_run.py\ntests/rules/test_gradle_not_task.py\ntests/rules/test_gradle_wrapper.py\ntests/rules/test_grep_arguments_order.py\ntests/rules/test_grep_recursive.py\ntests/rules/test_grunt_task_not_found.py\ntests/rules/test_gulp_not_task.py\ntests/rules/test_has_exists_script.py\ntests/rules/test_heroku_multiple_apps.py\ntests/rules/test_heroku_not_command.py\ntests/rules/test_history.py\ntests/rules/test_hostscli.py\ntests/rules/test_ifconfig_device_not_found.py\ntests/rules/test_java.py\ntests/rules/test_javac.py\ntests/rules/test_lein_not_task.py\ntests/rules/test_ln_no_hard_link.py\ntests/rules/test_ln_s_order.py\ntests/rules/test_long_form_help.py\ntests/rules/test_ls_all.py\ntests/rules/test_ls_lah.py\ntests/rules/test_man.py\ntests/rules/test_man_no_space.py\ntests/rules/test_mercurial.py\ntests/rules/test_missing_space_before_subcommand.py\ntests/rules/test_mkdir_p.py\ntests/rules/test_mvn_no_command.py\ntests/rules/test_mvn_unknown_lifecycle_phase.py\ntests/rules/test_no_command.py\ntests/rules/test_no_such_file.py\ntests/rules/test_npm_missing_script.py\ntests/rules/test_npm_run_script.py\ntests/rules/test_npm_wrong_command.py\ntests/rules/test_open.py\ntests/rules/test_pacman.py\ntests/rules/test_pacman_not_found.py\ntests/rules/test_path_from_history.py\ntests/rules/test_php_s.py\ntests/rules/test_pip_install.py\ntests/rules/test_pip_unknown_command.py\ntests/rules/test_port_already_in_use.py\ntests/rules/test_prove_recursively.py\ntests/rules/test_python_command.py\ntests/rules/test_python_execute.py\ntests/rules/test_quotation_marks.py\ntests/rules/test_react_native_command_un",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 1,
+  "valid_citations": 1,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 3269,
+  "completion_tokens": 450,
+  "total_tokens": 3719,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3269,
+    "completion_tokens": 450,
+    "latency_s": 2.61,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.7,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "1 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 2.68,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:34",
+ "bug_report": "# Failing test report: thefuck bug #2\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest tests/test_utils.py::test_get_all_executables_pathsep` -> FAILED (exit code 1, 2.4s)\n\n## Failing test source\n\n```python\n# tests\\test_utils.py:91\ndef test_get_all_executables_pathsep(path, pathsep):\n    with patch('thefuck.utils.Path') as Path_mock:\n        get_all_executables()\n        Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\n```\n\n## Output of `pytest tests/test_utils.py::test_get_all_executables_pathsep`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-2\nplugins: mock-3.1.0\ncollected 2 items\n\ntests\\test_utils.py .F                                                   [100%]\n\n================================== FAILURES ===================================\n_ test_get_all_executables_pathsep[C:\\\\\\\\foo;C:\\\\\\\\bar;C:\\\\\\\\baz;C:\\\\\\\\foo\\\\\\\\bar-;] _\n\npath = 'C:\\\\\\\\foo;C:\\\\\\\\bar;C:\\\\\\\\baz;C:\\\\\\\\foo\\\\\\\\bar', pathsep = ';'\n\n    @pytest.mark.usefixtures('no_memoize', 'os_environ_pathsep')\n    @pytest.mark.parametrize('path, pathsep', [\n        ('/foo:/bar:/baz:/foo/bar', ':'),\n        (r'C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar', ';')])\n    def test_get_all_executables_pathsep(path, pathsep):\n        with patch('thefuck.utils.Path') as Path_mock:\n            get_all_executables()\n>           Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\n\ntests\\test_utils.py:94: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <MagicMock name='Path' id='2340210100448'>\ncalls = [call('C:\\\\\\\\foo'), call('C:\\\\\\\\bar'), call('C:\\\\\\\\baz'), call('C:\\\\\\\\foo\\\\\\\\bar')]\nany_order = True\n\n    def assert_has_calls(self, calls, any_order=False):\n        \"\"\"assert the mock has been called with the specified calls.\n        The `mock_calls` list is checked for the calls.\n    \n        If `any_order` is False (the default) then the calls must be\n        sequential. There can be extra calls before or after the\n        specified calls.\n    \n        If `any_order` is True then the calls can be in any order, but\n        they must all appear in `mock_calls`.\"\"\"\n        expected = [self._call_matcher(c) for c in calls]\n        cause = next((e for e in expected if isinstance(e, Exception)), None)\n        all_calls = _CallList(self._call_matcher(c) for c in self.mock_calls)\n        if not any_order:\n            if expected not in all_calls:\n                if cause is None:\n                    problem = 'Calls not found.'\n                else:\n                    problem = ('Error processing expected calls.\\n'\n                               'Errors: {}').format(\n                                   [e if isinstance(e, Exception) else None\n                                    for e in expected])\n                raise AssertionError(\n                    f'{problem}\\n'\n                    f'Expected: {_CallList(calls)}'\n                    f'{self._calls_repr(prefix=\"Actual\").rstrip(\".\")}'\n                ) from cause\n            return\n    \n        all_calls = list(all_calls)\n    \n        not_found = []\n        for kall in expected:\n            try:\n                all_calls.remove(kall)\n            except ValueError:\n                not_found.append(kall)\n        if not_found:\n>           raise AssertionError(\n                '%r does not contain all of %r in its call list, '\n                'found %r instead' % (self._mock_name or 'mock',\n                                      tuple(not_found), all_calls)\n            ) from cause\nE           AssertionError: 'Path' does not contain all of (call('C:\\\\\\\\foo'), call('C:\\\\\\\\bar'), call('C:\\\\\\\\baz'), call('C:\\\\\\\\foo\\\\\\\\bar')) in its call list, found [call('C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\foo;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\bar;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\baz;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\foo\\\\\\\\bar'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__()] instead\n\n..\\..\\venvs\\thefuck-2\\lib\\site-packages\\mock\\mock.py:967: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_utils.py::test_get_all_executables_pathsep[C:\\\\\\\\foo;C:\\\\\\\\bar;C:\\\\\\\\baz;C:\\\\\\\\foo\\\\\\\\bar-;]\n========================= 1 failed, 1 passed in 0.47s =========================\n```\n",
+ "attempts": 1
+}

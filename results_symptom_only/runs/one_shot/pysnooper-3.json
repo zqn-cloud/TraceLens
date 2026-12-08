@@ -1,0 +1,86 @@
+{
+ "case_id": "pysnooper-3",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "pysnooper/pysnooper.py",
+   "function": "snoop",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The snoop decorator's file-output path handling references a variable named `output_path` that is never defined (or was renamed/removed during a refactor), so when snoop is called with a string path argument (as in test_file_output), evaluating the file-output branch raises NameError: name 'output_path' is not defined. Because the decorator is applied at definition time, the error surfaces during the test rather than producing the expected log file, causing the test to fail before any output assertions run.",
+  "evidence": [
+   {
+    "evidence_id": "report:traceback",
+    "claim": "The failure is a NameError: name 'output_path' is not defined, indicating a reference to an undefined local/global variable in the code path exercised by the test."
+   },
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test calls pysnooper.snoop(str(path)) with a string file path, so the failing code path is the file-output branch of snoop, which is where output_path is presumably referenced."
+   },
+   {
+    "evidence_id": "report:commands",
+    "claim": "Only test_file_output fails, while the report frames this as a regression against a reference fixed version, consistent with a broken/renamed variable in the file-output handling rather than a general decorator failure."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact file, function, and line where output_path is referenced cannot be confirmed without the source; the diagnosis assumes the NameError originates inside pysnooper's file-output handling rather than in the test or a helper.",
+   "alternatives": [
+    "The NameError originates in a helper function (e.g., a file-writing or path-normalization utility) called by snoop rather than in snoop itself.",
+    "The test or a test helper references output_path and the failure is in test code, not library code.",
+    "A partially applied refactor renamed output_path to something like log_file_path in one location but not another."
+   ],
+   "unverified": [
+    "The actual source line containing output_path",
+    "Whether output_path was previously a parameter or local variable in snoop",
+    "Whether any other tests exercise the same file-output path and pass"
+   ]
+  },
+  "confidence": 0.6
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 783,
+  "completion_tokens": 500,
+  "total_tokens": 1283,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 783,
+    "completion_tokens": 500,
+    "latency_s": 2.54,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.5,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:40:43",
+ "bug_report": "# Failing test report: PySnooper bug #3\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `pytest -q -s tests/test_pysnooper.py::test_file_output` -> FAILED (exit code 1, 1.72s)\n\n## Failing test source\n\n```python\n# tests\\test_pysnooper.py:174\ndef test_file_output():\n\n    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:\n        path = folder / 'foo.log'\n        @pysnooper.snoop(str(path))\n        def my_function(foo):\n            x = 7\n            y = 8\n            return y + x\n        result = my_function('baba')\n        assert result == 15\n        output = path.open().read()\n        assert_output(\n            output,\n            (\n                VariableEntry('foo', value_regex=\"u?'baba'\"),\n                CallEntry(),\n                LineEntry('x = 7'),\n                VariableEntry('x', '7'),\n                LineEntry('y = 8'),\n                VariableEntry('y', '8'),\n                LineEntry('return y + x'),\n                ReturnEntry('return y + x'),\n            )\n        )\n```\n\n## Output of `pytest -q -s tests/test_pysnooper.py::test_file_output`\n\n```\nF\n    E       NameError: name 'output_path' is not defined\nFAILED tests/test_pysnooper.py::test_file_output - NameError: name 'output_pa...\n1 failed in 0.45s\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

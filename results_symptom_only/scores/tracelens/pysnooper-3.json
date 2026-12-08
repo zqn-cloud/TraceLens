@@ -1,0 +1,43 @@
+{
+ "case_id": "pysnooper-3",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "pysnooper/pysnooper.py",
+  "candidate_function": "get_write_function",
+  "candidate_range": [
+   24,
+   27
+  ],
+  "gold_files": [
+   "pysnooper/pysnooper.py"
+  ],
+  "gold_functions": [
+   "get_write_function"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation (closure references undefined output_path instead of the output parameter) and explains the causal chain from opening the file via that undefined name to the observed NameError and test failure.",
+ "evidence_relevance": 3,
+ "evidence_reason": "",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names what remains unknown (whether the correct fix uses output directly or an intermediate local) and gives a plausible alternative (output_path = output before the closure).",
+ "groundedness": 1.0,
+ "total_citations": 6,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 13039,
+ "prompt_tokens": 10338,
+ "completion_tokens": 2701,
+ "tool_calls": 3,
+ "test_runs": 1,
+ "duration_s": 15.2
+}

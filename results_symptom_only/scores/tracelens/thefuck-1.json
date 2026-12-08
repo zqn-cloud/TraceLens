@@ -1,0 +1,43 @@
+{
+ "case_id": "thefuck-1",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "thefuck/rules/pip_unknown_command.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": [
+   14,
+   19
+  ],
+  "gold_files": [
+   "thefuck/rules/pip_unknown_command.py"
+  ],
+  "gold_functions": [
+   "match"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Pinpoints the [a-z]+ regex as the faulty operation and explains how non-matching 'un+install' leads to empty findall and then IndexError at [0].",
+ "evidence_relevance": 3,
+ "evidence_reason": "E6 shows the exact regex and indexing, E7 shows the failing parametrization with '+', E3 confirms output is passed verbatim, and E8 confirms the failing test; all directly bear on the location/mechanism.",
+ "uncertainty": 2,
+ "uncertainty_reason": "Names unknown exact intended fix and gives plausible alternatives, including second regex also failing and replace_argument behavior.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 18289,
+ "prompt_tokens": 15811,
+ "completion_tokens": 2478,
+ "tool_calls": 3,
+ "test_runs": 1,
+ "duration_s": 14.6
+}

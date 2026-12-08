@@ -1,0 +1,41 @@
+{
+ "case_id": "pysnooper-1",
+ "workflow": "one_shot",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 2,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "pysnooper/tracer.py",
+  "candidate_function": "",
+  "candidate_range": null,
+  "gold_files": [
+   "pysnooper/pycompat.py",
+   "pysnooper/tracer.py"
+  ],
+  "gold_functions": [
+   "get_source_from_frame"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis correctly identifies the faulty operation (log file written without UTF-8 encoding, using the platform default) and the causal chain: non-ASCII characters are encoded in a non-UTF-8 codec, producing invalid UTF-8 bytes, which raises UnicodeDecodeError when the test reads the log with encoding='utf-8'.",
+ "evidence_relevance": 1,
+ "evidence_reason": "At least one cited item, report:traceback, is explicitly marked as not existing; the diagnosis does not cite the actual output field. Although report:test_source and report:commands exist and are related, some cited evidence does not exist, lowering the score.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names what remains unknown (exact file/function and precise line) and offers plausible alternatives such as binary mode with locale encoding or a custom writer using locale encoding, plus unverified assumptions about the reference fix.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 8,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1406,
+ "prompt_tokens": 920,
+ "completion_tokens": 486,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.7
+}

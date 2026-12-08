@@ -1,0 +1,32 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+    <Box style={{ height: '84px', justifyContent: 'flex-end', paddingBottom: 8 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C' }}>Tools, budgets and retrieval</Text>
+    </Box>
+    <Box style={{ height: '1px', background: '#D6DCE5' }} />
+    <Box style={{ height: '576px', paddingTop: 20, paddingBottom: 16, gap: 20 }}>
+        <Box style={{ height: '300px', flexDirection: 'row', gap: 20 }}>
+            <Box style={{ width: 760, padding: '14px 18px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}>
+                <Table style={{ width: '100%', height: '100%' }} defaultTextStyle={{ fontSize: 17, textAlign: 'left', color: '#1A2230' }} defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }} cells={[[{text: 'Tool', textStyle: {bold: true, color: '#FFFFFF', fontSize: 18}, cellStyle: {background: {color: '#0E3F8C'} }}, {text: 'What it does', textStyle: {bold: true, color: '#FFFFFF', fontSize: 18}, cellStyle: {background: {color: '#0E3F8C'} }}, {text: 'Side effects', textStyle: {bold: true, color: '#FFFFFF', fontSize: 18}, cellStyle: {background: {color: '#0E3F8C'} }}], [{text: 'list_files', textStyle: {fontSize: 17, bold: true, color: '#1E4FA8'}, cellStyle: {} }, {text: 'Lists source files in the snapshot', textStyle: {fontSize: 17, textAlign: 'left'}, cellStyle: {} }, {text: 'none', textStyle: {fontSize: 17, textAlign: 'left', color: '#1A2230'}, cellStyle: {} }], [{text: 'inspect_file', textStyle: {fontSize: 17, bold: true, color: '#1E4FA8'}, cellStyle: {background: {color: '#F0F5FC'} }}, {text: 'Returns a line-numbered excerpt of one file', textStyle: {fontSize: 17, textAlign: 'left'}, cellStyle: {background: {color: '#F0F5FC'} }}, {text: 'none', textStyle: {fontSize: 17, textAlign: 'left', color: '#1A2230'}, cellStyle: {background: {color: '#F0F5FC'} }}], [{text: 'search_code', textStyle: {fontSize: 17, bold: true, color: '#1E4FA8'}, cellStyle: {} }, {text: 'Regular expression search over the snapshot, capped', textStyle: {fontSize: 17, textAlign: 'left'}, cellStyle: {} }, {text: 'none', textStyle: {fontSize: 17, textAlign: 'left', color: '#1A2230'}, cellStyle: {} }], [{text: 'find_symbol', textStyle: {fontSize: 17, bold: true, color: '#1E4FA8'}, cellStyle: {background: {color: '#F0F5FC'} }}, {text: 'Finds definitions with Python ast module', textStyle: {fontSize: 17, textAlign: 'left'}, cellStyle: {background: {color: '#F0F5FC'} }}, {text: 'none', textStyle: {fontSize: 17, textAlign: 'left', color: '#1A2230'}, cellStyle: {background: {color: '#F0F5FC'} }}], [{text: 'run_tests', textStyle: {fontSize: 17, bold: true, color: '#1E4FA8'}, cellStyle: {} }, {text: 'Re-runs the failing test command', textStyle: {fontSize: 17, textAlign: 'left'}, cellStyle: {} }, {text: 'runs the test suite in a subprocess', textStyle: {fontSize: 17, textAlign: 'left', color: '#D9534F'}, cellStyle: {} }], [{text: 'run_python', textStyle: {fontSize: 17, bold: true, color: '#1E4FA8'}, cellStyle: {background: {color: '#F0F5FC'} }}, {text: 'Runs a short probe in the case environment environment', textStyle: {fontSize: 17, textAlign: 'left'}, cellStyle: {background: {color: '#F0F5FC'} }}, {text: 'runs model-written code in a subprocess', textStyle: {fontSize: 17, textAlign: 'left', color: '#D9534F'}, cellStyle: {background: {color: '#F0F5FC'} }}]]} />
+            </Box>
+        <Box style={{ flex: 1, padding: '18px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>Budgets</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.42 }}>At most 6 rounds, 20 tool calls and 3 calls per round. A call repeated with the same arguments is not executed.</Text>
+        </Box>
+        </Box>
+        <Box style={{ height: '190px', flexDirection: 'row', gap: 20 }}>
+        <Box style={{ flex: 1, padding: '18px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>Deterministic initial retrieval</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.42 }}>Before the first hypothesis the harness retrieves the repository map, code around stack frames that point into the project, definitions of functions named on the stack, and the body of the failing test.</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '18px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>Fair baselines</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.42 }}>The same retrieval function feeds the one-shot baseline with retrieval, so the only difference between that baseline and TraceLens is the iterative loop.</Text>
+        </Box>
+        </Box>
+    </Box>
+    <Box style={{ height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#4A5568' }}>TraceLens · IERG 5050</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8' }}>7</Text>
+    </Box>
+</Slide>

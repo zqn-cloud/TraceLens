@@ -1,0 +1,43 @@
+{
+ "case_id": "pysnooper-3",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "pysnooper/pysnooper.py",
+  "candidate_function": "write",
+  "candidate_range": [
+   26,
+   26
+  ],
+  "gold_files": [
+   "pysnooper/pysnooper.py"
+  ],
+  "gold_functions": [
+   "get_write_function"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Correctly identifies the faulty operation: the write closure calls open(output_path, 'a') but output_path is not bound, causing NameError when the tracer emits output. The causal chain from unresolved name to failure is clear and matches the reference fix.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The single cited item is a repo map listing pysnooper/pysnooper.py and pysnooper/tracer.py. It exists and confirms the implicated files are present, but it is only indirectly related to the specific fault or mechanism.",
+ "uncertainty": 2,
+ "uncertainty_reason": "Names what remains unknown (exact parameter name and closure structure) and provides plausible alternatives such as module-level write or shadowing/renaming of output_path.",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 10,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1655,
+ "prompt_tokens": 1308,
+ "completion_tokens": 347,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.1
+}

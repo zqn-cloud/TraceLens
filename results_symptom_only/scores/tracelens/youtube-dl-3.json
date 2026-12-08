@@ -1,0 +1,43 @@
+{
+ "case_id": "youtube-dl-3",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "unescapeHTML",
+  "candidate_range": [
+   593,
+   599
+  ],
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "unescapeHTML"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Correctly identifies the faulty regex operation in unescapeHTML and explains the causal chain: the pattern r'&([^;]+;)' greedily captures 'a&quot;' as one entity body, _htmlentity_transform cannot decode it and returns it unchanged, so the expected inner '&quot;' is never decoded, producing the observed assertion failure.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited items are real and directly support the diagnosis: E2 shows the regex and unescapeHTML definition, E5 reproduces the failing behavior and confirms the greedy capture, E3 shows the exact failing assertion, and E6 locates _htmlentity_transform as the function receiving the captured body.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names specific unresolved points (exact replacement pattern, whether regex change alone passes all assertions, HTML5 entity coverage) and offers plausible alternatives such as a possible _htmlentity_transform prefix-handling issue.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 24261,
+ "prompt_tokens": 21442,
+ "completion_tokens": 2819,
+ "tool_calls": 2,
+ "test_runs": 0,
+ "duration_s": 16.7
+}

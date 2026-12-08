@@ -1,0 +1,43 @@
+{
+ "case_id": "youtube-dl-5",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "unified_timestamp",
+  "candidate_range": [
+   1116,
+   1118
+  ],
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "unified_timestamp"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis clearly identifies the faulty operation: calling .timetuple() on the tuple returned by email.utils.parsedate_tz, and explains the causal chain: no strptime format matches, fallback to parsedate_tz, then the invalid method call raises AttributeError.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The cited items exist but do not directly show the failing line. E3 shows the parsedate_tz fallback and tuple handling, but its content does not include the actual '.timetuple()' call at line 1118. E2 is truncated and does not show the failing assertion. They are therefore only indirectly related.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names concrete unknowns (which date_formats patterns fail, whether parsedate_tz returns None for some inputs) and offers plausible alternatives such as a missing format pattern, rather than merely hedging generically.",
+ "groundedness": 1.0,
+ "total_citations": 2,
+ "invalid_citations": [],
+ "total": 10,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 5141,
+ "prompt_tokens": 4653,
+ "completion_tokens": 488,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.7
+}

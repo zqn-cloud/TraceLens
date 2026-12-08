@@ -1,0 +1,45 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+    <Box style={{ height: '84px', justifyContent: 'flex-end', paddingBottom: 8 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C' }}>Why a one-shot diagnosis is not enough</Text>
+    </Box>
+    <Box style={{ height: '1px', background: '#D6DCE5' }} />
+    <Box style={{ height: '576px', flexDirection: 'row', gap: 40, paddingTop: 24, paddingBottom: 16 }}>
+        <Box style={{ flex: 1, gap: 18 }}>
+            <Text style={{ fontSize: 22, color: '#1A2230', lineHeight: 1.5 }}>
+                A model asked to explain a failure writes a fluent answer whether or not it is right. Nothing in the text shows which statements were checked against the code and which were guessed.
+            </Text>
+            <Text style={{ fontSize: 22, color: '#1A2230', lineHeight: 1.5 }}>
+                Engineers read the trace, open the code, form a hypothesis, run an experiment, and change their mind when the result disagrees. Those steps are what make the final explanation trustworthy.
+            </Text>
+            <Box style={{ padding: '20px 24px', background: '#E8EFF8', borderRadius: 8, gap: 10 }}>
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>Research question</Text>
+                <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.5 }}>
+                    Does an agent that must collect evidence before it may claim anything produce better root-cause diagnoses than the same model answering in one shot, and at what cost?
+                </Text>
+            </Box>
+        </Box>
+        <Box style={{ flex: 1, gap: 14, padding: '24px 28px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>A real one-shot answer (youtube-dl bug 1)</Text>
+            <Text style={{ fontSize: 17, color: '#4A5568' }}>Failing test: assertFalse(match_str('is_live', info)) with info['is_live'] = False</Text>
+            <Box style={{ padding: 16, background: '#FFFFFF', border: '1px solid #D6DCE5', borderLeft: '5px solid #D9534F', borderRadius: 6, gap: 8 }}>
+                <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.45 }}>
+                    The diagnosis claimed that <span style={{ fontWeight: 'bold' }}>match_str</span> uses truthiness and wrongly returns <span style={{ fontWeight: 'bold' }}>False</span> for a False value.
+                </Text>
+                <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.45 }}>
+                    It cited <span style={{ fontFamily: 'Consolas, monospace', color: '#D9534F' }}>report:traceback</span>, <span style={{ fontFamily: 'Consolas, monospace', color: '#D9534F' }}>report:test_source</span> and <span style={{ fontFamily: 'Consolas, monospace', color: '#D9534F' }}>report:commands_run</span>.
+                </Text>
+            </Box>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.45 }}>
+                The test output says the opposite: the function returned <span style={{ fontWeight: 'bold' }}>True</span>. The real fault is one level deeper, in <span style={{ fontFamily: 'Consolas, monospace' }}>_match_one</span>, which treats any present key as a match.
+            </Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.45 }}>
+                Every citation points back at the report itself: with no repository to check, none of this was verified against the code. Judge score for the mechanism: 0 / 3.
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#4A5568' }}>TraceLens · IERG 5050</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8' }}>2</Text>
+    </Box>
+</Slide>

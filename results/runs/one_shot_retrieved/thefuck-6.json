@@ -1,0 +1,88 @@
+{
+ "case_id": "thefuck-6",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/git_branch_exists.py",
+   "function": "get_new_command",
+   "line_range": "16-17"
+  },
+  "failure_mechanism": "The rule extracts the existing branch name from git's error output using the regex r\"fatal: A branch named '([^']*)' already exists.\". When the branch name itself contains an apostrophe (e.g. \"let's-push-this\"), the output is \"fatal: A branch named 'let's-push-this' already exists.\" and the [^']* group stops at the first apostrophe, so the pattern fails to match the full string and re.findall returns an empty list. Indexing [0] then raises IndexError, causing the test to fail instead of producing the expected new commands.",
+  "evidence": [
+   {
+    "evidence_id": "E1",
+    "claim": "The repository contains thefuck/rules/git_branch_exists.py and its test tests/rules/test_git_branch_exists.py, confirming the rule file is the relevant source."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact regex text is taken from the traceback in the failing test report rather than from a directly retrieved file snippet; the file content itself was not shown in the evidence.",
+   "alternatives": [
+    "The regex may be correct but the output string is being altered/escaped elsewhere before matching",
+    "The failure could stem from how the test constructs the Command output rather than the rule's regex"
+   ],
+   "unverified": [
+    "The precise current contents of thefuck/rules/git_branch_exists.py",
+    "Whether the reference fix changes the regex to handle embedded apostrophes or uses a different extraction approach"
+   ]
+  },
+  "confidence": 0.9
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".github/ISSUE_TEMPLATE.md\n.gitignore\n.pytest_cache/.gitignore\n.pytest_cache/README.md\n.pytest_cache/v/cache/lastfailed\n.pytest_cache/v/cache/nodeids\n.pytest_cache/v/cache/stepwise\n.travis.yml\nappveyor.yml\nCONTRIBUTING.md\nfastentrypoints.py\ninstall.sh\nLICENSE.md\nMANIFEST.in\nREADME.md\nrelease.py\nrequirements.txt\nsetup.cfg\nsetup.py\ntests/__init__.py\ntests/conftest.py\ntests/entrypoints/__init__.py\ntests/entrypoints/test_alias.py\ntests/entrypoints/test_fix_command.py\ntests/entrypoints/test_not_configured.py\ntests/functional/__init__.py\ntests/functional/plots.py\ntests/functional/test_bash.py\ntests/functional/test_fish.py\ntests/functional/test_performance.py\ntests/functional/test_tcsh.py\ntests/functional/test_zsh.py\ntests/rules/__init__.py\ntests/rules/test_adb_unknown_command.py\ntests/rules/test_ag_literal.py\ntests/rules/test_apt_get.py\ntests/rules/test_apt_get_search.py\ntests/rules/test_apt_invalid_operation.py\ntests/rules/test_apt_list_upgradable.py\ntests/rules/test_apt_upgrade.py\ntests/rules/test_aws_cli.py\ntests/rules/test_brew_cask_dependency.py\ntests/rules/test_brew_install.py\ntests/rules/test_brew_link.py\ntests/rules/test_brew_uninstall.py\ntests/rules/test_brew_unknown_command.py\ntests/rules/test_brew_update_formula.py\ntests/rules/test_cargo_no_command.py\ntests/rules/test_cd_mkdir.py\ntests/rules/test_cd_parent.py\ntests/rules/test_chmod_x.py\ntests/rules/test_composer_not_command.py\ntests/rules/test_cp_omitting_directory.py\ntests/rules/test_dirty_untar.py\ntests/rules/test_dirty_unzip.py\ntests/rules/test_django_south_ghost.py\ntests/rules/test_django_south_merge.py\ntests/rules/test_dnf_no_such_command.py\ntests/rules/test_docker_not_command.py\ntests/rules/test_dry.py\ntests/rules/test_fab_command_not_found.py\ntests/rules/test_fix_alt_space.py\ntests/rules/test_fix_file.py\ntests/rules/test_gem_unknown_command.py\ntests/rules/test_git_add.py\ntests/rules/test_git_add_force.py\ntests/rules/test_git_bisect_usage.py\ntests/rules/test_git_branch_delete.py\ntests/rules/test_git_branch_exists.py\ntests/rules/test_git_branch_list.py\ntests/rules/test_git_checkout.py\ntests/rules/test_git_commit_amend.py\ntests/rules/test_git_diff_no_index.py\ntests/rules/test_git_diff_staged.py\ntests/rules/test_git_fix_stash.py\ntests/rules/test_git_flag_after_filename.py\ntests/rules/test_git_help_aliased.py\ntests/rules/test_git_merge.py\ntests/rules/test_git_not_command.py\ntests/rules/test_git_pull.py\ntests/rules/test_git_pull_clone.py\ntests/rules/test_git_pull_uncommitted_changes.py\ntests/rules/test_git_pull_unstaged_changes.py\ntests/rules/test_git_push.py\ntests/rules/test_git_push_different_branch_names.py\ntests/rules/test_git_push_force.py\ntests/rules/test_git_push_pull.py\ntests/rules/test_git_push_without_commits.py\ntests/rules/test_git_rebase_merge_dir.py\ntests/rules/test_git_rebase_no_changes.py\ntests/rules/test_git_remote_delete.py\ntests/rules/test_git_remote_seturl_add.py\ntests/rules/test_git_rm_local_modifications.py\ntests/rules/test_git_rm_recursive.py\ntests/rules/test_git_rm_staged.py\ntests/rules/test_git_stash.py\ntests/rules/test_git_stash_pop.py\ntests/rules/test_git_tag_force.py\ntests/rules/test_git_two_dashes.py\ntests/rules/test_go_run.py\ntests/rules/test_gradle_not_task.py\ntests/rules/test_gradle_wrapper.py\ntests/rules/test_grep_arguments_order.py\ntests/rules/test_grep_recursive.py\ntests/rules/test_grunt_task_not_found.py\ntests/rules/test_gulp_not_task.py\ntests/rules/test_has_exists_script.py\ntests/rules/test_heroku_multiple_apps.py\ntests/rules/test_heroku_not_command.py\ntests/rules/test_history.py\ntests/rules/test_hostscli.py\ntests/rules/test_ifconfig_device_not_found.py\ntests/rules/test_java.py\ntests/rules/test_javac.py\ntests/rules/test_lein_not_task.py\ntests/rules/test_ln_no_hard_link.py\ntests/rules/test_ln_s_order.py\ntests/rules/test_ls_all.py\ntests/rules/test_ls_lah.py\ntests/rules/test_man.py\ntests/rules/test_man_no_space.py\ntests/rules/test_mercurial.py\ntests/rules/test_missing_space_before_subcommand.py\ntests/rules/test_mkdir_p.py\ntests/rules/test_mvn_no_command.py\ntests/rules/test_mvn_unknown_lifecycle_phase.py\ntests/rules/test_no_command.py\ntests/rules/test_no_such_file.py\ntests/rules/test_npm_missing_script.py\ntests/rules/test_npm_run_script.py\ntests/rules/test_npm_wrong_command.py\ntests/rules/test_open.py\ntests/rules/test_pacman.py\ntests/rules/test_pacman_not_found.py\ntests/rules/test_path_from_history.py\ntests/rules/test_php_s.py\ntests/rules/test_pip_unknown_command.py\ntests/rules/test_port_already_in_use.py\ntests/rules/test_prove_recursively.py\ntests/rules/test_python_command.py\ntests/rules/test_python_execute.py\ntests/rules/test_quotation_marks.py\ntests/rules/test_react_native_command_unrecognized.py\ntests/rules/test_remove_trailing_cedilla.py\ntests/rules/test_rm_dir.py\ntests/rules/test_rm_root.py\ntests/rules/test_scm_correction.py\ntests/rules/test_sed_unterminated_s.py\ntests/rules/test_sl_ls.py\ntests/rules/test_ssh_known_host.py\ntests/rules/test_sudo.py\ntests/rules/test_sudo_command_from_user_path.py\ntests/rules/test_swi",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 1,
+  "valid_citations": 1,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 2841,
+  "completion_tokens": 371,
+  "total_tokens": 3212,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2841,
+    "completion_tokens": 371,
+    "latency_s": 2.3,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.4,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "1 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 2.36,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:36",
+ "bug_report": "# Failing test report: thefuck bug #6\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest tests/rules/test_git_branch_exists.py::test_get_new_command` -> FAILED (exit code 1, 2.59s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_git_branch_exists.py:40\ndef test_get_new_command(output, new_command, script, src_branch_name, branch_name):\n    assert get_new_command(Command(script, output)) == new_command\n```\n\n## Output of `pytest tests/rules/test_git_branch_exists.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-6, inifile:\nplugins: mock-3.1.0\ncollected 3 items\n\ntests\\rules\\test_git_branch_exists.py ..F                                [100%]\n\n================================== FAILURES ===================================\n_ test_get_new_command[git checkout -b \"let's-push-this\"-let's-push-this-let\\\\'s-push-this] _\n\noutput = \"fatal: A branch named 'let's-push-this' already exists.\"\nnew_command = [\"git branch -d let\\\\'s-push-this && git branch let\\\\'s-push-this\", \"git branch -d let\\\\'s-push-this && git checkout -...s-push-this\", \"git branch -D let\\\\'s-push-this && git checkout -b let\\\\'s-push-this\", \"git checkout let\\\\'s-push-this\"]\nscript = 'git checkout -b \"let\\'s-push-this\"'\nsrc_branch_name = \"let's-push-this\", branch_name = \"let\\\\'s-push-this\"\n\n    @pytest.mark.parametrize('script, src_branch_name, branch_name', [\n        ('git branch foo', 'foo', 'foo'),\n        ('git checkout bar', 'bar', 'bar'),\n        ('git checkout -b \"let\\'s-push-this\"', \"let's-push-this\", \"let\\\\'s-push-this\")])\n    def test_get_new_command(output, new_command, script, src_branch_name, branch_name):\n>       assert get_new_command(Command(script, output)) == new_command\n\ntests\\rules\\test_git_branch_exists.py:41: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n<decorator-gen-6>:2: in get_new_command\n    ???\nthefuck\\specific\\git.py:32: in git_support\n    return fn(command)\n<decorator-gen-5>:2: in get_new_command\n    ???\nthefuck\\utils.py:136: in eager\n    return list(fn(*args, **kwargs))\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncommand = Command(script=git checkout -b \"let's-push-this\", output=fatal: A branch named 'let's-push-this' already exists.)\n\n    @git_support\n    @eager\n    def get_new_command(command):\n>       branch_name = re.findall(\n            r\"fatal: A branch named '([^']*)' already exists.\", command.output)[0]\nE       IndexError: list index out of range\n\nthefuck\\rules\\git_branch_exists.py:16: IndexError\n===================== 1 failed, 2 passed in 0.29 seconds ======================\n```\n",
+ "attempts": 1
+}

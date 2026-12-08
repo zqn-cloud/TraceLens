@@ -1,0 +1,715 @@
+{
+ "case_id": "pysnooper-1",
+ "workflow": "tracelens",
+ "diagnosis": {
+  "fault_location": {
+   "file": "pysnooper/tracer.py",
+   "function": "get_write_function",
+   "line_range": "133-133"
+  },
+  "failure_mechanism": "The file output path is opened with `open(self.path, 'w' if self.overwrite else 'a')` without an explicit `encoding='utf-8'`. On Windows the default locale encoding (e.g. cp1252/gbk) is used, so the non-ASCII string '失败' is written as non-UTF-8 bytes. The test then reopens the file with `encoding='utf-8'` and fails with UnicodeDecodeError at byte 0xb0.",
+  "evidence": [
+   {
+    "evidence_id": "E8",
+    "claim": "The only file-open for the log output is `open(self.path, 'w' if self.overwrite else 'a')` with no encoding argument, while other opens in the module explicitly handle encoding."
+   },
+   {
+    "evidence_id": "E7",
+    "claim": "The test writes '失败' through snoop to a file path and then reads it back with `path.open(encoding='utf-8')`, so a non-UTF-8 write produces the decode error."
+   },
+   {
+    "evidence_id": "E6",
+    "claim": "Tracer.__init__ sets `self._write = get_write_function(output, overwrite)`, confirming the output file write path is established in tracer.py."
+   },
+   {
+    "evidence_id": "E2",
+    "claim": "The test decorates foo with `pysnooper.snoop(path)`, routing output to the file whose encoding is at issue."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact line of get_write_function is inferred from the search hit at tracer.py:133; the function body around it was not directly inspected, and the actual platform default encoding was not probed.",
+   "alternatives": [
+    "The default encoding on the test machine is not UTF-8 (e.g. cp1252/gbk), making this environment-dependent rather than a pure logic bug.",
+    "Value formatting in variables.py could still contribute if repr of the string were locale-encoded, though evidence points against this."
+   ],
+   "unverified": [
+    "That get_write_function is the enclosing function of line 133.",
+    "The actual default locale encoding used during the failing run.",
+    "Whether the reference fix adds encoding='utf-8' to the open call."
+   ]
+  },
+  "confidence": 0.8
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".gitignore\n.pytest_cache/.gitignore\n.pytest_cache/CACHEDIR.TAG\n.pytest_cache/README.md\n.pytest_cache/v/cache/lastfailed\n.pytest_cache/v/cache/nodeids\n.pytest_cache/v/cache/stepwise\n.travis.yml\nAUTHORS\nLICENSE\nmake_release.sh\nMANIFEST.in\nmisc/generate_authors.py\nmisc/IDE files/PySnooper.wpr\npysnooper/__init__.py\npysnooper/pycompat.py\npysnooper/tracer.py\npysnooper/utils.py\npysnooper/variables.py\nREADME.md\nrequirements.in\nrequirements.txt\nsetup.py\ntests/__init__.py\ntests/samples/__init__.py\ntests/samples/exception.py\ntests/samples/indentation.py\ntests/samples/recursion.py\ntests/test_chinese.py\ntests/test_pysnooper.py\ntests/utils.py\ntox.ini",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "search_hits",
+   "description": "Usages of pysnooper.snoop",
+   "content": "pysnooper/__init__.py:10: @pysnooper.snoop()\npysnooper/tracer.py:147: When you decorate a function with `@pysnooper.snoop()`\npysnooper/tracer.py:148: or wrap a block of code in `with pysnooper.snoop():`, you'll get a log of\npysnooper/tracer.py:155: @pysnooper.snoop('/my/log/file.log')\npysnooper/tracer.py:159: @pysnooper.snoop(watch=('foo.bar', 'self.x[\"whatever\"]'))\npysnooper/tracer.py:163: @pysnooper.snoop(watch_explode=('foo', 'self'))\npysnooper/tracer.py:169: @pysnooper.snoop(depth=2)\npysnooper/tracer.py:173: @pysnooper.snoop(prefix='ZZZ ')\npysnooper/tracer.py:177: @pysnooper.snoop(thread_info=True)\ntests/samples/exception.py:16: @pysnooper.snoop(depth=3)\ntests/samples/indentation.py:4: @pysnooper.snoop(depth=2)\ntests/samples/indentation.py:17: @pysnooper.snoop(depth=2)\ntests/samples/recursion.py:4: @pysnooper.snoop(depth=2)\ntests/test_chinese.py:27: @pysnooper.snoop(path)\ntests/test_pysnooper.py:24: @pysnooper.snoop(string_io)\ntests/test_pysnooper.py:51: @pysnooper.snoop(thread_info=True)\ntests/test_pysnooper.py:80: @pysnooper.snoop(thread_info=True)\ntests/test_pysnooper.py:164: @pysnooper.snoop(write)\ntests/test_pysnooper.py:199: @pysnooper.snoop(watch=(\ntests/test_pysnooper.py:248: @pysnooper.snoop(watch_explode=('_d', '_point', 'lst + []'))\ntests/test_pysnooper.py:298: @pysnooper.snoop(watch=(\ntests/test_pysnooper.py:348: @pysnooper.snoop(watch='foo')\ntests/test_pysnooper.py:380: @pysnooper.snoop()\ntests/test_pysnooper.py:409: @pysnooper.snoop()\ntests/test_pysnooper.py:446: @pysnooper.snoop(string_io, depth=3)\ntests/test_pysnooper.py:495: @pysnooper.snoop(watch=('self.x',), prefix='ZZZ')\ntests/test_pysnooper.py:531: @pysnooper.snoop(path)\ntests/test_pysnooper.py:564: @pysnooper.snoop(string_io,\ntests/test_pysnooper.py:601: my_function = pysnooper.snoop(string_io)(lambda x: x ** 2)\ntests/test_pysnooper.py:624: @pysnooper.snoop()\ntests/test_pysnooper.py:654: @pysnooper.snoop(str(path))\ntests/test_pysnooper.py:686: @pysnooper.snoop(str(path), overwrite=True)\ntests/test_pysnooper.py:726: @pysnooper.snoop(overwrite=True)\ntests/test_pysnooper.py:752: snoop = pysnooper.snoop()\ntests/test_pysnooper.py:889: with pysnooper.snoop(string_io, depth=3):\ntests/test_pysnooper.py:940: with pysnooper.snoop(string_io, depth=4):\ntests/test_pysnooper.py:997: with pysnooper.snoop(string_io, depth=2):\ntests/test_pysnooper.py:1060: @pysnooper.snoop(string_io)",
+   "ref": ""
+  },
+  {
+   "id": "E3",
+   "kind": "symbol_definition",
+   "description": "Definition of foo",
+   "content": "    4  def foo():\n    5      raise TypeError('bad')\n    6  \n    7  \n    8  def bar():\n    9      try:\n   10          foo()\n   11      except Exception:\n   12          str(1)\n   13          raise\n   14  \n   15  \n   16  @pysnooper.snoop(depth=3)\n   17  def main():\n   18      try:\n   19          bar()\n   20      except:\n   21          pass\n   22  \n   23  \n   24  expected_output = '''\n   25  12:18:08.017782 call        17 def main():\n   26  12:18:08.018142 line        18     try:\n   27  12:18:08.018181 line        19         bar()\n   28      12:18:08.018223 call         8 def bar():\n   29      12:18:08.018260 line         9     try:\n   30      12:18:08.018293 line        10         foo()\n   31          12:18:08.018329 call         4 def foo():\n   32          12:18:08.018364 line         5     raise TypeError('bad')\n   33          12:18:08.018396 exception    5     raise TypeError('bad')\n   34          TypeError: bad\n   35          Call ended by exception\n   36      12:18:08.018494 exception   10         foo()\n   37      TypeError: bad\n   38      12:26:33.942623 line        11     except Exception:\n   39      12:26:33.942674 line        12         str(1)\n   40      12:18:08.018655 line        13         raise\n   41      Call ended by exception\n   42  12:18:08.018718 exception   19         bar()\n   43  TypeError: bad\n   44  12:18:08.018761 line        20     except:\n   45  12:18:08.018787 line        21         pass\n   46  12:18:08.018813 return      21         pass\n   47  Return value:.. None\n   48  '''\n... (48 lines total, showing 4-48)",
+   "ref": "tests/samples/exception.py:4-48"
+  },
+  {
+   "id": "E4",
+   "kind": "symbol_definition",
+   "description": "Definition of assert_output",
+   "content": "  247  def assert_output(output, expected_entries, prefix=None):\n  248      lines = tuple(filter(None, output.split('\\n')))\n  249  \n  250      if prefix is not None:\n  251          for line in lines:\n  252              if not line.startswith(prefix):\n  253                  raise OutputFailure(line)\n  254  \n  255      any_mismatch = False\n  256      result = ''\n  257      template = '\\n{line!s:%s}   {expected_entry}  {arrow}' % max(map(len, lines))\n  258      for expected_entry, line in zip_longest(expected_entries, lines, fillvalue=\"\"):\n  259          mismatch = not (expected_entry and expected_entry.check(line))\n  260          any_mismatch |= mismatch\n  261          arrow = '<===' * mismatch\n  262          result += template.format(**locals())\n  263  \n  264      if len(lines) != len(expected_entries):\n  265          result += '\\nOutput has {} lines, while we expect {} lines.'.format(\n  266                  len(lines), len(expected_entries))\n  267  \n  268      if any_mismatch:\n  269          raise OutputFailure(result)\n  270  \n  271  \n  272  def assert_sample_output(module):\n  273      with sys_tools.OutputCapturer(stdout=False,\n  274                                    stderr=True) as output_capturer:\n  275          module.main()\n  276          \n  277      time = '21:10:42.298924'\n  278      time_pattern = re.sub(r'\\d', r'\\\\d', time)\n  279  \n  280      def normalise(out):\n  281          return re.sub(time_pattern, time, out).strip()\n  282  \n  283      output = output_capturer.string_io.getvalue()\n  284  \n  285      try:\n  286          assert (\n  287                  normalise(output) ==\n  288                  normalise(module.expected_output)\n  289          )\n  290      except AssertionError:\n  291          print('\\n\\nActual Output:\\n\\n' + output)  # to copy paste into expected_output\n  292          raise  # show pytest diff (may need -vv flag to see in full)\n... (292 lines total, showing 247-292)",
+   "ref": "tests/utils.py:247-292"
+  },
+  {
+   "id": "E5",
+   "kind": "symbol_definition",
+   "description": "Definition of VariableEntry",
+   "content": "   78  class VariableEntry(_BaseValueEntry):\n   79      def __init__(self, name=None, value=None, stage=None, prefix='',\n   80                   name_regex=None, value_regex=None):\n   81          _BaseValueEntry.__init__(self, prefix=prefix)\n   82          if name is not None:\n   83              assert name_regex is None\n   84          if value is not None:\n   85              assert value_regex is None\n   86          assert stage in (None, 'starting', 'new', 'modified')\n   87  \n   88          self.name = name\n   89          self.value = value\n   90          self.stage = stage\n   91          self.name_regex = (None if name_regex is None else\n   92                             re.compile(name_regex))\n   93          self.value_regex = (None if value_regex is None else\n   94                              re.compile(value_regex))\n   95  \n   96      _preamble_pattern = re.compile(\n   97          r\"\"\"^(?P<stage>New|Modified|Starting) var$\"\"\"\n   98      )\n   99  \n  100      def _check_preamble(self, preamble):\n  101          match = self._preamble_pattern.match(preamble)\n  102          if not match:\n  103              return False\n  104          stage = match.group('stage')\n  105          return self._check_stage(stage)\n  106  \n  107      _content_pattern = re.compile(\n  108          r\"\"\"^(?P<name>.+?) = (?P<value>.+)$\"\"\"\n  109      )\n  110  \n  111      def _check_content(self, content):\n  112          match = self._content_pattern.match(content)\n  113          if not match:\n  114              return False\n  115          name, value = match.groups()\n  116          return self._check_name(name) and self._check_value(value)\n  117  \n  118      def _check_name(self, name):\n  119          if self.name is not None:\n  120              return name == self.name\n  121          elif self.name_regex is not None:\n  122              return self.name_regex.match(name)\n  123          else:\n  124              return True\n  125  \n  126      def _check_value(self, value):\n  127          if self.value is not None:\n  128              return value == self.value\n  129          elif self.value_regex is not None:\n  130              return self.value_regex.match(value)\n  131          else:\n  132              return True\n  133  \n  134      def _check_stage(self, stage):\n  135          stage = stage.lower()\n  136          if self.stage is None:\n  137              return stage in ('starting', 'new', 'modified')\n  138          else:\n  139              return stage == self.stage\n  140  \n  141  \n  142  class ReturnValueEntry(_BaseValueEntry):\n  143      def __init__(self, value=None, value_regex=None, prefix=''):\n  144          _BaseValueEntry.__init__(self, prefix=prefix)\n  145          if value is not None:\n  146              assert value_regex is None\n  147  \n  148          self.value = value\n  149          self.value_regex = (None if value_regex is None else\n  150                              re.compile(value_regex))\n  151  \n  152      _preamble_pattern = re.compile(\n  153          r\"\"\"^Return value$\"\"\"\n  154      )\n  155  \n  156      def _check_preamble(self, preamble):\n  157          return bool(self._preamble_pattern.match(preamble))\n  158  \n... (292 lines total, showing 78-158)",
+   "ref": "tests/utils.py:78-158"
+  },
+  {
+   "id": "E6",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"pysnooper/tracer.py\", \"start_line\": 180, \"end_line\": 393}) -> ok",
+   "content": "  180      def __init__(\n  181              self,\n  182              output=None,\n  183              watch=(),\n  184              watch_explode=(),\n  185              depth=1,\n  186              prefix='',\n  187              overwrite=False,\n  188              thread_info=False,\n  189      ):\n  190          self._write = get_write_function(output, overwrite)\n  191  \n  192          self.watch = [\n  193              v if isinstance(v, BaseVariable) else CommonVariable(v)\n  194              for v in utils.ensure_tuple(watch)\n  195           ] + [\n  196               v if isinstance(v, BaseVariable) else Exploding(v)\n  197               for v in utils.ensure_tuple(watch_explode)\n  198          ]\n  199          self.frame_to_local_reprs = {}\n  200          self.depth = depth\n  201          self.prefix = prefix\n  202          self.thread_info = thread_info\n  203          self.thread_info_padding = 0\n  204          assert self.depth >= 1\n  205          self.target_codes = set()\n  206          self.target_frames = set()\n  207          self.thread_local = threading.local()\n  208  \n  209      def __call__(self, function):\n  210          self.target_codes.add(function.__code__)\n  211  \n  212          @functools.wraps(function)\n  213          def simple_wrapper(*args, **kwargs):\n  214              with self:\n  215                  return function(*args, **kwargs)\n  216  \n  217          @functools.wraps(function)\n  218          def generator_wrapper(*args, **kwargs):\n  219              gen = function(*args, **kwargs)\n  220              method, incoming = gen.send, None\n  221              while True:\n  222                  with self:\n  223                      try:\n  224                          outgoing = method(incoming)\n  225                      except StopIteration:\n  226                          return\n  227                  try:\n  228                      method, incoming = gen.send, (yield outgoing)\n  229                  except Exception as e:\n  230                      method, incoming = gen.throw, e\n  231  \n  232          if pycompat.iscoroutinefunction(function):\n  233              # return decorate(function, coroutine_wrapper)\n  234              raise NotImplementedError\n  235          elif inspect.isgeneratorfunction(function):\n  236              return generator_wrapper\n  237          else:\n  238              return simple_wrapper\n  239  \n  240      def write(self, s):\n  241          s = u'{self.prefix}{s}\\n'.format(**locals())\n  242          self._write(s)\n  243  \n  244      def __enter__(self):\n  245          calling_frame = inspect.currentframe().f_back\n  246          if not self._is_internal_frame(calling_frame):\n  247              calling_frame.f_trace = self.trace\n  248              self.target_frames.add(calling_frame)\n  249  \n  250          stack = self.thread_local.__dict__.setdefault('original_trace_functions', [])\n  251          stack.append(sys.gettrace())\n  252          sys.settrace(self.trace)\n  253  \n  254      def __exit__(self, exc_type, exc_value, exc_traceback):\n  255          stack = self.thread_local.original_trace_functions\n  256          sys.settrace(stack.pop())\n  257          calling_frame = inspect.currentframe().f_back\n  258          self.target_frames.discard(calling_frame)\n  259          self.frame_to_local_reprs.pop(calling_frame, None)\n  260  \n  261      def _is_internal_frame(self, frame):\n  262          return frame.f_code.co_filename == Tracer.__enter__.__code__.co_filename\n  263  \n  264      def set_thread_info_padding(self, thread_info):\n  265          current_thread_len = len(thread_info)\n  266          self.thread_info_padding = max(self.thread_info_padding,\n  267                                         current_thread_len)\n  268          return thread_info.ljust(self.thread_info_padding)\n  269  \n  270  \n  271      def trace(self, frame, event, arg):\n  272  \n  273          ### Checking whether we should trace this line: #######################\n  274          #                                                                     #\n  275          # We should trace this line either if it's in the decorated function,\n  276          # or the user asked to go a few levels deeper and we're within that\n  277          # number of levels deeper.\n  278  \n  279          if not (frame.f_code in self.target_codes or frame in self.target_frames):\n  280              if self.depth == 1:\n  281                  # We did the most common and quickest check above, because the\n  282                  # trace function runs so incredibly often, therefore it's\n  283                  # crucial to hyper-optimize it for the common case.\n  284                  return None\n  285              elif self._is_internal_frame(frame):\n  286                  return None\n  287              else:\n  288                  _frame_candidate = frame\n  289                  for i in range(1, self.depth):\n  290                      _frame_candidate = _frame_candidate.f_back\n  291                      if _frame_candidate ",
+   "ref": "pysnooper/tracer.py:180-393"
+  },
+  {
+   "id": "E7",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"tests/test_chinese.py\", \"start_line\": 1, \"end_line\": 48}) -> ok",
+   "content": "    1  # -*- coding: utf-8 -*-\n    2  # Copyright 2019 Ram Rachum and collaborators.\n    3  # This program is distributed under the MIT license.\n    4  \n    5  import io\n    6  import textwrap\n    7  import threading\n    8  import types\n    9  import sys\n   10  \n   11  from pysnooper.utils import truncate\n   12  from python_toolbox import sys_tools, temp_file_tools\n   13  import pytest\n   14  \n   15  import pysnooper\n   16  from pysnooper import pycompat\n   17  from pysnooper.variables import needs_parentheses\n   18  from .utils import (assert_output, assert_sample_output, VariableEntry,\n   19                      CallEntry, LineEntry, ReturnEntry, OpcodeEntry,\n   20                      ReturnValueEntry, ExceptionEntry)\n   21  \n   22  \n   23  \n   24  def test_chinese():\n   25      with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:\n   26          path = folder / 'foo.log'\n   27          @pysnooper.snoop(path)\n   28          def foo():\n   29              a = 1\n   30              x = '失败'\n   31              return 7\n   32  \n   33          foo()\n   34          with path.open(encoding='utf-8') as file:\n   35              output = file.read()\n   36          assert_output(\n   37              output,\n   38              (\n   39                  CallEntry(),\n   40                  LineEntry(),\n   41                  VariableEntry('a'),\n   42                  LineEntry(u\"x = '失败'\"),\n   43                  VariableEntry(u'x', (u\"'失败'\" if pycompat.PY3 else None)),\n   44                  LineEntry(),\n   45                  ReturnEntry(),\n   46                  ReturnValueEntry('7')\n   47              ),\n   48          )",
+   "ref": "tests/test_chinese.py:1-48"
+  },
+  {
+   "id": "E8",
+   "kind": "tool:search_code",
+   "description": "search_code({\"pattern\": \"open\\\\(|encoding|codecs\", \"glob\": \"pysnooper/*.py\"}) -> ok",
+   "content": "pysnooper/tracer.py:76: with open(file_name, 'rb') as fp:\npysnooper/tracer.py:84: # apply tokenize.detect_encoding to decode the source into a\npysnooper/tracer.py:87: encoding = 'ascii'\npysnooper/tracer.py:93: encoding = match.group(1).decode('ascii')\npysnooper/tracer.py:95: source = [pycompat.text_type(sline, encoding, 'replace') for sline in\npysnooper/tracer.py:133: with open(self.path, 'w' if self.overwrite else 'a') as output_file:",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "The log file is opened without an explicit UTF-8 encoding, so on Windows the default locale encoding (e.g. cp1252/gbk) is used and the non-ASCII string '失败' is written as non-UTF-8 bytes, causing the later UTF-8 read to fail.",
+   "mechanism": "When path is given, pysnooper opens the file for writing using open(path, 'w') or similar without encoding='utf-8'. Python then uses locale.getpreferredencoding(), which on the test machine is not UTF-8. Writing '失败' emits bytes such as 0xb0 that are invalid UTF-8 start bytes. The test reopens with encoding='utf-8' and hits UnicodeDecodeError at the first such byte (position 174).",
+   "fault_location": {
+    "file": "pysnooper/tracer.py",
+    "function": "snoop (file-opening logic, likely in the decorator/context-manager setup)"
+   },
+   "confidence": 0.75,
+   "check": "Inspect the file-open call in pysnooper/tracer.py for an encoding argument; grep for 'open(' in pysnooper/. Also run a probe that writes '失败' via the same open() call and inspect the raw bytes, or check locale.getpreferredencoding() on the test host.",
+   "status": "supported",
+   "evidence_for": [
+    "E8",
+    "E7"
+   ],
+   "evidence_against": [],
+   "reasoning": "E8 shows the log file is opened at pysnooper/tracer.py:133 as `open(self.path, 'w' if self.overwrite else 'a')` with no encoding argument, so the platform default (locale) encoding is used. E7 confirms the test reads the file with encoding='utf-8'. On a non-UTF-8 default locale, writing '失败' produces non-UTF-8 bytes, matching the UnicodeDecodeError at position 174. This directly confirms H1's predicted behaviour at the fault location."
+  },
+  {
+   "id": "H2",
+   "statement": "The value formatting in variables.py produces a non-UTF-8-safe representation (e.g. bytes repr or locale-encoded str) for the string '失败', so even a UTF-8 file receives invalid bytes.",
+   "mechanism": "If the variable value is converted with a locale-dependent encoding or repr of a bytes object, the emitted text may contain raw 0xb0 bytes rather than the UTF-8 encoding of '失败'. These bytes are then written verbatim to the log, and the UTF-8 read fails at that position.",
+   "fault_location": {
+    "file": "pysnooper/variables.py",
+    "function": "get_variables / value formatting (repr of variable values)"
+   },
+   "confidence": 0.2,
+   "check": "Read pysnooper/variables.py formatting code and check whether repr/str/encode is applied to values; write a small probe calling the formatting function on '失败' and inspect the resulting bytes.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E8"
+   ],
+   "reasoning": "E8 shows no encoding manipulation in variables.py; the only relevant open() is the log write at tracer.py:133. The failure is explained by the file write encoding, not value formatting. No evidence supports variables.py producing non-UTF-8 bytes."
+  },
+  {
+   "id": "H3",
+   "statement": "The file is opened in binary mode or with an encoding that is later mismatched, so text written through the tracer is encoded with a different codec than UTF-8.",
+   "mechanism": "If the tracer wraps the path in a binary stream or a codec other than UTF-8, the '失败' characters are encoded with that codec. The resulting byte sequence is not valid UTF-8, so the test's utf-8 read raises UnicodeDecodeError at the first invalid byte.",
+   "fault_location": {
+    "file": "pysnooper/tracer.py",
+    "function": "snoop (output stream setup / write path)"
+   },
+   "confidence": 0.15,
+   "check": "Inspect how the path argument is converted into a writable stream in tracer.py (search for 'open', 'encoding', 'wb', 'codecs'); run the repro and hexdump the log around offset 174 to see which codec produced the bytes.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E8"
+   ],
+   "reasoning": "E8 shows the log is opened in text mode ('w'/'a'), not binary. The mismatch is the implicit default encoding, not a binary-mode or explicit mismatched codec. H1 captures the actual mechanism more precisely."
+  },
+  {
+   "id": "H4",
+   "statement": "The test environment's default encoding differs from UTF-8 and the tracer relies on the default rather than an explicit encoding, making the failure environment-dependent rather than a logic bug in value formatting.",
+   "mechanism": "Because no encoding is specified, the written bytes depend on the platform default. On a UTF-8 default the test would pass; on this host the default is a legacy codec, producing 0xb0 and the decode error. This is structurally the same root as H1 but frames it as an environment-dependent omission.",
+   "fault_location": {
+    "file": "pysnooper/tracer.py",
+    "function": "get_write_function"
+   },
+   "confidence": 0.1,
+   "check": "Print locale.getpreferredencoding(False) and sys.getdefaultencoding() in the test environment; compare with a run where PYTHONUTF8=1 or an explicit encoding is forced.",
+   "status": "revised",
+   "evidence_for": [
+    "E8"
+   ],
+   "evidence_against": [],
+   "reasoning": "H4 correctly notes reliance on the default encoding, but frames it as merely environment-dependent rather than a fixable logic bug. E8 shows the concrete fixable location: the open() call at tracer.py:133 lacks encoding='utf-8'. This is the same root cause as H1 but should be stated as a code defect at that line.",
+   "revised_statement": "The tracer's log-file open() call at tracer.py:133 omits encoding='utf-8', relying on the platform default locale encoding; this is a code defect fixable by passing encoding='utf-8'."
+  }
+ ],
+ "hypothesis_log": [
+  {
+   "round": 0,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The log file is opened without an explicit UTF-8 encoding, so on Windows the default locale encoding (e.g. cp1252/gbk) is used and the non-ASCII string '失败' is written as non-UTF-8 bytes, causing the later UTF-8 read to fail.",
+     "mechanism": "When path is given, pysnooper opens the file for writing using open(path, 'w') or similar without encoding='utf-8'. Python then uses locale.getpreferredencoding(), which on the test machine is not UTF-8. Writing '失败' emits bytes such as 0xb0 that are invalid UTF-8 start bytes. The test reopens with encoding='utf-8' and hits UnicodeDecodeError at the first such byte (position 174).",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (file-opening logic, likely in the decorator/context-manager setup)"
+     },
+     "confidence": 0.75,
+     "check": "Inspect the file-open call in pysnooper/tracer.py for an encoding argument; grep for 'open(' in pysnooper/. Also run a probe that writes '失败' via the same open() call and inspect the raw bytes, or check locale.getpreferredencoding() on the test host.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "The value formatting in variables.py produces a non-UTF-8-safe representation (e.g. bytes repr or locale-encoded str) for the string '失败', so even a UTF-8 file receives invalid bytes.",
+     "mechanism": "If the variable value is converted with a locale-dependent encoding or repr of a bytes object, the emitted text may contain raw 0xb0 bytes rather than the UTF-8 encoding of '失败'. These bytes are then written verbatim to the log, and the UTF-8 read fails at that position.",
+     "fault_location": {
+      "file": "pysnooper/variables.py",
+      "function": "get_variables / value formatting (repr of variable values)"
+     },
+     "confidence": 0.2,
+     "check": "Read pysnooper/variables.py formatting code and check whether repr/str/encode is applied to values; write a small probe calling the formatting function on '失败' and inspect the resulting bytes.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The file is opened in binary mode or with an encoding that is later mismatched, so text written through the tracer is encoded with a different codec than UTF-8.",
+     "mechanism": "If the tracer wraps the path in a binary stream or a codec other than UTF-8, the '失败' characters are encoded with that codec. The resulting byte sequence is not valid UTF-8, so the test's utf-8 read raises UnicodeDecodeError at the first invalid byte.",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (output stream setup / write path)"
+     },
+     "confidence": 0.15,
+     "check": "Inspect how the path argument is converted into a writable stream in tracer.py (search for 'open', 'encoding', 'wb', 'codecs'); run the repro and hexdump the log around offset 174 to see which codec produced the bytes.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test environment's default encoding differs from UTF-8 and the tracer relies on the default rather than an explicit encoding, making the failure environment-dependent rather than a logic bug in value formatting.",
+     "mechanism": "Because no encoding is specified, the written bytes depend on the platform default. On a UTF-8 default the test would pass; on this host the default is a legacy codec, producing 0xb0 and the decode error. This is structurally the same root as H1 but frames it as an environment-dependent omission.",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (implicit default-encoding reliance)"
+     },
+     "confidence": 0.1,
+     "check": "Print locale.getpreferredencoding(False) and sys.getdefaultencoding() in the test environment; compare with a run where PYTHONUTF8=1 or an explicit encoding is forced.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The log file is opened without an explicit UTF-8 encoding, so on Windows the default locale encoding (e.g. cp1252/gbk) is used and the non-ASCII string '失败' is written as non-UTF-8 bytes, causing the later UTF-8 read to fail.",
+     "mechanism": "When path is given, pysnooper opens the file for writing using open(path, 'w') or similar without encoding='utf-8'. Python then uses locale.getpreferredencoding(), which on the test machine is not UTF-8. Writing '失败' emits bytes such as 0xb0 that are invalid UTF-8 start bytes. The test reopens with encoding='utf-8' and hits UnicodeDecodeError at the first such byte (position 174).",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (file-opening logic, likely in the decorator/context-manager setup)"
+     },
+     "confidence": 0.75,
+     "check": "Inspect the file-open call in pysnooper/tracer.py for an encoding argument; grep for 'open(' in pysnooper/. Also run a probe that writes '失败' via the same open() call and inspect the raw bytes, or check locale.getpreferredencoding() on the test host.",
+     "status": "supported",
+     "evidence_for": [
+      "E8",
+      "E7"
+     ],
+     "evidence_against": [],
+     "reasoning": "E8 shows the log file is opened at pysnooper/tracer.py:133 as `open(self.path, 'w' if self.overwrite else 'a')` with no encoding argument, so the platform default (locale) encoding is used. E7 confirms the test reads the file with encoding='utf-8'. On a non-UTF-8 default locale, writing '失败' produces non-UTF-8 bytes, matching the UnicodeDecodeError at position 174. This directly confirms H1's predicted behaviour at the fault location."
+    },
+    {
+     "id": "H2",
+     "statement": "The value formatting in variables.py produces a non-UTF-8-safe representation (e.g. bytes repr or locale-encoded str) for the string '失败', so even a UTF-8 file receives invalid bytes.",
+     "mechanism": "If the variable value is converted with a locale-dependent encoding or repr of a bytes object, the emitted text may contain raw 0xb0 bytes rather than the UTF-8 encoding of '失败'. These bytes are then written verbatim to the log, and the UTF-8 read fails at that position.",
+     "fault_location": {
+      "file": "pysnooper/variables.py",
+      "function": "get_variables / value formatting (repr of variable values)"
+     },
+     "confidence": 0.2,
+     "check": "Read pysnooper/variables.py formatting code and check whether repr/str/encode is applied to values; write a small probe calling the formatting function on '失败' and inspect the resulting bytes.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E8"
+     ],
+     "reasoning": "E8 shows no encoding manipulation in variables.py; the only relevant open() is the log write at tracer.py:133. The failure is explained by the file write encoding, not value formatting. No evidence supports variables.py producing non-UTF-8 bytes."
+    },
+    {
+     "id": "H3",
+     "statement": "The file is opened in binary mode or with an encoding that is later mismatched, so text written through the tracer is encoded with a different codec than UTF-8.",
+     "mechanism": "If the tracer wraps the path in a binary stream or a codec other than UTF-8, the '失败' characters are encoded with that codec. The resulting byte sequence is not valid UTF-8, so the test's utf-8 read raises UnicodeDecodeError at the first invalid byte.",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (output stream setup / write path)"
+     },
+     "confidence": 0.15,
+     "check": "Inspect how the path argument is converted into a writable stream in tracer.py (search for 'open', 'encoding', 'wb', 'codecs'); run the repro and hexdump the log around offset 174 to see which codec produced the bytes.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E8"
+     ],
+     "reasoning": "E8 shows the log is opened in text mode ('w'/'a'), not binary. The mismatch is the implicit default encoding, not a binary-mode or explicit mismatched codec. H1 captures the actual mechanism more precisely."
+    },
+    {
+     "id": "H4",
+     "statement": "The test environment's default encoding differs from UTF-8 and the tracer relies on the default rather than an explicit encoding, making the failure environment-dependent rather than a logic bug in value formatting.",
+     "mechanism": "Because no encoding is specified, the written bytes depend on the platform default. On a UTF-8 default the test would pass; on this host the default is a legacy codec, producing 0xb0 and the decode error. This is structurally the same root as H1 but frames it as an environment-dependent omission.",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "get_write_function"
+     },
+     "confidence": 0.1,
+     "check": "Print locale.getpreferredencoding(False) and sys.getdefaultencoding() in the test environment; compare with a run where PYTHONUTF8=1 or an explicit encoding is forced.",
+     "status": "revised",
+     "evidence_for": [
+      "E8"
+     ],
+     "evidence_against": [],
+     "reasoning": "H4 correctly notes reliance on the default encoding, but frames it as merely environment-dependent rather than a fixable logic bug. E8 shows the concrete fixable location: the open() call at tracer.py:133 lacks encoding='utf-8'. This is the same root cause as H1 but should be stated as a code defect at that line.",
+     "revised_statement": "The tracer's log-file open() call at tracer.py:133 omits encoding='utf-8', relying on the platform default locale encoding; this is a code defect fixable by passing encoding='utf-8'."
+    }
+   ],
+   "next_step": "No further investigation needed; root cause is the missing encoding='utf-8' in the open() call at pysnooper/tracer.py:133."
+  }
+ ],
+ "tool_calls": [
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "pysnooper/tracer.py",
+    "start_line": 180,
+    "end_line": 393
+   },
+   "ok": true,
+   "output": "  180      def __init__(\n  181              self,\n  182              output=None,\n  183              watch=(),\n  184              watch_explode=(),\n  185              depth=1,\n  186              prefix='',\n  187              overwrite=False,\n  188              thread_info=False,\n  189      ):\n  190          self._write = get_write_function(output, overwrite)\n  191  \n  192          self.watch = [\n  193              v if isinstance(v, BaseVariable) else CommonVariable(v)\n  194              for v in utils.ensure_tuple(watch)\n  195           ] + [\n  196               v if isinstance(v, BaseVariable) else Exploding(v)\n  197               for v in utils.ensure_tuple(watch_explode)\n  198          ]\n  199          self.frame_to_local_reprs = {}\n  200          self.depth = depth\n  201          self.prefix = prefix\n  202          self.thread_info = thread_info\n  203          self.thread_info_padding = 0\n  204          assert self.depth >= 1\n  205          self.target_codes = set()\n  206          self.target_frames = set()\n  207          self.thread_local = threading.local()\n  208  \n  209      def __call__(self, function):\n  210          self.target_codes.add(function.__code__)\n  211  \n  212          @functools.wraps(function)\n  213          def simple_wrapper(*args, **kwargs):\n  214              with self:\n  215                  return function(*args, **kwargs)\n  216  \n  217          @functools.wraps(function)\n  218          def generator_wrapper(*args, **kwargs):\n  219              gen = function(*args, **kwargs)\n  220              method, incoming = gen.send, None\n  221              while True:\n  222                  with self:\n  223                      try:\n  224                          outgoing = method(incoming)\n  225                      except StopIteration:\n  226                          return\n  227                  try:\n  228                      method, incoming = gen.send, (yield outgoing)\n  229                  except Exception as e:\n  230                      method, incoming = gen.throw, e\n  231  \n  232          if pycompat.iscoroutinefunction(function):\n  233              # return decorate(function, coroutine_wrapper)\n  234              raise NotImplementedError\n  235          elif inspect.isgeneratorfunction(function):\n  236              return generator_wrapper\n  237          else:\n  238              return simple_wrapper\n  239  \n  240      def write(self, s):\n  241          s = u'{self.prefix}{s}\\n'.format(**locals())\n  242          self._write(s)\n  243  \n  244      def __enter__(self):\n  245          calling_frame = inspect.currentframe().f_back\n  246          if not self._is_internal_frame(calling_frame):\n  247              calling_frame.f_trace = self.trace\n  248              self.target_frames.add(calling_frame)\n  249  \n  250          stack = self.thread_local.__dict__.setdefault('original_trace_functions', [])\n  251          stack.append(sys.gettrace())\n  252          sys.settrace(self.trace)\n  253  \n  254      def __exit__(self, exc_type, exc_value, exc_traceback):\n  255          stack = self.thread_local.original_trace_functions\n  256          sys.settrace(stack.pop())\n  257          calling_frame = inspect.currentframe().f_back\n  258          self.target_frames.discard(calling_frame)\n  259          self.frame_to_local_reprs.pop(calling_frame, None)\n  260  \n  261      def _is_internal_frame(self, frame):\n  262          return frame.f_code.co_filename == Tracer.__enter__.__code__.co_filename\n  263  \n  264      def set_thread_info_padding(self, thread_info):\n  265          current_thread_len = len(thread_info)\n  266          self.thread_info_padding = max(self.thread_info_padding,\n  267                                         current_thread_len)\n  268          return thread_info.ljust(self.thread_info_padding)\n  269  \n  270  \n  271      def trace(self, frame, event, arg):\n  272  \n  273          ### Checking whether we should trace this line: #######################\n  274          #                                                                     #\n  275          # We should trace this line either if it's in the decorated function,\n  276          # or the user asked to go a few levels deeper and we're within that\n  277          # number of levels deeper.\n  278  \n  279          if not (frame.f_code in self.target_codes or frame in self.target_frames):\n  280              if self.depth == 1:\n  281                  # We did the most common and quickest check above, because the\n  282                  # trace function runs so incredibly often, therefore it's\n  283                  # crucial to hyper-optimize it for the common case.\n  284                  return None\n  285              elif self._is_internal_frame(frame):\n  286                  return None\n  287              else:\n  288                  _frame_candidate = frame\n  289                  for i in range(1, self.depth):\n  290                      _frame_candidate = _frame_candidate.f_back\n  291                      if _frame_candidate is None:\n  292                          return None\n  293                      elif _frame_candidate.f_code in self.target_codes or _frame_candidate in self.target_frames:\n  294                          break\n  295                  else:\n  296                      return None\n  297  \n  298          thread_global.__dict__.setdefault('depth', -1)\n  299          if event == 'call':\n  300              thread_global.depth += 1\n  301          indent = ' ' * 4 * thread_global.depth\n  302  \n  303          #                                                                     #\n  304          ### Finished checking whether we should trace this line. ##############\n  305  \n  306          ### Reporting newish and modified variables: ##########################\n  307          #                                                                     #\n  308          old_local_reprs = self.frame_to_local_reprs.get(frame, {})\n  309          self.frame_to_local_reprs[frame] = local_reprs = \\\n  310                                         get_local_reprs(frame, watch=self.watch)\n  311  \n  312          newish_string = ('Starting var:.. ' if event == 'call' else\n  313                                                              'New var:....... ')\n  314  \n  315          for name, value_repr in local_reprs.items():\n  316              if name not in old_local_reprs:\n  317                  self.write('{indent}{newish_string}{name} = {value_repr}'.format(\n  318                                                                         **locals()))\n  319              elif old_local_reprs[name] != value_repr:\n  320                  self.write('{indent}Modified var:.. {name} = {value_repr}'.format(\n  321                                                                     **locals()))\n  322  \n  323          #                                                                     #\n  324          ### Finished newish and modified variables. ###########################\n  325  \n  326          now_string = datetime_module.datetime.now().time().isoformat()\n  327          line_no = frame.f_lineno\n  328          source_line = get_source_from_frame(frame)[line_no - 1]\n  329          thread_info = \"\"\n  330          if self.thread_info:\n  331              current_thread = threading.current_thread()\n  332              thread_info = \"{ident}-{name} \".format(\n  333                  ident=current_thread.ident, name=current_thread.getName())\n  334          thread_info = self.set_thread_info_padding(thread_info)\n  335  \n  336          ### Dealing with misplaced function definition: #######################\n  337          #                                                                     #\n  338          if event == 'call' and source_line.lstrip().startswith('@'):\n  339              # If a function decorator is found, skip lines until an actual\n  340              # function definition is found.\n  341              for candidate_line_no in itertools.count(line_no):\n  342                  try:\n  343                      candidate_source_line = \\\n  344                              get_source_from_frame(frame)[candidate_line_no - 1]\n  345                  except IndexError:\n  346                      # End of source file reached without finding a function\n  347                      # definition. Fall back to original source line.\n  348                      break\n  349  \n  350                  if candidate_source_line.lstrip().startswith('def'):\n  351                      # Found the def line!\n  352                      line_no = candidate_line_no\n  353                      source_line = candidate_source_line\n  354                      break\n  355          #                                                                     #\n  356          ### Finished dealing with misplaced function definition. ##############\n  357  \n  358          # If a call ends due to an exception, we still get a 'return' event\n  359          # with arg = None. This seems to be the only way to tell the difference\n  360          # https://stackoverflow.com/a/12800909/2482744\n  361          code_byte = frame.f_code.co_code[frame.f_lasti]\n  362          if not isinstance(code_byte, int):\n  363              code_byte = ord(code_byte)\n  364          ended_by_exception = (\n  365                  event == 'return'\n  366                  and arg is None\n  367                  and (opcode.opname[code_byte]\n  368                       not in ('RETURN_VALUE', 'YIELD_VALUE'))\n  369          )\n  370  \n  371          if ended_by_exception:\n  372              self.write('{indent}Call ended by exception'.\n  373                         format(**locals()))\n  374          else:\n  375              self.write(u'{indent}{now_string} {thread_info}{event:9} '\n  376                         u'{line_no:4} {source_line}'.format(**locals()))\n  377  \n  378          if event == 'return':\n  379              del self.frame_to_local_reprs[frame]\n  380              thread_global.depth -= 1\n  381  \n  382              if not ended_by_exception:\n  383                  return_value_repr = utils.get_shortish_repr(arg)\n  384                  self.write('{indent}Return value:.. {return_value_repr}'.\n  385                             format(**locals()))\n  386  \n  387          if event == 'exception':\n  388              exception = '\\n'.join(traceback.format_exception_only(*arg[:2])).strip()\n  389              exception = utils.truncate(exception, utils.MAX_EXCEPTION_LENGTH)\n  390              self.write('{indent}{exception}'.\n  391                         format(**locals()))\n  392  \n  393          return self.trace\n... (393 lines total, showing 180-393)",
+   "duration_s": 0.001,
+   "ref": "pysnooper/tracer.py:180-393",
+   "rationale": "Need to see the file-opening logic in snoop to check whether an explicit encoding is passed when opening the log file path.",
+   "prediction": "If H1 is true, the open() call for the path will lack encoding='utf-8' (or use a default/locale encoding).",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "tests/test_chinese.py",
+    "start_line": 1,
+    "end_line": 48
+   },
+   "ok": true,
+   "output": "    1  # -*- coding: utf-8 -*-\n    2  # Copyright 2019 Ram Rachum and collaborators.\n    3  # This program is distributed under the MIT license.\n    4  \n    5  import io\n    6  import textwrap\n    7  import threading\n    8  import types\n    9  import sys\n   10  \n   11  from pysnooper.utils import truncate\n   12  from python_toolbox import sys_tools, temp_file_tools\n   13  import pytest\n   14  \n   15  import pysnooper\n   16  from pysnooper import pycompat\n   17  from pysnooper.variables import needs_parentheses\n   18  from .utils import (assert_output, assert_sample_output, VariableEntry,\n   19                      CallEntry, LineEntry, ReturnEntry, OpcodeEntry,\n   20                      ReturnValueEntry, ExceptionEntry)\n   21  \n   22  \n   23  \n   24  def test_chinese():\n   25      with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:\n   26          path = folder / 'foo.log'\n   27          @pysnooper.snoop(path)\n   28          def foo():\n   29              a = 1\n   30              x = '失败'\n   31              return 7\n   32  \n   33          foo()\n   34          with path.open(encoding='utf-8') as file:\n   35              output = file.read()\n   36          assert_output(\n   37              output,\n   38              (\n   39                  CallEntry(),\n   40                  LineEntry(),\n   41                  VariableEntry('a'),\n   42                  LineEntry(u\"x = '失败'\"),\n   43                  VariableEntry(u'x', (u\"'失败'\" if pycompat.PY3 else None)),\n   44                  LineEntry(),\n   45                  ReturnEntry(),\n   46                  ReturnValueEntry('7')\n   47              ),\n   48          )",
+   "duration_s": 0.002,
+   "ref": "tests/test_chinese.py:1-48",
+   "rationale": "Confirm how the test reads the file and what encoding it expects, to validate the symptom and expected behavior.",
+   "prediction": "If H1 is true, the test opens the log with encoding='utf-8' and the tracer writes with a different encoding.",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "search_code",
+   "args": {
+    "pattern": "open\\(|encoding|codecs",
+    "glob": "pysnooper/*.py"
+   },
+   "ok": true,
+   "output": "pysnooper/tracer.py:76: with open(file_name, 'rb') as fp:\npysnooper/tracer.py:84: # apply tokenize.detect_encoding to decode the source into a\npysnooper/tracer.py:87: encoding = 'ascii'\npysnooper/tracer.py:93: encoding = match.group(1).decode('ascii')\npysnooper/tracer.py:95: source = [pycompat.text_type(sline, encoding, 'replace') for sline in\npysnooper/tracer.py:133: with open(self.path, 'w' if self.overwrite else 'a') as output_file:",
+   "duration_s": 0.009,
+   "ref": "",
+   "rationale": "Locate all file-opening and encoding-related code to discriminate between H1, H3, and H4.",
+   "prediction": "If H1/H3/H4 are true, we will find open() calls without encoding or with a non-utf-8 encoding.",
+   "hypothesis_id": "H3",
+   "round": 1
+  }
+ ],
+ "audit": {
+  "attempts": 1,
+  "invalid_citations": [],
+  "dropped": [],
+  "total_citations": 4,
+  "valid_citations": 4,
+  "groundedness": 1.0,
+  "limits": {
+   "max_rounds": 6,
+   "max_tool_calls": 20,
+   "max_actions_per_round": 3,
+   "max_hypotheses": 4
+  }
+ },
+ "usage": {
+  "llm_calls": 5,
+  "prompt_tokens": 18370,
+  "completion_tokens": 2550,
+  "total_tokens": 20920,
+  "records": [
+   {
+    "node": "analyze_issue",
+    "model": "deepseek-flash",
+    "prompt_tokens": 829,
+    "completion_tokens": 220,
+    "latency_s": 0.94,
+    "ok": true
+   },
+   {
+    "node": "generate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 4063,
+    "completion_tokens": 927,
+    "latency_s": 4.52,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3976,
+    "completion_tokens": 326,
+    "latency_s": 2.01,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3394,
+    "completion_tokens": 560,
+    "latency_s": 2.39,
+    "ok": true
+   },
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 6108,
+    "completion_tokens": 517,
+    "latency_s": 2.85,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 6,
+  "max_tool_calls": 20,
+  "max_actions_per_round": 3,
+  "max_hypotheses": 4
+ },
+ "stop_reason": "agent converged on a supported hypothesis",
+ "duration_s": 12.8,
+ "steps": [
+  {
+   "node": "analyze_issue",
+   "t": 0.98,
+   "summary": "1 symptoms, symbols: pysnooper.snoop, foo, assert_output, VariableEntry",
+   "analysis": {
+    "symptoms": [
+     "The test fails with \"UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb0 in position 174: invalid start byte\" when reading the snoop log file with encoding='utf-8'."
+    ],
+    "expected_behavior": "The test expects pysnooper.snoop(path) to write its log file in UTF-8 so that a line containing the non-ASCII string '失败' can be read back with encoding='utf-8' and matched against the expected CallEntry/LineEntry/VariableEntry/ReturnEntry sequence.",
+    "implicated_symbols": [
+     "pysnooper.snoop",
+     "foo",
+     "assert_output",
+     "VariableEntry",
+     "LineEntry",
+     "ReturnValueEntry"
+    ],
+    "suspected_areas": [
+     "pysnooper",
+     "pysnooper/tracer.py",
+     "pysnooper/variables.py",
+     "tests/test_chinese.py"
+    ],
+    "repro_command": "pytest -q -s tests/test_chinese.py::test_chinese"
+   }
+  },
+  {
+   "node": "retrieve_evidence",
+   "t": 1.05,
+   "summary": "5 evidence items retrieved",
+   "evidence_ids": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "node": "generate_hypotheses",
+   "t": 5.57,
+   "summary": "4 hypotheses: pysnooper/tracer.py::snoop (file-opening logic, likely in the decorator/context-manager setup); pysnooper/variables.py::get_variables / value formatting (repr of variable values); pysnooper/tracer.py::snoop (output stream setup / write path); pysnooper/tracer.py::snoop (implicit default-encoding reliance)",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The log file is opened without an explicit UTF-8 encoding, so on Windows the default locale encoding (e.g. cp1252/gbk) is used and the non-ASCII string '失败' is written as non-UTF-8 bytes, causing the later UTF-8 read to fail.",
+     "mechanism": "When path is given, pysnooper opens the file for writing using open(path, 'w') or similar without encoding='utf-8'. Python then uses locale.getpreferredencoding(), which on the test machine is not UTF-8. Writing '失败' emits bytes such as 0xb0 that are invalid UTF-8 start bytes. The test reopens with encoding='utf-8' and hits UnicodeDecodeError at the first such byte (position 174).",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (file-opening logic, likely in the decorator/context-manager setup)"
+     },
+     "confidence": 0.75,
+     "check": "Inspect the file-open call in pysnooper/tracer.py for an encoding argument; grep for 'open(' in pysnooper/. Also run a probe that writes '失败' via the same open() call and inspect the raw bytes, or check locale.getpreferredencoding() on the test host.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "The value formatting in variables.py produces a non-UTF-8-safe representation (e.g. bytes repr or locale-encoded str) for the string '失败', so even a UTF-8 file receives invalid bytes.",
+     "mechanism": "If the variable value is converted with a locale-dependent encoding or repr of a bytes object, the emitted text may contain raw 0xb0 bytes rather than the UTF-8 encoding of '失败'. These bytes are then written verbatim to the log, and the UTF-8 read fails at that position.",
+     "fault_location": {
+      "file": "pysnooper/variables.py",
+      "function": "get_variables / value formatting (repr of variable values)"
+     },
+     "confidence": 0.2,
+     "check": "Read pysnooper/variables.py formatting code and check whether repr/str/encode is applied to values; write a small probe calling the formatting function on '失败' and inspect the resulting bytes.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The file is opened in binary mode or with an encoding that is later mismatched, so text written through the tracer is encoded with a different codec than UTF-8.",
+     "mechanism": "If the tracer wraps the path in a binary stream or a codec other than UTF-8, the '失败' characters are encoded with that codec. The resulting byte sequence is not valid UTF-8, so the test's utf-8 read raises UnicodeDecodeError at the first invalid byte.",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (output stream setup / write path)"
+     },
+     "confidence": 0.15,
+     "check": "Inspect how the path argument is converted into a writable stream in tracer.py (search for 'open', 'encoding', 'wb', 'codecs'); run the repro and hexdump the log around offset 174 to see which codec produced the bytes.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test environment's default encoding differs from UTF-8 and the tracer relies on the default rather than an explicit encoding, making the failure environment-dependent rather than a logic bug in value formatting.",
+     "mechanism": "Because no encoding is specified, the written bytes depend on the platform default. On a UTF-8 default the test would pass; on this host the default is a legacy codec, producing 0xb0 and the decode error. This is structurally the same root as H1 but frames it as an environment-dependent omission.",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (implicit default-encoding reliance)"
+     },
+     "confidence": 0.1,
+     "check": "Print locale.getpreferredencoding(False) and sys.getdefaultencoding() in the test environment; compare with a run where PYTHONUTF8=1 or an explicit encoding is forced.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 7.6,
+   "summary": "round 1: inspect_file(ok), inspect_file(ok), search_code(ok)",
+   "tool_calls": [
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "pysnooper/tracer.py",
+      "start_line": 180,
+      "end_line": 393
+     },
+     "ok": true,
+     "output": "  180      def __init__(\n  181              self,\n  182              output=None,\n  183              watch=(),\n  184              watch_explode=(),\n  185              depth=1,\n  186              prefix='',\n  187              overwrite=False,\n  188              thread_info=False,\n  189      ):\n  190          self._write = get_write_function(output, overwrite)\n  191  \n  192          self.watch = [\n  193              v if isinstance(v, BaseVariable) else CommonVariable(v)\n  194              for v in utils.ensure_tuple(watch)\n  195           ] + [\n  196               v if isinstance(v, BaseVariable) else Exploding(v)\n  197               for v in utils.ensure_tuple(watch_explode)\n  198          ]\n  199          self.frame_to_local_reprs = {}\n  200          self.depth = depth\n  201          self.prefix = prefix\n  202          self.thread_info = thread_info\n  203          self.thread_info_padding = 0\n  204          assert self.depth >= 1\n  205          self.target_codes = set()\n  206          self.target_frames = set()\n  207          self.thread_local = threading.local()\n  208  \n  209      def __call__(self, function):\n  210          self.target_codes.add(function.__code__)\n  211  \n  212          @functools.wraps(function)\n  213          def simple_wrapper(*args, **kwargs):\n  214              with self:\n  215                  return function(*args, **kwargs)\n  216  \n  217          @functools.wraps(function)\n  218          def generator_wrapper(*args, **kwargs):\n  219              gen = function(*args, **kwargs)\n  220              method, incoming = gen.send, None\n  221              while True:\n  222                  with self:\n  223                      try:\n  224                          outgoing = method(incoming)\n  225                      except StopIteration:\n  226                          return\n  227                  try:\n  228                      method, incoming = gen.send, (yield outgoing)\n  229                  except Exception as e:\n  230                      method, incoming = gen.throw, e\n  231  \n  232          if pycompat.iscoroutinefunction(function):\n  233              # return decorate(function, coroutine_wrapper)\n  234              raise NotImplementedError\n  235          elif inspect.isgeneratorfunction(function):\n  236              return generator_wrapper\n  237          else:\n  238              return simple_wrapper\n  239  \n  240      def write(self, s):\n  241          s = u'{self.prefix}{s}\\n'.format(**locals())\n  242          self._write(s)\n  243  \n  244      def __enter__(self):\n  245          calling_frame = inspect.currentframe().f_back\n  246          if not self._is_internal_frame(calling_frame):\n  247              calling_frame.f_trace = self.trace\n  248              self.target_frames.add(calling_frame)\n  249  \n  250          stack = self.thread_local.__dict__.setdefault('original_trace_functions', [])\n  251          stack.append(sys.gettrace())\n  252          sys.settrace(self.trace)\n  253  \n  254      def __exit__(self, exc_type, exc_value, exc_traceback):\n  255          stack = self.thread_local.original_trace_functions\n  256          sys.settrace(stack.pop())\n  257          calling_frame = inspect.currentframe().f_back\n  258          self.target_frames.discard(calling_frame)\n  259          self.frame_to_local_reprs.pop(calling_frame, None)\n  260  \n  261      def _is_internal_frame(self, frame):\n  262          return frame.f_code.co_filename == Tracer.__enter__.__code__.co_filename\n  263  \n  264      def set_thread_info_padding(self, thread_info):\n  265          current_thread_len = len(thread_info)\n  266          self.thread_info_padding = max(self.thread_info_padding,\n  267                                         current_thread_len)\n  268          return thread_info.ljust(self.thread_info_padding)\n  269  \n  270  \n  271      def trace(self, frame, event, arg):\n  272  \n  273          ### Checking whether we should trace this line: #######################\n  274          #                                                                     #\n  275          # We should trace this line either if it's in the decorated function,\n  276          # or the user asked to go a few levels deeper and we're within that\n  277          # number of levels deeper.\n  278  \n  279          if not (frame.f_code in self.target_codes or frame in self.target_frames):\n  280              if self.depth == 1:\n  281                  # We did the most common and quickest check above, because the\n  282                  # trace function runs so incredibly often, therefore it's\n  283                  # crucial to hyper-optimize it for the common case.\n  284                  return None\n  285              elif self._is_internal_frame(frame):\n  286                  return None\n  287              else:\n  288                  _frame_candidate = frame\n  289                  for i in range(1, self.depth):\n  290                      _frame_candidate = _frame_candidate.f_back\n  291                      if _frame_candidate is None:\n  292                          return None\n  293                      elif _frame_candidate.f_code in self.target_codes or _frame_candidate in self.target_frames:\n  294                          break\n  295                  else:\n  296                      return None\n  297  \n  298          thread_global.__dict__.setdefault('depth', -1)\n  299          if event == 'call':\n  300              thread_global.depth += 1\n  301          indent = ' ' * 4 * thread_global.depth\n  302  \n  303          #                                                                     #\n  304          ### Finished checking whether we should trace this line. ##############\n  305  \n  306          ### Reporting newish and modified variables: ##########################\n  307          #                                                                     #\n  308          old_local_reprs = self.frame_to_local_reprs.get(frame, {})\n  309          self.frame_to_local_reprs[frame] = local_reprs = \\\n  310                                         get_local_reprs(frame, watch=self.watch)\n  311  \n  312          newish_string = ('Starting var:.. ' if event == 'call' else\n  313                                                              'New var:....... ')\n  314  \n  315          for name, value_repr in local_reprs.items():\n  316              if name not in old_local_reprs:\n  317                  self.write('{indent}{newish_string}{name} = {value_repr}'.format(\n  318                                                                         **locals()))\n  319              elif old_local_reprs[name] != value_repr:\n  320                  self.write('{indent}Modified var:.. {name} = {value_repr}'.format(\n  321                                                                     **locals()))\n  322  \n  323          #                                                                     #\n  324          ### Finished newish and modified variables. ###########################\n  325  \n  326          now_string = datetime_module.datetime.now().time().isoformat()\n  327          line_no = frame.f_lineno\n  328          source_line = get_source_from_frame(frame)[line_no - 1]\n  329          thread_info = \"\"\n  330          if self.thread_info:\n  331              current_thread = threading.current_thread()\n  332              thread_info = \"{ident}-{name} \".format(\n  333                  ident=current_thread.ident, name=current_thread.getName())\n  334          thread_info = self.set_thread_info_padding(thread_info)\n  335  \n  336          ### Dealing with misplaced function definition: #######################\n  337          #                                                                     #\n  338          if event == 'call' and source_line.lstrip().startswith('@'):\n  339              # If a function decorator is found, skip lines until an actual\n  340              # function definition is found.\n  341              for candidate_line_no in itertools.count(line_no):\n  342                  try:\n  343                      candidate_source_line = \\\n  344                              get_source_from_frame(frame)[candidate_line_no - 1]\n  345                  except IndexError:\n  346                      # End of source file reached without finding a function\n  347                      # definition. Fall back to original source line.\n  348                      break\n  349  \n  350                  if candidate_source_line.lstrip().startswith('def'):\n  351                      # Found the def line!\n  352                      line_no = candidate_line_no\n  353                      source_line = candidate_source_line\n  354                      break\n  355          #                                                                     #\n  356          ### Finished dealing with misplaced function definition. ##############\n  357  \n  358          # If a call ends due to an exception, we still get a 'return' event\n  359          # with arg = None. This seems to be the only way to tell the difference\n  360          # https://stackoverflow.com/a/12800909/2482744\n  361          code_byte = frame.f_code.co_code[frame.f_lasti]\n  362          if not isinstance(code_byte, int):\n  363              code_byte = ord(code_byte)\n  364          ended_by_exception = (\n  365                  event == 'return'\n  366                  and arg is None\n  367                  and (opcode.opname[code_byte]\n  368                       not in ('RETURN_VALUE', 'YIELD_VALUE'))\n  369          )\n  370  \n  371          if ended_by_exception:\n  372              self.write('{indent}Call ended by exception'.\n  373                         format(**locals()))\n  374          else:\n  375              self.write(u'{indent}{now_string} {thread_info}{event:9} '\n  376                         u'{line_no:4} {source_line}'.format(**locals()))\n  377  \n  378          if event == 'return':\n  379              del self.frame_to_local_reprs[frame]\n  380              thread_global.depth -= 1\n  381  \n  382              if not ended_by_exception:\n  383                  return_value_repr = utils.get_shortish_repr(arg)\n  384                  self.write('{indent}Return value:.. {return_value_repr}'.\n  385                             format(**locals()))\n  386  \n  387          if event == 'exception':\n  388              exception = '\\n'.join(traceback.format_exception_only(*arg[:2])).strip()\n  389              exception = utils.truncate(exception, utils.MAX_EXCEPTION_LENGTH)\n  390              self.write('{indent}{exception}'.\n  391                         format(**locals()))\n  392  \n  393          return self.trace\n... (393 lines total, showing 180-393)",
+     "duration_s": 0.001,
+     "ref": "pysnooper/tracer.py:180-393",
+     "rationale": "Need to see the file-opening logic in snoop to check whether an explicit encoding is passed when opening the log file path.",
+     "prediction": "If H1 is true, the open() call for the path will lack encoding='utf-8' (or use a default/locale encoding).",
+     "hypothesis_id": "H1",
+     "round": 1
+    },
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "tests/test_chinese.py",
+      "start_line": 1,
+      "end_line": 48
+     },
+     "ok": true,
+     "output": "    1  # -*- coding: utf-8 -*-\n    2  # Copyright 2019 Ram Rachum and collaborators.\n    3  # This program is distributed under the MIT license.\n    4  \n    5  import io\n    6  import textwrap\n    7  import threading\n    8  import types\n    9  import sys\n   10  \n   11  from pysnooper.utils import truncate\n   12  from python_toolbox import sys_tools, temp_file_tools\n   13  import pytest\n   14  \n   15  import pysnooper\n   16  from pysnooper import pycompat\n   17  from pysnooper.variables import needs_parentheses\n   18  from .utils import (assert_output, assert_sample_output, VariableEntry,\n   19                      CallEntry, LineEntry, ReturnEntry, OpcodeEntry,\n   20                      ReturnValueEntry, ExceptionEntry)\n   21  \n   22  \n   23  \n   24  def test_chinese():\n   25      with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:\n   26          path = folder / 'foo.log'\n   27          @pysnooper.snoop(path)\n   28          def foo():\n   29              a = 1\n   30              x = '失败'\n   31              return 7\n   32  \n   33          foo()\n   34          with path.open(encoding='utf-8') as file:\n   35              output = file.read()\n   36          assert_output(\n   37              output,\n   38              (\n   39                  CallEntry(),\n   40                  LineEntry(),\n   41                  VariableEntry('a'),\n   42                  LineEntry(u\"x = '失败'\"),\n   43                  VariableEntry(u'x', (u\"'失败'\" if pycompat.PY3 else None)),\n   44                  LineEntry(),\n   45                  ReturnEntry(),\n   46                  ReturnValueEntry('7')\n   47              ),\n   48          )",
+     "duration_s": 0.002,
+     "ref": "tests/test_chinese.py:1-48",
+     "rationale": "Confirm how the test reads the file and what encoding it expects, to validate the symptom and expected behavior.",
+     "prediction": "If H1 is true, the test opens the log with encoding='utf-8' and the tracer writes with a different encoding.",
+     "hypothesis_id": "H1",
+     "round": 1
+    },
+    {
+     "tool": "search_code",
+     "args": {
+      "pattern": "open\\(|encoding|codecs",
+      "glob": "pysnooper/*.py"
+     },
+     "ok": true,
+     "output": "pysnooper/tracer.py:76: with open(file_name, 'rb') as fp:\npysnooper/tracer.py:84: # apply tokenize.detect_encoding to decode the source into a\npysnooper/tracer.py:87: encoding = 'ascii'\npysnooper/tracer.py:93: encoding = match.group(1).decode('ascii')\npysnooper/tracer.py:95: source = [pycompat.text_type(sline, encoding, 'replace') for sline in\npysnooper/tracer.py:133: with open(self.path, 'w' if self.overwrite else 'a') as output_file:",
+     "duration_s": 0.009,
+     "ref": "",
+     "rationale": "Locate all file-opening and encoding-related code to discriminate between H1, H3, and H4.",
+     "prediction": "If H1/H3/H4 are true, we will find open() calls without encoding or with a non-utf-8 encoding.",
+     "hypothesis_id": "H3",
+     "round": 1
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 9.99,
+   "summary": "round 1: H1=supported, H2=contradicted, H3=contradicted, H4=revised — done",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The log file is opened without an explicit UTF-8 encoding, so on Windows the default locale encoding (e.g. cp1252/gbk) is used and the non-ASCII string '失败' is written as non-UTF-8 bytes, causing the later UTF-8 read to fail.",
+     "mechanism": "When path is given, pysnooper opens the file for writing using open(path, 'w') or similar without encoding='utf-8'. Python then uses locale.getpreferredencoding(), which on the test machine is not UTF-8. Writing '失败' emits bytes such as 0xb0 that are invalid UTF-8 start bytes. The test reopens with encoding='utf-8' and hits UnicodeDecodeError at the first such byte (position 174).",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (file-opening logic, likely in the decorator/context-manager setup)"
+     },
+     "confidence": 0.75,
+     "check": "Inspect the file-open call in pysnooper/tracer.py for an encoding argument; grep for 'open(' in pysnooper/. Also run a probe that writes '失败' via the same open() call and inspect the raw bytes, or check locale.getpreferredencoding() on the test host.",
+     "status": "supported",
+     "evidence_for": [
+      "E8",
+      "E7"
+     ],
+     "evidence_against": [],
+     "reasoning": "E8 shows the log file is opened at pysnooper/tracer.py:133 as `open(self.path, 'w' if self.overwrite else 'a')` with no encoding argument, so the platform default (locale) encoding is used. E7 confirms the test reads the file with encoding='utf-8'. On a non-UTF-8 default locale, writing '失败' produces non-UTF-8 bytes, matching the UnicodeDecodeError at position 174. This directly confirms H1's predicted behaviour at the fault location."
+    },
+    {
+     "id": "H2",
+     "statement": "The value formatting in variables.py produces a non-UTF-8-safe representation (e.g. bytes repr or locale-encoded str) for the string '失败', so even a UTF-8 file receives invalid bytes.",
+     "mechanism": "If the variable value is converted with a locale-dependent encoding or repr of a bytes object, the emitted text may contain raw 0xb0 bytes rather than the UTF-8 encoding of '失败'. These bytes are then written verbatim to the log, and the UTF-8 read fails at that position.",
+     "fault_location": {
+      "file": "pysnooper/variables.py",
+      "function": "get_variables / value formatting (repr of variable values)"
+     },
+     "confidence": 0.2,
+     "check": "Read pysnooper/variables.py formatting code and check whether repr/str/encode is applied to values; write a small probe calling the formatting function on '失败' and inspect the resulting bytes.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E8"
+     ],
+     "reasoning": "E8 shows no encoding manipulation in variables.py; the only relevant open() is the log write at tracer.py:133. The failure is explained by the file write encoding, not value formatting. No evidence supports variables.py producing non-UTF-8 bytes."
+    },
+    {
+     "id": "H3",
+     "statement": "The file is opened in binary mode or with an encoding that is later mismatched, so text written through the tracer is encoded with a different codec than UTF-8.",
+     "mechanism": "If the tracer wraps the path in a binary stream or a codec other than UTF-8, the '失败' characters are encoded with that codec. The resulting byte sequence is not valid UTF-8, so the test's utf-8 read raises UnicodeDecodeError at the first invalid byte.",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "snoop (output stream setup / write path)"
+     },
+     "confidence": 0.15,
+     "check": "Inspect how the path argument is converted into a writable stream in tracer.py (search for 'open', 'encoding', 'wb', 'codecs'); run the repro and hexdump the log around offset 174 to see which codec produced the bytes.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E8"
+     ],
+     "reasoning": "E8 shows the log is opened in text mode ('w'/'a'), not binary. The mismatch is the implicit default encoding, not a binary-mode or explicit mismatched codec. H1 captures the actual mechanism more precisely."
+    },
+    {
+     "id": "H4",
+     "statement": "The test environment's default encoding differs from UTF-8 and the tracer relies on the default rather than an explicit encoding, making the failure environment-dependent rather than a logic bug in value formatting.",
+     "mechanism": "Because no encoding is specified, the written bytes depend on the platform default. On a UTF-8 default the test would pass; on this host the default is a legacy codec, producing 0xb0 and the decode error. This is structurally the same root as H1 but frames it as an environment-dependent omission.",
+     "fault_location": {
+      "file": "pysnooper/tracer.py",
+      "function": "get_write_function"
+     },
+     "confidence": 0.1,
+     "check": "Print locale.getpreferredencoding(False) and sys.getdefaultencoding() in the test environment; compare with a run where PYTHONUTF8=1 or an explicit encoding is forced.",
+     "status": "revised",
+     "evidence_for": [
+      "E8"
+     ],
+     "evidence_against": [],
+     "reasoning": "H4 correctly notes reliance on the default encoding, but frames it as merely environment-dependent rather than a fixable logic bug. E8 shows the concrete fixable location: the open() call at tracer.py:133 lacks encoding='utf-8'. This is the same root cause as H1 but should be stated as a code defect at that line.",
+     "revised_statement": "The tracer's log-file open() call at tracer.py:133 omits encoding='utf-8', relying on the platform default locale encoding; this is a code defect fixable by passing encoding='utf-8'."
+    }
+   ]
+  },
+  {
+   "node": "write_report",
+   "t": 12.84,
+   "summary": "pysnooper/tracer.py::get_write_function (confidence 0.8)",
+   "report": {
+    "fault_location": {
+     "file": "pysnooper/tracer.py",
+     "function": "get_write_function",
+     "line_range": "133-133"
+    },
+    "failure_mechanism": "The file output path is opened with `open(self.path, 'w' if self.overwrite else 'a')` without an explicit `encoding='utf-8'`. On Windows the default locale encoding (e.g. cp1252/gbk) is used, so the non-ASCII string '失败' is written as non-UTF-8 bytes. The test then reopens the file with `encoding='utf-8'` and fails with UnicodeDecodeError at byte 0xb0.",
+    "evidence": [
+     {
+      "evidence_id": "E8",
+      "claim": "The only file-open for the log output is `open(self.path, 'w' if self.overwrite else 'a')` with no encoding argument, while other opens in the module explicitly handle encoding."
+     },
+     {
+      "evidence_id": "E7",
+      "claim": "The test writes '失败' through snoop to a file path and then reads it back with `path.open(encoding='utf-8')`, so a non-UTF-8 write produces the decode error."
+     },
+     {
+      "evidence_id": "E6",
+      "claim": "Tracer.__init__ sets `self._write = get_write_function(output, overwrite)`, confirming the output file write path is established in tracer.py."
+     },
+     {
+      "evidence_id": "E2",
+      "claim": "The test decorates foo with `pysnooper.snoop(path)`, routing output to the file whose encoding is at issue."
+     }
+    ],
+    "uncertainty": {
+     "summary": "The exact line of get_write_function is inferred from the search hit at tracer.py:133; the function body around it was not directly inspected, and the actual platform default encoding was not probed.",
+     "alternatives": [
+      "The default encoding on the test machine is not UTF-8 (e.g. cp1252/gbk), making this environment-dependent rather than a pure logic bug.",
+      "Value formatting in variables.py could still contribute if repr of the string were locale-encoded, though evidence points against this."
+     ],
+     "unverified": [
+      "That get_write_function is the enclosing function of line 133.",
+      "The actual default locale encoding used during the failing run.",
+      "Whether the reference fix adds encoding='utf-8' to the open call."
+     ]
+    },
+    "confidence": 0.8
+   }
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:42:07",
+ "bug_report": "# Failing test report: PySnooper bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `pytest -q -s tests/test_chinese.py::test_chinese` -> FAILED (exit code 1, 1.98s)\n\n## Failing test source\n\n```python\n# tests\\test_chinese.py:24\ndef test_chinese():\n    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:\n        path = folder / 'foo.log'\n        @pysnooper.snoop(path)\n        def foo():\n            a = 1\n            x = '失败'\n            return 7\n\n        foo()\n        with path.open(encoding='utf-8') as file:\n            output = file.read()\n        assert_output(\n            output,\n            (\n                CallEntry(),\n                LineEntry(),\n                VariableEntry('a'),\n                LineEntry(u\"x = '失败'\"),\n                VariableEntry(u'x', (u\"'失败'\" if pycompat.PY3 else None)),\n                LineEntry(),\n                ReturnEntry(),\n                ReturnValueEntry('7')\n            ),\n        )\n```\n\n## Output of `pytest -q -s tests/test_chinese.py::test_chinese`\n\n```\nF\n    E       UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb0 in position 174: invalid start byte\npysnooper\\variables.py:3\npysnooper\\variables.py:3\n  D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\pysnooper-1\\pysnooper\\variables.py:3: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working\n    from collections import Mapping, Sequence\n\n-- Docs: https://docs.pytest.org/en/latest/warnings.html\n=========================== short test summary info ===========================\nFAILED tests/test_chinese.py::test_chinese - UnicodeDecodeError: 'utf-8' code...\n1 failed, 2 warnings in 0.51s\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

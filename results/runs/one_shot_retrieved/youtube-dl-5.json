@@ -1,0 +1,106 @@
+{
+ "case_id": "youtube-dl-5",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "unified_timestamp",
+   "line_range": "1116-1118"
+  },
+  "failure_mechanism": "In unified_timestamp, when no strptime format matches, the code falls back to email.utils.parsedate_tz(date_str), which returns a plain 9-tuple (or None), not a datetime object. The code then calls timetuple.timetuple() on that tuple, which raises AttributeError: 'tuple' object has no attribute 'timetuple'. The input 'May 16, 2016 11:15 PM' fails all date_formats patterns (after AM/PM stripping) and reaches this fallback, so the test errors instead of returning the expected timestamp.",
+  "evidence": [
+   {
+    "evidence_id": "E3",
+    "claim": "Shows unified_timestamp at lines 1116-1118 assigning email.utils.parsedate_tz result to timetuple and calling timetuple.timetuple(), which is the exact failing line."
+   },
+   {
+    "evidence_id": "E2",
+    "claim": "Shows the failing assertion at test_utils.py:311 calling unified_timestamp('May 16, 2016 11:15 PM'), the input that triggers the fallback path."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The traceback and code clearly identify the faulty call, but I could not execute the code to confirm which date_formats patterns fail for this input or whether parsedate_tz returns a tuple vs None for it.",
+   "alternatives": [
+    "The date_formats list may be missing a pattern that would match 'May 16, 2016 11:15 PM', so the fallback is reached unnecessarily; fixing the format list could also resolve it.",
+    "parsedate_tz might return None for some inputs, in which case the function would return None rather than error, but for this input it evidently returns a tuple."
+   ],
+   "unverified": [
+    "Whether date_formats(day_first) contains a pattern matching 'May 16, 2016 11:15 PM' after AM/PM removal",
+    "Whether the reference fix converts the parsedate_tz tuple via datetime.datetime(*timetuple[:6]) or similar"
+   ]
+  },
+  "confidence": 0.95
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".github/ISSUE_TEMPLATE.md\n.github/ISSUE_TEMPLATE_tmpl.md\n.github/PULL_REQUEST_TEMPLATE.md\n.gitignore\n.travis.yml\nAUTHORS\nbin/youtube-dl\nChangeLog\nCONTRIBUTING.md\ndevscripts/bash-completion.in\ndevscripts/bash-completion.py\ndevscripts/buildserver.py\ndevscripts/check-porn.py\ndevscripts/create-github-release.py\ndevscripts/fish-completion.in\ndevscripts/fish-completion.py\ndevscripts/generate_aes_testdata.py\ndevscripts/gh-pages/add-version.py\ndevscripts/gh-pages/generate-download.py\ndevscripts/gh-pages/sign-versions.py\ndevscripts/gh-pages/update-copyright.py\ndevscripts/gh-pages/update-feed.py\ndevscripts/gh-pages/update-sites.py\ndevscripts/lazy_load_template.py\ndevscripts/make_contributing.py\ndevscripts/make_issue_template.py\ndevscripts/make_lazy_extractors.py\ndevscripts/make_readme.py\ndevscripts/make_supportedsites.py\ndevscripts/posix-locale.sh\ndevscripts/prepare_manpage.py\ndevscripts/release.sh\ndevscripts/show-downloads-statistics.py\ndevscripts/SizeOfImage.patch\ndevscripts/SizeOfImage_w.patch\ndevscripts/wine-py2exe.sh\ndevscripts/zsh-completion.in\ndevscripts/zsh-completion.py\ndocs/.gitignore\ndocs/conf.py\ndocs/index.rst\ndocs/Makefile\ndocs/module_guide.rst\ndocs/supportedsites.md\nLICENSE\nMakefile\nMANIFEST.in\nREADME.md\nsetup.cfg\nsetup.py\ntest/__init__.py\ntest/helper.py\ntest/parameters.json\ntest/swftests/.gitignore\ntest/swftests/ArrayAccess.as\ntest/swftests/ClassCall.as\ntest/swftests/ClassConstruction.as\ntest/swftests/ConstantInt.as\ntest/swftests/ConstArrayAccess.as\ntest/swftests/DictCall.as\ntest/swftests/EqualsOperator.as\ntest/swftests/LocalVars.as\ntest/swftests/MemberAssignment.as\ntest/swftests/NeOperator.as\ntest/swftests/PrivateCall.as\ntest/swftests/PrivateVoidCall.as\ntest/swftests/StaticAssignment.as\ntest/swftests/StaticRetrieval.as\ntest/swftests/StringBasics.as\ntest/swftests/StringCharCodeAt.as\ntest/swftests/StringConversion.as\ntest/test_aes.py\ntest/test_age_restriction.py\ntest/test_all_urls.py\ntest/test_cache.py\ntest/test_compat.py\ntest/test_download.py\ntest/test_execution.py\ntest/test_http.py\ntest/test_InfoExtractor.py\ntest/test_iqiyi_sdk_interpreter.py\ntest/test_jsinterp.py\ntest/test_netrc.py\ntest/test_postprocessors.py\ntest/test_socks.py\ntest/test_subtitles.py\ntest/test_swfinterp.py\ntest/test_unicode_literals.py\ntest/test_update.py\ntest/test_utils.py\ntest/test_verbose_output.py\ntest/test_write_annotations.py\ntest/test_youtube_lists.py\ntest/test_youtube_signature.py\ntest/test_YoutubeDL.py\ntest/testcert.pem\ntest/versions.json\ntox.ini\nyoutube-dl.plugin.zsh\nyoutube_dl/__init__.py\nyoutube_dl/__main__.py\nyoutube_dl/aes.py\nyoutube_dl/cache.py\nyoutube_dl/compat.py\nyoutube_dl/downloader/__init__.py\nyoutube_dl/downloader/common.py\nyoutube_dl/downloader/dash.py\nyoutube_dl/downloader/external.py\nyoutube_dl/downloader/f4m.py\nyoutube_dl/downloader/fragment.py\nyoutube_dl/downloader/hls.py\nyoutube_dl/downloader/http.py\nyoutube_dl/downloader/rtmp.py\nyoutube_dl/downloader/rtsp.py\nyoutube_dl/extractor/__init__.py\nyoutube_dl/extractor/abc.py\nyoutube_dl/extractor/abc7news.py\nyoutube_dl/extractor/abcnews.py\nyoutube_dl/extractor/academicearth.py\nyoutube_dl/extractor/acast.py\nyoutube_dl/extractor/addanime.py\nyoutube_dl/extractor/adobetv.py\nyoutube_dl/extractor/adultswim.py\nyoutube_dl/extractor/aenetworks.py\nyoutube_dl/extractor/afreecatv.py\nyoutube_dl/extractor/aftonbladet.py\nyoutube_dl/extractor/airmozilla.py\nyoutube_dl/extractor/aljazeera.py\nyoutube_dl/extractor/allocine.py\nyoutube_dl/extractor/alphaporno.py\nyoutube_dl/extractor/amp.py\nyoutube_dl/extractor/animeondemand.py\nyoutube_dl/extractor/anitube.py\nyoutube_dl/extractor/anvato.py\nyoutube_dl/extractor/anysex.py\nyoutube_dl/extractor/aol.py\nyoutube_dl/extractor/aparat.py\nyoutube_dl/extractor/appleconnect.py\nyoutube_dl/extractor/appletrailers.py\nyoutube_dl/extractor/archiveorg.py\nyoutube_dl/extractor/ard.py\nyoutube_dl/extractor/arkena.py\nyoutube_dl/extractor/arte.py\nyoutube_dl/extractor/atresplayer.py\nyoutube_dl/extractor/atttechchannel.py\nyoutube_dl/extractor/audimedia.py\nyoutube_dl/extractor/audioboom.py\nyoutube_dl/extractor/audiomack.py\nyoutube_dl/extractor/azubu.py\nyoutube_dl/extractor/baidu.py\nyoutube_dl/extractor/bambuser.py\nyoutube_dl/extractor/bandcamp.py\nyoutube_dl/extractor/bbc.py\nyoutube_dl/extractor/beatportpro.py\nyoutube_dl/extractor/beeg.py\nyoutube_dl/extractor/behindkink.py\nyoutube_dl/extractor/bet.py\nyoutube_dl/extractor/bigflix.py\nyoutube_dl/extractor/bild.py\nyoutube_dl/extractor/bilibili.py\nyoutube_dl/extractor/biobiochiletv.py\nyoutube_dl/extractor/biqle.py\nyoutube_dl/extractor/bleacherreport.py\nyoutube_dl/extractor/blinkx.py\nyoutube_dl/extractor/bloomberg.py\nyoutube_dl/extractor/bokecc.py\nyoutube_dl/extractor/bpb.py\nyoutube_dl/extractor/br.py\nyoutube_dl/extractor/bravotv.py\nyoutube_dl/extractor/breakcom.py\nyoutube_dl/extractor/brightcove.py\nyoutube_dl/extractor/buzzfeed.py\nyoutube_dl/extractor/byutv.py\nyoutube_dl/extractor/c56.py\nyoutube_dl/extractor/camdemy.py\nyoutube_dl/extractor/camwithher.py\nyoutube_dl/extractor/canalc2.py\nyoutube_dl/extractor/canalplus.py\ny",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "traceback_frame",
+   "description": "Code around traceback frame at line 311",
+   "content": "  271          _firstmilenium = DateRange(end=\"10000101\")\n  272          self.assertTrue(\"07110427\" in _firstmilenium)\n  273  \n  274      def test_unified_dates(self):\n  275          self.assertEqual(unified_strdate('December 21, 2010'), '20101221')\n  276          self.assertEqual(unified_strdate('8/7/2009'), '20090708')\n  277          self.assertEqual(unified_strdate('Dec 14, 2012'), '20121214')\n  278          self.assertEqual(unified_strdate('2012/10/11 01:56:38 +0000'), '20121011')\n  279          self.assertEqual(unified_strdate('1968 12 10'), '19681210')\n  280          self.assertEqual(unified_strdate('1968-12-10'), '19681210')\n  281          self.assertEqual(unified_strdate('28/01/2014 21:00:00 +0100'), '20140128')\n  282          self.assertEqual(\n  283              unified_strdate('11/26/2014 11:30:00 AM PST', day_first=False),\n  284              '20141126')\n  285          self.assertEqual(\n  286              unified_strdate('2/2/2015 6:47:40 PM', day_first=False),\n  287              '20150202')\n  288          self.assertEqual(unified_strdate('Feb 14th 2016 5:45PM'), '20160214')\n  289          self.assertEqual(unified_strdate('25-09-2014'), '20140925')\n  290          self.assertEqual(unified_strdate('27.02.2016 17:30'), '20160227')\n  291          self.assertEqual(unified_strdate('UNKNOWN DATE FORMAT'), None)\n  292  \n  293      def test_unified_timestamps(self):\n  294          self.assertEqual(unified_timestamp('December 21, 2010'), 1292889600)\n  295          self.assertEqual(unified_timestamp('8/7/2009'), 1247011200)\n  296          self.assertEqual(unified_timestamp('Dec 14, 2012'), 1355443200)\n  297          self.assertEqual(unified_timestamp('2012/10/11 01:56:38 +0000'), 1349920598)\n  298          self.assertEqual(unified_timestamp('1968 12 10'), -33436800)\n  299          self.assertEqual(unified_timestamp('1968-12-10'), -33436800)\n  300          self.assertEqual(unified_timestamp('28/01/2014 21:00:00 +0100'), 1390939200)\n  301          self.assertEqual(\n  302              unified_timestamp('11/26/2014 11:30:00 AM PST', day_first=False),\n  303              1417001400)\n  304          self.assertEqual(\n  305              unified_timestamp('2/2/2015 6:47:40 PM', day_first=False),\n  306              1422902860)\n  307          self.assertEqual(unified_timestamp('Feb 14th 2016 5:45PM'), 1455471900)\n  308          self.assertEqual(unified_timestamp('25-09-2014'), 1411603200)\n  309          self.assertEqual(unified_timestamp('27.02.2016 17:30'), 1456594200)\n  310          self.assertEqual(unified_timestamp('UNKNOWN DATE FORMAT'), None)\n  311          self.assertEqual(unified_timestamp('May 16, 2016 11:15 PM'), 1463440500)\n  312  \n  313      def test_determine_ext(self):\n  314          self.assertEqual(determine_ext('http://example.com/foo/bar.mp4/?download'), 'mp4')\n  315          self.assertEqual(determine_ext('http://example.com/foo/bar/?download', None), None)\n  316          self.assertEqual(determine_ext('http://example.com/foo/bar.nonext/?download', None), None)\n  317          self.assertEqual(determine_ext('http://example.com/foo/bar/mp4?download', None), None)\n  318          self.assertEqual(determine_ext('http://example.com/foo/bar.m3u8//?download'), 'm3u8')\n  319  \n  320      def test_find_xpath_attr(self):\n  321          testxml = '''<root>\n  322              <node/>\n  323              <node x=\"a\"/>\n  324              <node x=\"a\" y=\"c\" />\n  325              <node x=\"b\" y=\"d\" />\n  326              <node x=\"\" />\n... (1029 lines total, showing 271-326)",
+   "ref": "D:/CUHK/Term3/IERG/Project/tracelens/benchmark/workspaces/youtube-dl-5/test/test_utils.py:271-326"
+  },
+  {
+   "id": "E3",
+   "kind": "traceback_frame",
+   "description": "Code around traceback frame at line 1118",
+   "content": " 1078      # Remove AM/PM + timezone\n 1079      date_str = re.sub(r'(?i)\\s*(?:AM|PM)(?:\\s+[A-Z]+)?', '', date_str)\n 1080      _, date_str = extract_timezone(date_str)\n 1081  \n 1082      for expression in date_formats(day_first):\n 1083          try:\n 1084              upload_date = datetime.datetime.strptime(date_str, expression).strftime('%Y%m%d')\n 1085          except ValueError:\n 1086              pass\n 1087      if upload_date is None:\n 1088          timetuple = email.utils.parsedate_tz(date_str)\n 1089          if timetuple:\n 1090              try:\n 1091                  upload_date = datetime.datetime(*timetuple[:6]).strftime('%Y%m%d')\n 1092              except ValueError:\n 1093                  pass\n 1094      if upload_date is not None:\n 1095          return compat_str(upload_date)\n 1096  \n 1097  \n 1098  def unified_timestamp(date_str, day_first=True):\n 1099      if date_str is None:\n 1100          return None\n 1101  \n 1102      date_str = date_str.replace(',', ' ')\n 1103  \n 1104      pm_delta = datetime.timedelta(hours=12 if re.search(r'(?i)PM', date_str) else 0)\n 1105      timezone, date_str = extract_timezone(date_str)\n 1106  \n 1107      # Remove AM/PM + timezone\n 1108      date_str = re.sub(r'(?i)\\s*(?:AM|PM)(?:\\s+[A-Z]+)?', '', date_str)\n 1109  \n 1110      for expression in date_formats(day_first):\n 1111          try:\n 1112              dt = datetime.datetime.strptime(date_str, expression) - timezone + pm_delta\n 1113              return calendar.timegm(dt.timetuple())\n 1114          except ValueError:\n 1115              pass\n 1116      timetuple = email.utils.parsedate_tz(date_str)\n 1117      if timetuple:\n 1118          return calendar.timegm(timetuple.timetuple())\n 1119  \n 1120  \n 1121  def determine_ext(url, default_ext='unknown_video'):\n 1122      if url is None:\n 1123          return default_ext\n 1124      guess = url.partition('?')[0].rpartition('.')[2]\n 1125      if re.match(r'^[A-Za-z0-9]+$', guess):\n 1126          return guess\n 1127      # Try extract ext from URLs like http://example.com/foo/bar.mp4/?download\n 1128      elif guess.rstrip('/') in KNOWN_EXTENSIONS:\n 1129          return guess.rstrip('/')\n 1130      else:\n 1131          return default_ext\n 1132  \n 1133  \n... (2971 lines total, showing 1078-1133)",
+   "ref": "D:/CUHK/Term3/IERG/Project/tracelens/benchmark/workspaces/youtube-dl-5/youtube_dl/utils.py:1078-1133"
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 2,
+  "valid_citations": 2,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 4653,
+  "completion_tokens": 488,
+  "total_tokens": 5141,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 4653,
+    "completion_tokens": 488,
+    "latency_s": 2.64,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.7,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "3 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 2.71,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:55",
+ "bug_report": "# Failing test report: youtube-dl bug #5\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps` -> FAILED (exit code 1, 2.43s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:293\n    def test_unified_timestamps(self):\n        self.assertEqual(unified_timestamp('December 21, 2010'), 1292889600)\n        self.assertEqual(unified_timestamp('8/7/2009'), 1247011200)\n        self.assertEqual(unified_timestamp('Dec 14, 2012'), 1355443200)\n        self.assertEqual(unified_timestamp('2012/10/11 01:56:38 +0000'), 1349920598)\n        self.assertEqual(unified_timestamp('1968 12 10'), -33436800)\n        self.assertEqual(unified_timestamp('1968-12-10'), -33436800)\n        self.assertEqual(unified_timestamp('28/01/2014 21:00:00 +0100'), 1390939200)\n        self.assertEqual(\n            unified_timestamp('11/26/2014 11:30:00 AM PST', day_first=False),\n            1417001400)\n        self.assertEqual(\n            unified_timestamp('2/2/2015 6:47:40 PM', day_first=False),\n            1422902860)\n        self.assertEqual(unified_timestamp('Feb 14th 2016 5:45PM'), 1455471900)\n        self.assertEqual(unified_timestamp('25-09-2014'), 1411603200)\n        self.assertEqual(unified_timestamp('27.02.2016 17:30'), 1456594200)\n        self.assertEqual(unified_timestamp('UNKNOWN DATE FORMAT'), None)\n        self.assertEqual(unified_timestamp('May 16, 2016 11:15 PM'), 1463440500)\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps`\n\n```\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-5\\youtube_dl\\extractor\\douyutv.py:104: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nERROR: test_unified_timestamps (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-5\\test\\test_utils.py\", line 311, in test_unified_timestamps\n    self.assertEqual(unified_timestamp('May 16, 2016 11:15 PM'), 1463440500)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-5\\youtube_dl\\utils.py\", line 1118, in unified_timestamp\n    return calendar.timegm(timetuple.timetuple())\nAttributeError: 'tuple' object has no attribute 'timetuple'\n\n----------------------------------------------------------------------\nRan 1 test in 0.026s\n\nFAILED (errors=1)\n```\n",
+ "attempts": 1
+}

@@ -1,0 +1,1392 @@
+{
+ "case_id": "youtube-dl-1",
+ "workflow": "tracelens",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "_match_one",
+   "line_range": "2576-2588"
+  },
+  "failure_mechanism": "The unary (bare-field) operator table defines '' as `lambda v: v is not None` and '!' as `lambda v: v is None`, so a bare field name matches whenever the key is present with any non-None value, including False, 0, and ''. The test expects bare-field matching to reflect truthiness (False/None/absent should not match, and '!is_live' should match those), so `match_str('is_live', {'is_live': False})` returns True instead of False, producing the AssertionError at test_utils.py:1076.",
+  "evidence": [
+   {
+    "evidence_id": "E5",
+    "claim": "The failing assertion is at test_utils.py:1076: assertFalse(match_str('is_live', {'is_live': False})) fails with 'True is not false'."
+   },
+   {
+    "evidence_id": "E10",
+    "claim": "In _match_one, the UNARY_OPERATORS map defines '' as `v is not None` and '!' as `v is None`, and the bare-field branch returns op(actual_value) based only on presence/None-ness."
+   },
+   {
+    "evidence_id": "E7",
+    "claim": "Probe shows match_str('is_live', {'is_live': False}) -> True, {'is_live': True} -> True, {'is_live': None} -> False, {} -> False, and 'title' with '' -> True, confirming presence-based rather than truthiness-based semantics."
+   },
+   {
+    "evidence_id": "E11",
+    "claim": "Probe confirms bare_false=True, bare_zero=True, bare_empty=True, neg_false=False, and eq_false=False, showing the unary path ignores falsy values while the '=' comparison path does not."
+   },
+   {
+    "evidence_id": "E6",
+    "claim": "match_str simply splits on '&' and delegates each part to _match_one, so the bare-field behavior originates in _match_one."
+   },
+   {
+    "evidence_id": "E2",
+    "claim": "The test source shows the expected semantics: bare 'is_live' should be False for False/None/absent, and '!is_live' should be True for those cases."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The root cause in _match_one's unary operator semantics is well supported, but the exact intended fix (truthiness vs. explicit bool handling) and whether other unary cases like 'x' with 0 are also expected to change are inferred from the test rather than observed in a fixed version.",
+   "alternatives": [
+    "The intended fix may special-case boolean fields only, leaving numeric 0 and empty string matching as presence-based (though the test's 'title' with '' expectation argues against this).",
+    "The regression could be attributed to a version mismatch where the test encodes newer semantics than the snapshot's match_str, but the test is stated to pass on the reference fixed version."
+   ],
+   "unverified": [
+    "The exact diff in the reference fixed version of _match_one was not inspected.",
+    "Whether other callers of match_str rely on the current presence-based unary semantics was not checked."
+   ]
+  },
+  "confidence": 0.9
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".github/ISSUE_TEMPLATE.md\n.github/ISSUE_TEMPLATE_tmpl.md\n.github/PULL_REQUEST_TEMPLATE.md\n.gitignore\n.travis.yml\nAUTHORS\nbin/youtube-dl\nChangeLog\nCONTRIBUTING.md\ndevscripts/bash-completion.in\ndevscripts/bash-completion.py\ndevscripts/buildserver.py\ndevscripts/check-porn.py\ndevscripts/create-github-release.py\ndevscripts/fish-completion.in\ndevscripts/fish-completion.py\ndevscripts/generate_aes_testdata.py\ndevscripts/gh-pages/add-version.py\ndevscripts/gh-pages/generate-download.py\ndevscripts/gh-pages/sign-versions.py\ndevscripts/gh-pages/update-copyright.py\ndevscripts/gh-pages/update-feed.py\ndevscripts/gh-pages/update-sites.py\ndevscripts/install_jython.sh\ndevscripts/lazy_load_template.py\ndevscripts/make_contributing.py\ndevscripts/make_issue_template.py\ndevscripts/make_lazy_extractors.py\ndevscripts/make_readme.py\ndevscripts/make_supportedsites.py\ndevscripts/posix-locale.sh\ndevscripts/prepare_manpage.py\ndevscripts/release.sh\ndevscripts/run_tests.sh\ndevscripts/show-downloads-statistics.py\ndevscripts/SizeOfImage.patch\ndevscripts/SizeOfImage_w.patch\ndevscripts/wine-py2exe.sh\ndevscripts/zsh-completion.in\ndevscripts/zsh-completion.py\ndocs/.gitignore\ndocs/conf.py\ndocs/index.rst\ndocs/Makefile\ndocs/module_guide.rst\ndocs/supportedsites.md\nLICENSE\nMakefile\nMANIFEST.in\nREADME.md\nsetup.cfg\nsetup.py\ntest/__init__.py\ntest/helper.py\ntest/parameters.json\ntest/swftests/.gitignore\ntest/swftests/ArrayAccess.as\ntest/swftests/ClassCall.as\ntest/swftests/ClassConstruction.as\ntest/swftests/ConstantInt.as\ntest/swftests/ConstArrayAccess.as\ntest/swftests/DictCall.as\ntest/swftests/EqualsOperator.as\ntest/swftests/LocalVars.as\ntest/swftests/MemberAssignment.as\ntest/swftests/NeOperator.as\ntest/swftests/PrivateCall.as\ntest/swftests/PrivateVoidCall.as\ntest/swftests/StaticAssignment.as\ntest/swftests/StaticRetrieval.as\ntest/swftests/StringBasics.as\ntest/swftests/StringCharCodeAt.as\ntest/swftests/StringConversion.as\ntest/test_aes.py\ntest/test_age_restriction.py\ntest/test_all_urls.py\ntest/test_cache.py\ntest/test_compat.py\ntest/test_download.py\ntest/test_downloader_http.py\ntest/test_execution.py\ntest/test_http.py\ntest/test_InfoExtractor.py\ntest/test_iqiyi_sdk_interpreter.py\ntest/test_jsinterp.py\ntest/test_netrc.py\ntest/test_options.py\ntest/test_postprocessors.py\ntest/test_socks.py\ntest/test_subtitles.py\ntest/test_swfinterp.py\ntest/test_unicode_literals.py\ntest/test_update.py\ntest/test_utils.py\ntest/test_verbose_output.py\ntest/test_write_annotations.py\ntest/test_youtube_chapters.py\ntest/test_youtube_lists.py\ntest/test_youtube_signature.py\ntest/test_YoutubeDL.py\ntest/testcert.pem\ntest/testdata/f4m/custom_base_url.f4m\ntest/testdata/m3u8/pluzz_francetv_11507.m3u8\ntest/testdata/m3u8/teamcoco_11995.m3u8\ntest/testdata/m3u8/toggle_mobile_12211.m3u8\ntest/testdata/m3u8/twitch_vod.m3u8\ntest/testdata/m3u8/vidio.m3u8\ntest/testdata/mpd/float_duration.mpd\ntest/testdata/mpd/urls_only.mpd\ntest/testdata/xspf/foo_xspf.xspf\ntest/versions.json\ntox.ini\nyoutube-dl.plugin.zsh\nyoutube_dl/__init__.py\nyoutube_dl/__main__.py\nyoutube_dl/aes.py\nyoutube_dl/cache.py\nyoutube_dl/compat.py\nyoutube_dl/downloader/__init__.py\nyoutube_dl/downloader/common.py\nyoutube_dl/downloader/dash.py\nyoutube_dl/downloader/external.py\nyoutube_dl/downloader/f4m.py\nyoutube_dl/downloader/fragment.py\nyoutube_dl/downloader/hls.py\nyoutube_dl/downloader/http.py\nyoutube_dl/downloader/ism.py\nyoutube_dl/downloader/rtmp.py\nyoutube_dl/downloader/rtsp.py\nyoutube_dl/extractor/__init__.py\nyoutube_dl/extractor/abc.py\nyoutube_dl/extractor/abcnews.py\nyoutube_dl/extractor/abcotvs.py\nyoutube_dl/extractor/academicearth.py\nyoutube_dl/extractor/acast.py\nyoutube_dl/extractor/addanime.py\nyoutube_dl/extractor/adn.py\nyoutube_dl/extractor/adobepass.py\nyoutube_dl/extractor/adobetv.py\nyoutube_dl/extractor/adultswim.py\nyoutube_dl/extractor/aenetworks.py\nyoutube_dl/extractor/afreecatv.py\nyoutube_dl/extractor/airmozilla.py\nyoutube_dl/extractor/aliexpress.py\nyoutube_dl/extractor/aljazeera.py\nyoutube_dl/extractor/allocine.py\nyoutube_dl/extractor/alphaporno.py\nyoutube_dl/extractor/amcnetworks.py\nyoutube_dl/extractor/americastestkitchen.py\nyoutube_dl/extractor/amp.py\nyoutube_dl/extractor/animeondemand.py\nyoutube_dl/extractor/anitube.py\nyoutube_dl/extractor/anvato.py\nyoutube_dl/extractor/anysex.py\nyoutube_dl/extractor/aol.py\nyoutube_dl/extractor/aparat.py\nyoutube_dl/extractor/appleconnect.py\nyoutube_dl/extractor/appletrailers.py\nyoutube_dl/extractor/archiveorg.py\nyoutube_dl/extractor/ard.py\nyoutube_dl/extractor/arkena.py\nyoutube_dl/extractor/arte.py\nyoutube_dl/extractor/asiancrush.py\nyoutube_dl/extractor/atresplayer.py\nyoutube_dl/extractor/atttechchannel.py\nyoutube_dl/extractor/atvat.py\nyoutube_dl/extractor/audimedia.py\nyoutube_dl/extractor/audioboom.py\nyoutube_dl/extractor/audiomack.py\nyoutube_dl/extractor/awaan.py\nyoutube_dl/extractor/aws.py\nyoutube_dl/extractor/azmedien.py\nyoutube_dl/extractor/baidu.py\nyoutube_dl/extractor/bambuser.py\nyoutube_dl/extractor/bandcamp.py\nyoutube_dl/extractor/bbc.py\nyoutube_dl/extractor/beampro.py\nyoutube_dl/e",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "traceback_frame",
+   "description": "Code around traceback frame at line 1076",
+   "content": " 1036      def test_render_table(self):\n 1037          self.assertEqual(\n 1038              render_table(\n 1039                  ['a', 'bcd'],\n 1040                  [[123, 4], [9999, 51]]),\n 1041              'a    bcd\\n'\n 1042              '123  4\\n'\n 1043              '9999 51')\n 1044  \n 1045      def test_match_str(self):\n 1046          self.assertRaises(ValueError, match_str, 'xy>foobar', {})\n 1047          self.assertFalse(match_str('xy', {'x': 1200}))\n 1048          self.assertTrue(match_str('!xy', {'x': 1200}))\n 1049          self.assertTrue(match_str('x', {'x': 1200}))\n 1050          self.assertFalse(match_str('!x', {'x': 1200}))\n 1051          self.assertTrue(match_str('x', {'x': 0}))\n 1052          self.assertFalse(match_str('x>0', {'x': 0}))\n 1053          self.assertFalse(match_str('x>0', {}))\n 1054          self.assertTrue(match_str('x>?0', {}))\n 1055          self.assertTrue(match_str('x>1K', {'x': 1200}))\n 1056          self.assertFalse(match_str('x>2K', {'x': 1200}))\n 1057          self.assertTrue(match_str('x>=1200 & x < 1300', {'x': 1200}))\n 1058          self.assertFalse(match_str('x>=1100 & x < 1200', {'x': 1200}))\n 1059          self.assertFalse(match_str('y=a212', {'y': 'foobar42'}))\n 1060          self.assertTrue(match_str('y=foobar42', {'y': 'foobar42'}))\n 1061          self.assertFalse(match_str('y!=foobar42', {'y': 'foobar42'}))\n 1062          self.assertTrue(match_str('y!=foobar2', {'y': 'foobar42'}))\n 1063          self.assertFalse(match_str(\n 1064              'like_count > 100 & dislike_count <? 50 & description',\n 1065              {'like_count': 90, 'description': 'foo'}))\n 1066          self.assertTrue(match_str(\n 1067              'like_count > 100 & dislike_count <? 50 & description',\n 1068              {'like_count': 190, 'description': 'foo'}))\n 1069          self.assertFalse(match_str(\n 1070              'like_count > 100 & dislike_count <? 50 & description',\n 1071              {'like_count': 190, 'dislike_count': 60, 'description': 'foo'}))\n 1072          self.assertFalse(match_str(\n 1073              'like_count > 100 & dislike_count <? 50 & description',\n 1074              {'like_count': 190, 'dislike_count': 10}))\n 1075          self.assertTrue(match_str('is_live', {'is_live': True}))\n 1076          self.assertFalse(match_str('is_live', {'is_live': False}))\n 1077          self.assertFalse(match_str('is_live', {'is_live': None}))\n 1078          self.assertFalse(match_str('is_live', {}))\n 1079          self.assertFalse(match_str('!is_live', {'is_live': True}))\n 1080          self.assertTrue(match_str('!is_live', {'is_live': False}))\n 1081          self.assertTrue(match_str('!is_live', {'is_live': None}))\n 1082          self.assertTrue(match_str('!is_live', {}))\n 1083          self.assertTrue(match_str('title', {'title': 'abc'}))\n 1084          self.assertTrue(match_str('title', {'title': ''}))\n 1085          self.assertFalse(match_str('!title', {'title': 'abc'}))\n 1086          self.assertFalse(match_str('!title', {'title': ''}))\n 1087  \n 1088      def test_parse_dfxp_time_expr(self):\n 1089          self.assertEqual(parse_dfxp_time_expr(None), None)\n 1090          self.assertEqual(parse_dfxp_time_expr(''), None)\n 1091          self.assertEqual(parse_dfxp_time_expr('0.1'), 0.1)\n... (1327 lines total, showing 1036-1091)",
+   "ref": "D:/CUHK/Term3/IERG/Project/tracelens/benchmark/workspaces/youtube-dl-1/test/test_utils.py:1036-1091"
+  },
+  {
+   "id": "E3",
+   "kind": "symbol_definition",
+   "description": "Definition of match_str",
+   "content": "  102          match_str = expected[len('re:'):]\n  103          match_rex = re.compile(match_str)\n  104  \n  105          self.assertTrue(\n  106              isinstance(got, compat_str),\n  107              'Expected a %s object, but got %s for field %s' % (\n  108                  compat_str.__name__, type(got).__name__, field))\n  109          self.assertTrue(\n  110              match_rex.match(got),\n  111              'field %s (value: %r) should match %r' % (field, got, match_str))\n  112      elif isinstance(expected, compat_str) and expected.startswith('startswith:'):\n  113          start_str = expected[len('startswith:'):]\n  114          self.assertTrue(\n  115              isinstance(got, compat_str),\n  116              'Expected a %s object, but got %s for field %s' % (\n  117                  compat_str.__name__, type(got).__name__, field))\n  118          self.assertTrue(\n  119              got.startswith(start_str),\n  120              'field %s (value: %r) should start with %r' % (field, got, start_str))\n  121      elif isinstance(expected, compat_str) and expected.startswith('contains:'):\n  122          contains_str = expected[len('contains:'):]\n  123          self.assertTrue(\n  124              isinstance(got, compat_str),\n  125              'Expected a %s object, but got %s for field %s' % (\n  126                  compat_str.__name__, type(got).__name__, field))\n  127          self.assertTrue(\n  128              contains_str in got,\n  129              'field %s (value: %r) should contain %r' % (field, got, contains_str))\n  130      elif isinstance(expected, type):\n  131          self.assertTrue(\n  132              isinstance(got, expected),\n  133              'Expected type %r for field %s, but got value %r of type %r' % (expected, field, got, type(got)))\n  134      elif isinstance(expected, dict) and isinstance(got, dict):\n  135          expect_dict(self, got, expected)\n  136      elif isinstance(expected, list) and isinstance(got, list):\n  137          self.assertEqual(\n  138              len(expected), len(got),\n  139              'Expect a list of length %d, but got a list of length %d for field %s' % (\n  140                  len(expected), len(got), field))\n  141          for index, (item_got, item_expected) in enumerate(zip(got, expected)):\n  142              type_got = type(item_got)\n  143              type_expected = type(item_expected)\n  144              self.assertEqual(\n  145                  type_expected, type_got,\n  146                  'Type mismatch for list item at index %d for field %s, expected %r, got %r' % (\n  147                      index, field, type_expected, type_got))\n  148              expect_value(self, item_got, item_expected, field)\n  149      else:\n  150          if isinstance(expected, compat_str) and expected.startswith('md5:'):\n  151              self.assertTrue(\n  152                  isinstance(got, compat_str),\n  153                  'Expected field %s to be a unicode object, but got value %r of type %r' % (field, got, type(got)))\n  154              got = 'md5:' + md5(got)\n  155          elif isinstance(expected, compat_str) and expected.startswith('mincount:'):\n  156              self.assertTrue(\n  157                  isinstance(got, (list, dict)),\n  158                  'Expected field %s to be a list or a dict, but it is of type %s' % (\n  159                      field, type(got).__name__))\n  160              expected_num = int(expected.partition(':')[2])\n  161              assertGreaterEqual(\n  162                  self, len(got), expected_num,\n  163                  'Expected %d items in field %s, but only got %d' % (expected_num, field, len(got)))\n  164              return\n  165          self.assertEqual(\n  166              expected, got,\n  167              'Invalid value for field %s, expected %r, got %r' % (field, expected, got))\n  168  \n  169  \n  170  def expect_dict(self, got_dict, expected_dict):\n  171      for info_field, expected in expected_dict.items():\n  172          got = got_dict.get(info_field)\n  173          expect_value(self, got, expected, info_field)\n  174  \n  175  \n  176  def expect_info_dict(self, got_dict, expected_dict):\n  177      expect_dict(self, got_dict, expected_dict)\n  178      # Check for the presence of mandatory fields\n  179      if got_dict.get('_type') not in ('playlist', 'multi_video'):\n  180          for key in ('id', 'url', 'title', 'ext'):\n  181              self.assertTrue(got_dict.get(key), 'Missing mandatory field %s' % key)\n  182      # Check for mandatory fields that are automatically set by YoutubeDL\n... (246 lines total, showing 102-182)",
+   "ref": "test/helper.py:102-182"
+  },
+  {
+   "id": "E4",
+   "kind": "tool:find_symbol",
+   "description": "find_symbol({\"name\": \"match_str\"}) -> ok",
+   "content": "test/helper.py:102: match_str = expected[len('re:'):]\nyoutube_dl/utils.py:2593: def match_str(filter_str, dct):",
+   "ref": ""
+  },
+  {
+   "id": "E5",
+   "kind": "tool:run_tests",
+   "description": "run_tests({}) -> failed",
+   "content": "$ python -m unittest -q test.test_utils.TestUtil.test_match_str\nexit_code=1 duration=1.94s\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\test\\test_utils.py\", line 1076, in test_match_str\n    self.assertFalse(match_str('is_live', {'is_live': False}))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+   "ref": "python -m unittest -q test.test_utils.TestUtil.test_match_str"
+  },
+  {
+   "id": "E6",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"youtube_dl/utils.py\", \"start_line\": 2593, \"end_line\": 2680}) -> ok",
+   "content": " 2593  def match_str(filter_str, dct):\n 2594      \"\"\" Filter a dictionary with a simple string syntax. Returns True (=passes filter) or false \"\"\"\n 2595  \n 2596      return all(\n 2597          _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\n 2598  \n 2599  \n 2600  def match_filter_func(filter_str):\n 2601      def _match_func(info_dict):\n 2602          if match_str(filter_str, info_dict):\n 2603              return None\n 2604          else:\n 2605              video_title = info_dict.get('title', info_dict.get('id', 'video'))\n 2606              return '%s does not pass filter %s, skipping ..' % (video_title, filter_str)\n 2607      return _match_func\n 2608  \n 2609  \n 2610  def parse_dfxp_time_expr(time_expr):\n 2611      if not time_expr:\n 2612          return\n 2613  \n 2614      mobj = re.match(r'^(?P<time_offset>\\d+(?:\\.\\d+)?)s?$', time_expr)\n 2615      if mobj:\n 2616          return float(mobj.group('time_offset'))\n 2617  \n 2618      mobj = re.match(r'^(\\d+):(\\d\\d):(\\d\\d(?:(?:\\.|:)\\d+)?)$', time_expr)\n 2619      if mobj:\n 2620          return 3600 * int(mobj.group(1)) + 60 * int(mobj.group(2)) + float(mobj.group(3).replace(':', '.'))\n 2621  \n 2622  \n 2623  def srt_subtitles_timecode(seconds):\n 2624      return '%02d:%02d:%02d,%03d' % (seconds / 3600, (seconds % 3600) / 60, seconds % 60, (seconds % 1) * 1000)\n 2625  \n 2626  \n 2627  def dfxp2srt(dfxp_data):\n 2628      '''\n 2629      @param dfxp_data A bytes-like object containing DFXP data\n 2630      @returns A unicode object containing converted SRT data\n 2631      '''\n 2632      LEGACY_NAMESPACES = (\n 2633          (b'http://www.w3.org/ns/ttml', [\n 2634              b'http://www.w3.org/2004/11/ttaf1',\n 2635              b'http://www.w3.org/2006/04/ttaf1',\n 2636              b'http://www.w3.org/2006/10/ttaf1',\n 2637          ]),\n 2638          (b'http://www.w3.org/ns/ttml#styling', [\n 2639              b'http://www.w3.org/ns/ttml#style',\n 2640          ]),\n 2641      )\n 2642  \n 2643      SUPPORTED_STYLING = [\n 2644          'color',\n 2645          'fontFamily',\n 2646          'fontSize',\n 2647          'fontStyle',\n 2648          'fontWeight',\n 2649          'textDecoration'\n 2650      ]\n 2651  \n 2652      _x = functools.partial(xpath_with_ns, ns_map={\n 2653          'ttml': 'http://www.w3.org/ns/ttml',\n 2654          'tts': 'http://www.w3.org/ns/ttml#styling',\n 2655      })\n 2656  \n 2657      styles = {}\n 2658      default_style = {}\n 2659  \n 2660      class TTMLPElementParser(object):\n 2661          _out = ''\n 2662          _unclosed_elements = []\n 2663          _applied_styles = []\n 2664  \n 2665          def start(self, tag, attrib):\n 2666              if tag in (_x('ttml:br'), 'br'):\n 2667                  self._out += '\\n'\n 2668              else:\n 2669                  unclosed_elements = []\n 2670                  style = {}\n 2671                  element_style_id = attrib.get('style')\n 2672                  if default_style:\n 2673                      style.update(default_style)\n 2674                  if element_style_id:\n 2675                      style.update(styles.get(element_style_id, {}))\n 2676                  for prop in SUPPORTED_STYLING:\n 2677                      prop_val = attrib.get(_x('tts:' + prop))\n 2678                      if prop_val:\n 2679                          style[prop] = prop_val\n 2680                  if style:\n... (3887 lines total, showing 2593-2680)",
+   "ref": "youtube_dl/utils.py:2593-2680"
+  },
+  {
+   "id": "E7",
+   "kind": "tool:run_python",
+   "description": "run_python({\"code\": \"from youtube_dl.utils import match_str\\nprint(match_str('is_live', {'is_live': False}))\\nprint(match_str('is_live', {'is_live': True}))\\nprint(match_str('is_live', {'is_live': None}))\\nprint(match_str('is_live', {}))\\nprint(match_str('title', {'title': ''}))\"}) -> ok",
+   "content": "True\nTrue\nFalse\nFalse\nTrue\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+   "ref": ""
+  },
+  {
+   "id": "E8",
+   "kind": "tool:find_symbol",
+   "description": "find_symbol({\"name\": \"_match_one\"}) -> ok",
+   "content": "youtube_dl/utils.py:2523: def _match_one(filter_part, dct):",
+   "ref": ""
+  },
+  {
+   "id": "E9",
+   "kind": "tool:search_code",
+   "description": "search_code({\"pattern\": \"is_live|isinstance\\\\(.*bool|_match_one\", \"glob\": \"youtube_dl/utils.py\"}) -> ok",
+   "content": "youtube_dl/utils.py:1861: return v if isinstance(v, bool) else default\nyoutube_dl/utils.py:2523: def _match_one(filter_part, dct):\nyoutube_dl/utils.py:2597: _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\nyoutube_dl/utils.py:2799: assert isinstance(param, bool)",
+   "ref": ""
+  },
+  {
+   "id": "E10",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"youtube_dl/utils.py\", \"start_line\": 2523, \"end_line\": 2593}) -> ok",
+   "content": " 2523  def _match_one(filter_part, dct):\n 2524      COMPARISON_OPERATORS = {\n 2525          '<': operator.lt,\n 2526          '<=': operator.le,\n 2527          '>': operator.gt,\n 2528          '>=': operator.ge,\n 2529          '=': operator.eq,\n 2530          '!=': operator.ne,\n 2531      }\n 2532      operator_rex = re.compile(r'''(?x)\\s*\n 2533          (?P<key>[a-z_]+)\n 2534          \\s*(?P<op>%s)(?P<none_inclusive>\\s*\\?)?\\s*\n 2535          (?:\n 2536              (?P<intval>[0-9.]+(?:[kKmMgGtTpPeEzZyY]i?[Bb]?)?)|\n 2537              (?P<quote>[\"\\'])(?P<quotedstrval>(?:\\\\.|(?!(?P=quote)|\\\\).)+?)(?P=quote)|\n 2538              (?P<strval>(?![0-9.])[a-z0-9A-Z]*)\n 2539          )\n 2540          \\s*$\n 2541          ''' % '|'.join(map(re.escape, COMPARISON_OPERATORS.keys())))\n 2542      m = operator_rex.search(filter_part)\n 2543      if m:\n 2544          op = COMPARISON_OPERATORS[m.group('op')]\n 2545          actual_value = dct.get(m.group('key'))\n 2546          if (m.group('quotedstrval') is not None or\n 2547              m.group('strval') is not None or\n 2548              # If the original field is a string and matching comparisonvalue is\n 2549              # a number we should respect the origin of the original field\n 2550              # and process comparison value as a string (see\n 2551              # https://github.com/rg3/youtube-dl/issues/11082).\n 2552              actual_value is not None and m.group('intval') is not None and\n 2553                  isinstance(actual_value, compat_str)):\n 2554              if m.group('op') not in ('=', '!='):\n 2555                  raise ValueError(\n 2556                      'Operator %s does not support string values!' % m.group('op'))\n 2557              comparison_value = m.group('quotedstrval') or m.group('strval') or m.group('intval')\n 2558              quote = m.group('quote')\n 2559              if quote is not None:\n 2560                  comparison_value = comparison_value.replace(r'\\%s' % quote, quote)\n 2561          else:\n 2562              try:\n 2563                  comparison_value = int(m.group('intval'))\n 2564              except ValueError:\n 2565                  comparison_value = parse_filesize(m.group('intval'))\n 2566                  if comparison_value is None:\n 2567                      comparison_value = parse_filesize(m.group('intval') + 'B')\n 2568                  if comparison_value is None:\n 2569                      raise ValueError(\n 2570                          'Invalid integer value %r in filter part %r' % (\n 2571                              m.group('intval'), filter_part))\n 2572          if actual_value is None:\n 2573              return m.group('none_inclusive')\n 2574          return op(actual_value, comparison_value)\n 2575  \n 2576      UNARY_OPERATORS = {\n 2577          '': lambda v: v is not None,\n 2578          '!': lambda v: v is None,\n 2579      }\n 2580      operator_rex = re.compile(r'''(?x)\\s*\n 2581          (?P<op>%s)\\s*(?P<key>[a-z_]+)\n 2582          \\s*$\n 2583          ''' % '|'.join(map(re.escape, UNARY_OPERATORS.keys())))\n 2584      m = operator_rex.search(filter_part)\n 2585      if m:\n 2586          op = UNARY_OPERATORS[m.group('op')]\n 2587          actual_value = dct.get(m.group('key'))\n 2588          return op(actual_value)\n 2589  \n 2590      raise ValueError('Invalid filter part %r' % filter_part)\n 2591  \n 2592  \n 2593  def match_str(filter_str, dct):\n... (3887 lines total, showing 2523-2593)",
+   "ref": "youtube_dl/utils.py:2523-2593"
+  },
+  {
+   "id": "E11",
+   "kind": "tool:run_python",
+   "description": "run_python({\"code\": \"from youtube_dl.utils import match_str\\nprint('bare_false', match_str('is_live', {'is_live': False}))\\nprint('bare_zero', match_str('x', {'x': 0}))\\nprint('bare_empty', match_str('title', {'title': ''}))\\nprint('neg_false', match_str('!is_live', {'is_live': False}))\\nprint('eq_false', match_str('is_live=False', {'is_live': False}))\"}) -> ok",
+   "content": "bare_false True\nbare_zero True\nbare_empty True\nneg_false False\neq_false False\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+   "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "match_str"
+   },
+   "confidence": 0.75,
+   "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+   "status": "supported",
+   "evidence_for": [
+    "E10",
+    "E11"
+   ],
+   "evidence_against": [],
+   "reasoning": "E10 shows the unary operator table maps '' to `lambda v: v is not None`, i.e. bare field matches on key presence, not truthiness. E11 confirms bare False, 0, and '' all return True, exactly the presence-based behavior predicted by H1. This directly explains the failing assertion match_str('is_live', {'is_live': False}) returning True."
+  },
+  {
+   "id": "H2",
+   "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+   "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "match_str"
+   },
+   "confidence": 0.2,
+   "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E10",
+    "E11"
+   ],
+   "reasoning": "E10 shows no boolean special-casing; the unary operator is generic `v is not None`. E11 shows 0 and '' also match, so the behavior is not boolean-specific."
+  },
+  {
+   "id": "H3",
+   "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+   "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "match_str"
+   },
+   "confidence": 0.1,
+   "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E10"
+   ],
+   "reasoning": "E10 shows the bare field token is parsed by the UNARY_OPERATORS regex and returns `op(actual_value)` = `v is not None`, not a fall-through default True. The True result comes from presence semantics, not mis-parsing."
+  },
+  {
+   "id": "H4",
+   "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+   "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+   "fault_location": {
+    "file": "test/test_utils.py",
+    "function": "TestUtil.test_match_str"
+   },
+   "confidence": 0.05,
+   "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E10",
+    "E11"
+   ],
+   "reasoning": "The test encodes truthiness semantics for bare fields (is_live False -> False, title '' -> True but !title '' -> False). The snapshot's presence-based unary operator is the logic bug; the test is the intended fixed behavior, not a version mismatch."
+  }
+ ],
+ "hypothesis_log": [
+  {
+   "round": 0,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "untested",
+     "evidence_for": [
+      "E4",
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E4 confirms match_str is defined at youtube_dl/utils.py:2593, and E5 confirms the failure is that match_str('is_live', {'is_live': False}) returns True. However, no observation yet shows the actual body of match_str at line 2593, so the specific mechanism (bare field name matching on key presence without truthiness check) is not directly confirmed. The location is confirmed but the mechanism is not."
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "untested",
+     "evidence_for": [
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E5 shows a False boolean value matching, which is consistent with a boolean special-case, but no code from match_str's body has been observed to confirm any special-casing of booleans. Cannot distinguish from H1 without reading the function body."
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "untested",
+     "evidence_for": [
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "The failure is consistent with a fall-through default True, but no parsing code has been observed. Untested."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E5"
+     ],
+     "reasoning": "The test is described as a regression test that passes on the reference fixed version, so the snapshot's behavior is the bug, not a version mismatch. E5 confirms the failure is a genuine logic discrepancy against intended semantics."
+    }
+   ],
+   "next_step": "Read the body of match_str at youtube_dl/utils.py:2593 to inspect how bare field names are handled (presence vs truthiness) and confirm or refute H1/H2/H3."
+  },
+  {
+   "round": 2,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows match_str('is_live', {'is_live': False}) returns True, but match_str('is_live', {'is_live': None}) returns False and match_str('is_live', {}) returns False. Pure presence-based logic would return True for None as well. So the mechanism is not simple key-presence; it is truthiness-based (False is falsy yet matched, None is falsy yet not matched), which contradicts H1's stated mechanism."
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "supported",
+     "evidence_for": [
+      "E7"
+     ],
+     "evidence_against": [],
+     "reasoning": "E7 directly shows the predicted behaviour: a False boolean value matches the bare field 'is_live' (True), while None and missing key do not match, and empty string 'title' matches. This is consistent with special-casing booleans (or treating False as a presence flag) rather than generic truthiness. The observation confirms the predicted behaviour at the fault location youtube_dl/utils.py::match_str."
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": [],
+     "reasoning": "E6 shows match_str delegates to _match_one, which was not inspected. E7's pattern (False matches, None doesn't) could also arise from _match_one's parsing, but we have no direct evidence of mis-parsing. Cannot confirm or refute with available observations."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows the implementation does NOT treat key presence as match (None and missing key return False), so the snapshot's behaviour is not 'presence-based' as H4 claims. The test expectation is consistent with truthiness semantics for None/missing, and the False case is the anomaly, so this is a logic bug, not merely a version mismatch."
+    }
+   ],
+   "next_step": "Inspect _match_one in youtube_dl/utils.py to confirm the boolean special-casing mechanism and exact fault location."
+  },
+  {
+   "round": 3,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7",
+      "E9"
+     ],
+     "reasoning": "E7 shows match_str('is_live', {'is_live': False}) returns True, but also match_str('is_live', {'is_live': None}) and match_str('is_live', {}) behavior would distinguish presence-only from truthiness. Crucially E7 shows match_str('title', {'title': ''}) — if presence-only (H1) were true, empty string would match; the test expects True for empty title, so presence-only is consistent there. However H1 predicts {'is_live': False} matches purely by presence; E7 confirms True for False, but the test also expects False for None and {} — presence-only would make {} match, which contradicts. So H1's 'presence-only' mechanism is contradicted by the None/{} expectations. E9 shows no is_live special-casing in utils.py, but that doesn't support presence-only."
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E9"
+     ],
+     "reasoning": "E9 searched for is_live|isinstance(.*bool|_match_one in utils.py and found no boolean special-casing or is_live references near _match_one — only the _match_one definition and unrelated bool usages at lines 1861 and 2799. This directly refutes H2's predicted bool/is_live special-casing."
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": [],
+     "reasoning": "No observation yet shows the body of _match_one (E8 only gives its location at line 2523; E6 covers lines 2593-2680, past the function body). The default-True fallthrough mechanism remains plausible but unverified."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows match_str('is_live', {'is_live': None}) and match_str('is_live', {}) — if the snapshot intentionally treated presence as match, {} would match, but the test expects False and the failure is specifically at the False-boolean case. The behavior is inconsistent with a coherent presence-only design, so a version-mismatch explanation is not supported."
+    }
+   ],
+   "next_step": "Inspect the body of _match_one at youtube_dl/utils.py lines 2523-2593 to see how bare field names and boolean values are handled, confirming H5/H3."
+  },
+  {
+   "round": 4,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "supported",
+     "evidence_for": [
+      "E10",
+      "E11"
+     ],
+     "evidence_against": [],
+     "reasoning": "E10 shows the unary operator table maps '' to `lambda v: v is not None`, i.e. bare field matches on key presence, not truthiness. E11 confirms bare False, 0, and '' all return True, exactly the presence-based behavior predicted by H1. This directly explains the failing assertion match_str('is_live', {'is_live': False}) returning True."
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E10",
+      "E11"
+     ],
+     "reasoning": "E10 shows no boolean special-casing; the unary operator is generic `v is not None`. E11 shows 0 and '' also match, so the behavior is not boolean-specific."
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E10"
+     ],
+     "reasoning": "E10 shows the bare field token is parsed by the UNARY_OPERATORS regex and returns `op(actual_value)` = `v is not None`, not a fall-through default True. The True result comes from presence semantics, not mis-parsing."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E10",
+      "E11"
+     ],
+     "reasoning": "The test encodes truthiness semantics for bare fields (is_live False -> False, title '' -> True but !title '' -> False). The snapshot's presence-based unary operator is the logic bug; the test is the intended fixed behavior, not a version mismatch."
+    }
+   ],
+   "next_step": "Root cause located: in youtube_dl/utils.py::_match_one, the UNARY_OPERATORS table maps '' to `lambda v: v is not None` (presence check) instead of a truthiness check, so bare field names match present-but-falsy values like {'is_live': False}. Fix would change the '' unary operator to test truthiness (e.g. `lambda v: bool(v)`) while keeping '!' as its negation."
+  }
+ ],
+ "tool_calls": [
+  {
+   "tool": "find_symbol",
+   "args": {
+    "name": "match_str"
+   },
+   "ok": true,
+   "output": "test/helper.py:102: match_str = expected[len('re:'):]\nyoutube_dl/utils.py:2593: def match_str(filter_str, dct):",
+   "duration_s": 0.236,
+   "ref": "",
+   "rationale": "E3 shows match_str definition resolved to test/helper.py, which is wrong (that's a local variable). Need the real definition in youtube_dl/utils.py to inspect bare-field handling.",
+   "prediction": "Returns youtube_dl/utils.py with a line number for the match_str function definition.",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "run_tests",
+   "args": {},
+   "ok": false,
+   "output": "$ python -m unittest -q test.test_utils.TestUtil.test_match_str\nexit_code=1 duration=1.94s\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\test\\test_utils.py\", line 1076, in test_match_str\n    self.assertFalse(match_str('is_live', {'is_live': False}))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+   "duration_s": 1.944,
+   "ref": "python -m unittest -q test.test_utils.TestUtil.test_match_str",
+   "rationale": "Confirm the failing assertion and see the exact traceback frame pointing into match_str, verifying the failure is at line 1076 as described.",
+   "prediction": "Test fails with AssertionError at test_utils.py:1076, traceback shows match_str returning True for {'is_live': False}.",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "youtube_dl/utils.py",
+    "start_line": 2593,
+    "end_line": 2680
+   },
+   "ok": true,
+   "output": " 2593  def match_str(filter_str, dct):\n 2594      \"\"\" Filter a dictionary with a simple string syntax. Returns True (=passes filter) or false \"\"\"\n 2595  \n 2596      return all(\n 2597          _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\n 2598  \n 2599  \n 2600  def match_filter_func(filter_str):\n 2601      def _match_func(info_dict):\n 2602          if match_str(filter_str, info_dict):\n 2603              return None\n 2604          else:\n 2605              video_title = info_dict.get('title', info_dict.get('id', 'video'))\n 2606              return '%s does not pass filter %s, skipping ..' % (video_title, filter_str)\n 2607      return _match_func\n 2608  \n 2609  \n 2610  def parse_dfxp_time_expr(time_expr):\n 2611      if not time_expr:\n 2612          return\n 2613  \n 2614      mobj = re.match(r'^(?P<time_offset>\\d+(?:\\.\\d+)?)s?$', time_expr)\n 2615      if mobj:\n 2616          return float(mobj.group('time_offset'))\n 2617  \n 2618      mobj = re.match(r'^(\\d+):(\\d\\d):(\\d\\d(?:(?:\\.|:)\\d+)?)$', time_expr)\n 2619      if mobj:\n 2620          return 3600 * int(mobj.group(1)) + 60 * int(mobj.group(2)) + float(mobj.group(3).replace(':', '.'))\n 2621  \n 2622  \n 2623  def srt_subtitles_timecode(seconds):\n 2624      return '%02d:%02d:%02d,%03d' % (seconds / 3600, (seconds % 3600) / 60, seconds % 60, (seconds % 1) * 1000)\n 2625  \n 2626  \n 2627  def dfxp2srt(dfxp_data):\n 2628      '''\n 2629      @param dfxp_data A bytes-like object containing DFXP data\n 2630      @returns A unicode object containing converted SRT data\n 2631      '''\n 2632      LEGACY_NAMESPACES = (\n 2633          (b'http://www.w3.org/ns/ttml', [\n 2634              b'http://www.w3.org/2004/11/ttaf1',\n 2635              b'http://www.w3.org/2006/04/ttaf1',\n 2636              b'http://www.w3.org/2006/10/ttaf1',\n 2637          ]),\n 2638          (b'http://www.w3.org/ns/ttml#styling', [\n 2639              b'http://www.w3.org/ns/ttml#style',\n 2640          ]),\n 2641      )\n 2642  \n 2643      SUPPORTED_STYLING = [\n 2644          'color',\n 2645          'fontFamily',\n 2646          'fontSize',\n 2647          'fontStyle',\n 2648          'fontWeight',\n 2649          'textDecoration'\n 2650      ]\n 2651  \n 2652      _x = functools.partial(xpath_with_ns, ns_map={\n 2653          'ttml': 'http://www.w3.org/ns/ttml',\n 2654          'tts': 'http://www.w3.org/ns/ttml#styling',\n 2655      })\n 2656  \n 2657      styles = {}\n 2658      default_style = {}\n 2659  \n 2660      class TTMLPElementParser(object):\n 2661          _out = ''\n 2662          _unclosed_elements = []\n 2663          _applied_styles = []\n 2664  \n 2665          def start(self, tag, attrib):\n 2666              if tag in (_x('ttml:br'), 'br'):\n 2667                  self._out += '\\n'\n 2668              else:\n 2669                  unclosed_elements = []\n 2670                  style = {}\n 2671                  element_style_id = attrib.get('style')\n 2672                  if default_style:\n 2673                      style.update(default_style)\n 2674                  if element_style_id:\n 2675                      style.update(styles.get(element_style_id, {}))\n 2676                  for prop in SUPPORTED_STYLING:\n 2677                      prop_val = attrib.get(_x('tts:' + prop))\n 2678                      if prop_val:\n 2679                          style[prop] = prop_val\n 2680                  if style:\n... (3887 lines total, showing 2593-2680)",
+   "duration_s": 0.004,
+   "ref": "youtube_dl/utils.py:2593-2680",
+   "rationale": "Read the actual match_str implementation to see how bare field names are handled and whether truthiness is checked.",
+   "prediction": "If H1 is true, the bare-field branch returns True based on key presence (e.g. 'field in dct') without checking dct[field] truthiness.",
+   "hypothesis_id": "H1",
+   "round": 2
+  },
+  {
+   "tool": "run_python",
+   "args": {
+    "code": "from youtube_dl.utils import match_str\nprint(match_str('is_live', {'is_live': False}))\nprint(match_str('is_live', {'is_live': True}))\nprint(match_str('is_live', {'is_live': None}))\nprint(match_str('is_live', {}))\nprint(match_str('title', {'title': ''}))"
+   },
+   "ok": true,
+   "output": "True\nTrue\nFalse\nFalse\nTrue\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+   "duration_s": 1.828,
+   "ref": "",
+   "rationale": "Probe actual behaviour across bool/None/missing/empty-string values to distinguish presence-based vs truthiness-based vs bool-special-casing logic.",
+   "prediction": "If H2 (bool special-casing) is true, False bool matches but None/empty-string may behave differently; if H1 (presence) is true, all present keys match regardless of value.",
+   "hypothesis_id": "H2",
+   "round": 2
+  },
+  {
+   "tool": "find_symbol",
+   "args": {
+    "name": "_match_one"
+   },
+   "ok": true,
+   "output": "youtube_dl/utils.py:2523: def _match_one(filter_part, dct):",
+   "duration_s": 0.239,
+   "ref": "",
+   "rationale": "match_str delegates to _match_one; the bare-field logic lives there. Inspecting it will reveal whether booleans are special-cased (H2) or whether key presence alone is used (H1) or a default-True fallthrough occurs (H3).",
+   "prediction": "If H2 is true, _match_one will contain explicit handling for bool values or 'is_live'-like fields; if H1/H3, it will show presence-only or default-True logic.",
+   "hypothesis_id": "H2",
+   "round": 3
+  },
+  {
+   "tool": "search_code",
+   "args": {
+    "pattern": "is_live|isinstance\\(.*bool|_match_one",
+    "glob": "youtube_dl/utils.py"
+   },
+   "ok": true,
+   "output": "youtube_dl/utils.py:1861: return v if isinstance(v, bool) else default\nyoutube_dl/utils.py:2523: def _match_one(filter_part, dct):\nyoutube_dl/utils.py:2597: _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\nyoutube_dl/utils.py:2799: assert isinstance(param, bool)",
+   "duration_s": 0.032,
+   "ref": "",
+   "rationale": "Search for any boolean special-casing or is_live references in utils.py to directly confirm or refute H2.",
+   "prediction": "If H2 is true, hits will show bool/is_live special-casing near _match_one; otherwise only the _match_one definition appears.",
+   "hypothesis_id": "H2",
+   "round": 3
+  },
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "youtube_dl/utils.py",
+    "start_line": 2523,
+    "end_line": 2593
+   },
+   "ok": true,
+   "output": " 2523  def _match_one(filter_part, dct):\n 2524      COMPARISON_OPERATORS = {\n 2525          '<': operator.lt,\n 2526          '<=': operator.le,\n 2527          '>': operator.gt,\n 2528          '>=': operator.ge,\n 2529          '=': operator.eq,\n 2530          '!=': operator.ne,\n 2531      }\n 2532      operator_rex = re.compile(r'''(?x)\\s*\n 2533          (?P<key>[a-z_]+)\n 2534          \\s*(?P<op>%s)(?P<none_inclusive>\\s*\\?)?\\s*\n 2535          (?:\n 2536              (?P<intval>[0-9.]+(?:[kKmMgGtTpPeEzZyY]i?[Bb]?)?)|\n 2537              (?P<quote>[\"\\'])(?P<quotedstrval>(?:\\\\.|(?!(?P=quote)|\\\\).)+?)(?P=quote)|\n 2538              (?P<strval>(?![0-9.])[a-z0-9A-Z]*)\n 2539          )\n 2540          \\s*$\n 2541          ''' % '|'.join(map(re.escape, COMPARISON_OPERATORS.keys())))\n 2542      m = operator_rex.search(filter_part)\n 2543      if m:\n 2544          op = COMPARISON_OPERATORS[m.group('op')]\n 2545          actual_value = dct.get(m.group('key'))\n 2546          if (m.group('quotedstrval') is not None or\n 2547              m.group('strval') is not None or\n 2548              # If the original field is a string and matching comparisonvalue is\n 2549              # a number we should respect the origin of the original field\n 2550              # and process comparison value as a string (see\n 2551              # https://github.com/rg3/youtube-dl/issues/11082).\n 2552              actual_value is not None and m.group('intval') is not None and\n 2553                  isinstance(actual_value, compat_str)):\n 2554              if m.group('op') not in ('=', '!='):\n 2555                  raise ValueError(\n 2556                      'Operator %s does not support string values!' % m.group('op'))\n 2557              comparison_value = m.group('quotedstrval') or m.group('strval') or m.group('intval')\n 2558              quote = m.group('quote')\n 2559              if quote is not None:\n 2560                  comparison_value = comparison_value.replace(r'\\%s' % quote, quote)\n 2561          else:\n 2562              try:\n 2563                  comparison_value = int(m.group('intval'))\n 2564              except ValueError:\n 2565                  comparison_value = parse_filesize(m.group('intval'))\n 2566                  if comparison_value is None:\n 2567                      comparison_value = parse_filesize(m.group('intval') + 'B')\n 2568                  if comparison_value is None:\n 2569                      raise ValueError(\n 2570                          'Invalid integer value %r in filter part %r' % (\n 2571                              m.group('intval'), filter_part))\n 2572          if actual_value is None:\n 2573              return m.group('none_inclusive')\n 2574          return op(actual_value, comparison_value)\n 2575  \n 2576      UNARY_OPERATORS = {\n 2577          '': lambda v: v is not None,\n 2578          '!': lambda v: v is None,\n 2579      }\n 2580      operator_rex = re.compile(r'''(?x)\\s*\n 2581          (?P<op>%s)\\s*(?P<key>[a-z_]+)\n 2582          \\s*$\n 2583          ''' % '|'.join(map(re.escape, UNARY_OPERATORS.keys())))\n 2584      m = operator_rex.search(filter_part)\n 2585      if m:\n 2586          op = UNARY_OPERATORS[m.group('op')]\n 2587          actual_value = dct.get(m.group('key'))\n 2588          return op(actual_value)\n 2589  \n 2590      raise ValueError('Invalid filter part %r' % filter_part)\n 2591  \n 2592  \n 2593  def match_str(filter_str, dct):\n... (3887 lines total, showing 2523-2593)",
+   "duration_s": 0.005,
+   "ref": "youtube_dl/utils.py:2523-2593",
+   "rationale": "The actual matching logic lives in _match_one, which we have not yet read. Inspecting it will reveal how a bare field token is parsed and what default return value is used, directly testing H3 (fall-through to default True) and refining H1/H2.",
+   "prediction": "If H3 is true, _match_one will show a parsing path where a bare field name without operator falls through to a default 'return True' rather than checking the value's truthiness.",
+   "hypothesis_id": "H3",
+   "round": 4
+  },
+  {
+   "tool": "run_python",
+   "args": {
+    "code": "from youtube_dl.utils import match_str\nprint('bare_false', match_str('is_live', {'is_live': False}))\nprint('bare_zero', match_str('x', {'x': 0}))\nprint('bare_empty', match_str('title', {'title': ''}))\nprint('neg_false', match_str('!is_live', {'is_live': False}))\nprint('eq_false', match_str('is_live=False', {'is_live': False}))"
+   },
+   "ok": true,
+   "output": "bare_false True\nbare_zero True\nbare_empty True\nneg_false False\neq_false False\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+   "duration_s": 1.634,
+   "ref": "",
+   "rationale": "Probe distinguishes whether bare-field matching is purely presence-based (H1) versus value-truthiness-based. Comparing bare False vs bare 0 vs bare '' shows whether the bug is specific to booleans (H2) or general presence semantics (H1).",
+   "prediction": "If H1 is true, all bare fields with present keys return True regardless of value (False, 0, '' all True). If H2 is true, only boolean False is mishandled while 0/'' behave differently.",
+   "hypothesis_id": "H1",
+   "round": 4
+  }
+ ],
+ "audit": {
+  "attempts": 1,
+  "invalid_citations": [],
+  "dropped": [],
+  "total_citations": 6,
+  "valid_citations": 6,
+  "groundedness": 1.0,
+  "limits": {
+   "max_rounds": 6,
+   "max_tool_calls": 20,
+   "max_actions_per_round": 3,
+   "max_hypotheses": 4
+  }
+ },
+ "usage": {
+  "llm_calls": 11,
+  "prompt_tokens": 50076,
+  "completion_tokens": 5458,
+  "total_tokens": 55534,
+  "records": [
+   {
+    "node": "analyze_issue",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1365,
+    "completion_tokens": 170,
+    "latency_s": 1.13,
+    "ok": true
+   },
+   {
+    "node": "generate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 5452,
+    "completion_tokens": 1024,
+    "latency_s": 5.3,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 4771,
+    "completion_tokens": 189,
+    "latency_s": 1.65,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2216,
+    "completion_tokens": 418,
+    "latency_s": 3.55,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 5092,
+    "completion_tokens": 315,
+    "latency_s": 1.87,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3387,
+    "completion_tokens": 640,
+    "latency_s": 3.35,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 6426,
+    "completion_tokens": 254,
+    "latency_s": 1.75,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2322,
+    "completion_tokens": 825,
+    "latency_s": 4.3,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 6603,
+    "completion_tokens": 406,
+    "latency_s": 2.02,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3647,
+    "completion_tokens": 502,
+    "latency_s": 2.69,
+    "ok": true
+   },
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 8795,
+    "completion_tokens": 715,
+    "latency_s": 3.73,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 6,
+  "max_tool_calls": 20,
+  "max_actions_per_round": 3,
+  "max_hypotheses": 4
+ },
+ "stop_reason": "agent converged on a supported hypothesis",
+ "duration_s": 38.1,
+ "steps": [
+  {
+   "node": "analyze_issue",
+   "t": 1.17,
+   "summary": "1 symptoms, symbols: match_str, TestUtil.test_match_str",
+   "analysis": {
+    "symptoms": [
+     "test_match_str fails with AssertionError: True is not false at line 1076 for self.assertFalse(match_str('is_live', {'is_live': False}))."
+    ],
+    "expected_behavior": "match_str('is_live', {'is_live': False}) should return False because the field value is falsy, so a bare field name should not match; the test expects falsy values (False, None, missing) to be treated as non-matching for plain field queries.",
+    "implicated_symbols": [
+     "match_str",
+     "TestUtil.test_match_str"
+    ],
+    "suspected_areas": [
+     "youtube_dl/utils.py",
+     "test/test_utils.py"
+    ],
+    "repro_command": "python -m unittest -q test.test_utils.TestUtil.test_match_str"
+   }
+  },
+  {
+   "node": "retrieve_evidence",
+   "t": 1.94,
+   "summary": "3 evidence items retrieved",
+   "evidence_ids": [
+    "E1",
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "node": "generate_hypotheses",
+   "t": 7.24,
+   "summary": "4 hypotheses: youtube_dl/utils.py::match_str; youtube_dl/utils.py::match_str; youtube_dl/utils.py::match_str; test/test_utils.py::TestUtil.test_match_str",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 11.08,
+   "summary": "round 1: find_symbol(ok), run_tests(fail)",
+   "tool_calls": [
+    {
+     "tool": "find_symbol",
+     "args": {
+      "name": "match_str"
+     },
+     "ok": true,
+     "output": "test/helper.py:102: match_str = expected[len('re:'):]\nyoutube_dl/utils.py:2593: def match_str(filter_str, dct):",
+     "duration_s": 0.236,
+     "ref": "",
+     "rationale": "E3 shows match_str definition resolved to test/helper.py, which is wrong (that's a local variable). Need the real definition in youtube_dl/utils.py to inspect bare-field handling.",
+     "prediction": "Returns youtube_dl/utils.py with a line number for the match_str function definition.",
+     "hypothesis_id": "H1",
+     "round": 1
+    },
+    {
+     "tool": "run_tests",
+     "args": {},
+     "ok": false,
+     "output": "$ python -m unittest -q test.test_utils.TestUtil.test_match_str\nexit_code=1 duration=1.94s\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\test\\test_utils.py\", line 1076, in test_match_str\n    self.assertFalse(match_str('is_live', {'is_live': False}))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+     "duration_s": 1.944,
+     "ref": "python -m unittest -q test.test_utils.TestUtil.test_match_str",
+     "rationale": "Confirm the failing assertion and see the exact traceback frame pointing into match_str, verifying the failure is at line 1076 as described.",
+     "prediction": "Test fails with AssertionError at test_utils.py:1076, traceback shows match_str returning True for {'is_live': False}.",
+     "hypothesis_id": "H1",
+     "round": 1
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 14.63,
+   "summary": "round 1: H1=untested, H2=untested, H3=untested, H4=contradicted",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "untested",
+     "evidence_for": [
+      "E4",
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E4 confirms match_str is defined at youtube_dl/utils.py:2593, and E5 confirms the failure is that match_str('is_live', {'is_live': False}) returns True. However, no observation yet shows the actual body of match_str at line 2593, so the specific mechanism (bare field name matching on key presence without truthiness check) is not directly confirmed. The location is confirmed but the mechanism is not."
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "untested",
+     "evidence_for": [
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E5 shows a False boolean value matching, which is consistent with a boolean special-case, but no code from match_str's body has been observed to confirm any special-casing of booleans. Cannot distinguish from H1 without reading the function body."
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "untested",
+     "evidence_for": [
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "The failure is consistent with a fall-through default True, but no parsing code has been observed. Untested."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E5"
+     ],
+     "reasoning": "The test is described as a regression test that passes on the reference fixed version, so the snapshot's behavior is the bug, not a version mismatch. E5 confirms the failure is a genuine logic discrepancy against intended semantics."
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 18.33,
+   "summary": "round 2: inspect_file(ok), run_python(ok)",
+   "tool_calls": [
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "youtube_dl/utils.py",
+      "start_line": 2593,
+      "end_line": 2680
+     },
+     "ok": true,
+     "output": " 2593  def match_str(filter_str, dct):\n 2594      \"\"\" Filter a dictionary with a simple string syntax. Returns True (=passes filter) or false \"\"\"\n 2595  \n 2596      return all(\n 2597          _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\n 2598  \n 2599  \n 2600  def match_filter_func(filter_str):\n 2601      def _match_func(info_dict):\n 2602          if match_str(filter_str, info_dict):\n 2603              return None\n 2604          else:\n 2605              video_title = info_dict.get('title', info_dict.get('id', 'video'))\n 2606              return '%s does not pass filter %s, skipping ..' % (video_title, filter_str)\n 2607      return _match_func\n 2608  \n 2609  \n 2610  def parse_dfxp_time_expr(time_expr):\n 2611      if not time_expr:\n 2612          return\n 2613  \n 2614      mobj = re.match(r'^(?P<time_offset>\\d+(?:\\.\\d+)?)s?$', time_expr)\n 2615      if mobj:\n 2616          return float(mobj.group('time_offset'))\n 2617  \n 2618      mobj = re.match(r'^(\\d+):(\\d\\d):(\\d\\d(?:(?:\\.|:)\\d+)?)$', time_expr)\n 2619      if mobj:\n 2620          return 3600 * int(mobj.group(1)) + 60 * int(mobj.group(2)) + float(mobj.group(3).replace(':', '.'))\n 2621  \n 2622  \n 2623  def srt_subtitles_timecode(seconds):\n 2624      return '%02d:%02d:%02d,%03d' % (seconds / 3600, (seconds % 3600) / 60, seconds % 60, (seconds % 1) * 1000)\n 2625  \n 2626  \n 2627  def dfxp2srt(dfxp_data):\n 2628      '''\n 2629      @param dfxp_data A bytes-like object containing DFXP data\n 2630      @returns A unicode object containing converted SRT data\n 2631      '''\n 2632      LEGACY_NAMESPACES = (\n 2633          (b'http://www.w3.org/ns/ttml', [\n 2634              b'http://www.w3.org/2004/11/ttaf1',\n 2635              b'http://www.w3.org/2006/04/ttaf1',\n 2636              b'http://www.w3.org/2006/10/ttaf1',\n 2637          ]),\n 2638          (b'http://www.w3.org/ns/ttml#styling', [\n 2639              b'http://www.w3.org/ns/ttml#style',\n 2640          ]),\n 2641      )\n 2642  \n 2643      SUPPORTED_STYLING = [\n 2644          'color',\n 2645          'fontFamily',\n 2646          'fontSize',\n 2647          'fontStyle',\n 2648          'fontWeight',\n 2649          'textDecoration'\n 2650      ]\n 2651  \n 2652      _x = functools.partial(xpath_with_ns, ns_map={\n 2653          'ttml': 'http://www.w3.org/ns/ttml',\n 2654          'tts': 'http://www.w3.org/ns/ttml#styling',\n 2655      })\n 2656  \n 2657      styles = {}\n 2658      default_style = {}\n 2659  \n 2660      class TTMLPElementParser(object):\n 2661          _out = ''\n 2662          _unclosed_elements = []\n 2663          _applied_styles = []\n 2664  \n 2665          def start(self, tag, attrib):\n 2666              if tag in (_x('ttml:br'), 'br'):\n 2667                  self._out += '\\n'\n 2668              else:\n 2669                  unclosed_elements = []\n 2670                  style = {}\n 2671                  element_style_id = attrib.get('style')\n 2672                  if default_style:\n 2673                      style.update(default_style)\n 2674                  if element_style_id:\n 2675                      style.update(styles.get(element_style_id, {}))\n 2676                  for prop in SUPPORTED_STYLING:\n 2677                      prop_val = attrib.get(_x('tts:' + prop))\n 2678                      if prop_val:\n 2679                          style[prop] = prop_val\n 2680                  if style:\n... (3887 lines total, showing 2593-2680)",
+     "duration_s": 0.004,
+     "ref": "youtube_dl/utils.py:2593-2680",
+     "rationale": "Read the actual match_str implementation to see how bare field names are handled and whether truthiness is checked.",
+     "prediction": "If H1 is true, the bare-field branch returns True based on key presence (e.g. 'field in dct') without checking dct[field] truthiness.",
+     "hypothesis_id": "H1",
+     "round": 2
+    },
+    {
+     "tool": "run_python",
+     "args": {
+      "code": "from youtube_dl.utils import match_str\nprint(match_str('is_live', {'is_live': False}))\nprint(match_str('is_live', {'is_live': True}))\nprint(match_str('is_live', {'is_live': None}))\nprint(match_str('is_live', {}))\nprint(match_str('title', {'title': ''}))"
+     },
+     "ok": true,
+     "output": "True\nTrue\nFalse\nFalse\nTrue\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+     "duration_s": 1.828,
+     "ref": "",
+     "rationale": "Probe actual behaviour across bool/None/missing/empty-string values to distinguish presence-based vs truthiness-based vs bool-special-casing logic.",
+     "prediction": "If H2 (bool special-casing) is true, False bool matches but None/empty-string may behave differently; if H1 (presence) is true, all present keys match regardless of value.",
+     "hypothesis_id": "H2",
+     "round": 2
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 21.68,
+   "summary": "round 2: H1=contradicted, H2=supported, H3=untested, H4=contradicted",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows match_str('is_live', {'is_live': False}) returns True, but match_str('is_live', {'is_live': None}) returns False and match_str('is_live', {}) returns False. Pure presence-based logic would return True for None as well. So the mechanism is not simple key-presence; it is truthiness-based (False is falsy yet matched, None is falsy yet not matched), which contradicts H1's stated mechanism."
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "supported",
+     "evidence_for": [
+      "E7"
+     ],
+     "evidence_against": [],
+     "reasoning": "E7 directly shows the predicted behaviour: a False boolean value matches the bare field 'is_live' (True), while None and missing key do not match, and empty string 'title' matches. This is consistent with special-casing booleans (or treating False as a presence flag) rather than generic truthiness. The observation confirms the predicted behaviour at the fault location youtube_dl/utils.py::match_str."
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": [],
+     "reasoning": "E6 shows match_str delegates to _match_one, which was not inspected. E7's pattern (False matches, None doesn't) could also arise from _match_one's parsing, but we have no direct evidence of mis-parsing. Cannot confirm or refute with available observations."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows the implementation does NOT treat key presence as match (None and missing key return False), so the snapshot's behaviour is not 'presence-based' as H4 claims. The test expectation is consistent with truthiness semantics for None/missing, and the False case is the anomaly, so this is a logic bug, not merely a version mismatch."
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 23.7,
+   "summary": "round 3: find_symbol(ok), search_code(ok)",
+   "tool_calls": [
+    {
+     "tool": "find_symbol",
+     "args": {
+      "name": "_match_one"
+     },
+     "ok": true,
+     "output": "youtube_dl/utils.py:2523: def _match_one(filter_part, dct):",
+     "duration_s": 0.239,
+     "ref": "",
+     "rationale": "match_str delegates to _match_one; the bare-field logic lives there. Inspecting it will reveal whether booleans are special-cased (H2) or whether key presence alone is used (H1) or a default-True fallthrough occurs (H3).",
+     "prediction": "If H2 is true, _match_one will contain explicit handling for bool values or 'is_live'-like fields; if H1/H3, it will show presence-only or default-True logic.",
+     "hypothesis_id": "H2",
+     "round": 3
+    },
+    {
+     "tool": "search_code",
+     "args": {
+      "pattern": "is_live|isinstance\\(.*bool|_match_one",
+      "glob": "youtube_dl/utils.py"
+     },
+     "ok": true,
+     "output": "youtube_dl/utils.py:1861: return v if isinstance(v, bool) else default\nyoutube_dl/utils.py:2523: def _match_one(filter_part, dct):\nyoutube_dl/utils.py:2597: _match_one(filter_part, dct) for filter_part in filter_str.split('&'))\nyoutube_dl/utils.py:2799: assert isinstance(param, bool)",
+     "duration_s": 0.032,
+     "ref": "",
+     "rationale": "Search for any boolean special-casing or is_live references in utils.py to directly confirm or refute H2.",
+     "prediction": "If H2 is true, hits will show bool/is_live special-casing near _match_one; otherwise only the _match_one definition appears.",
+     "hypothesis_id": "H2",
+     "round": 3
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 28.0,
+   "summary": "round 3: H1=contradicted, H2=contradicted, H3=untested, H4=contradicted",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7",
+      "E9"
+     ],
+     "reasoning": "E7 shows match_str('is_live', {'is_live': False}) returns True, but also match_str('is_live', {'is_live': None}) and match_str('is_live', {}) behavior would distinguish presence-only from truthiness. Crucially E7 shows match_str('title', {'title': ''}) — if presence-only (H1) were true, empty string would match; the test expects True for empty title, so presence-only is consistent there. However H1 predicts {'is_live': False} matches purely by presence; E7 confirms True for False, but the test also expects False for None and {} — presence-only would make {} match, which contradicts. So H1's 'presence-only' mechanism is contradicted by the None/{} expectations. E9 shows no is_live special-casing in utils.py, but that doesn't support presence-only."
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E9"
+     ],
+     "reasoning": "E9 searched for is_live|isinstance(.*bool|_match_one in utils.py and found no boolean special-casing or is_live references near _match_one — only the _match_one definition and unrelated bool usages at lines 1861 and 2799. This directly refutes H2's predicted bool/is_live special-casing."
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": [],
+     "reasoning": "No observation yet shows the body of _match_one (E8 only gives its location at line 2523; E6 covers lines 2593-2680, past the function body). The default-True fallthrough mechanism remains plausible but unverified."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7"
+     ],
+     "reasoning": "E7 shows match_str('is_live', {'is_live': None}) and match_str('is_live', {}) — if the snapshot intentionally treated presence as match, {} would match, but the test expects False and the failure is specifically at the False-boolean case. The behavior is inconsistent with a coherent presence-only design, so a version-mismatch explanation is not supported."
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 31.66,
+   "summary": "round 4: inspect_file(ok), run_python(ok)",
+   "tool_calls": [
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "youtube_dl/utils.py",
+      "start_line": 2523,
+      "end_line": 2593
+     },
+     "ok": true,
+     "output": " 2523  def _match_one(filter_part, dct):\n 2524      COMPARISON_OPERATORS = {\n 2525          '<': operator.lt,\n 2526          '<=': operator.le,\n 2527          '>': operator.gt,\n 2528          '>=': operator.ge,\n 2529          '=': operator.eq,\n 2530          '!=': operator.ne,\n 2531      }\n 2532      operator_rex = re.compile(r'''(?x)\\s*\n 2533          (?P<key>[a-z_]+)\n 2534          \\s*(?P<op>%s)(?P<none_inclusive>\\s*\\?)?\\s*\n 2535          (?:\n 2536              (?P<intval>[0-9.]+(?:[kKmMgGtTpPeEzZyY]i?[Bb]?)?)|\n 2537              (?P<quote>[\"\\'])(?P<quotedstrval>(?:\\\\.|(?!(?P=quote)|\\\\).)+?)(?P=quote)|\n 2538              (?P<strval>(?![0-9.])[a-z0-9A-Z]*)\n 2539          )\n 2540          \\s*$\n 2541          ''' % '|'.join(map(re.escape, COMPARISON_OPERATORS.keys())))\n 2542      m = operator_rex.search(filter_part)\n 2543      if m:\n 2544          op = COMPARISON_OPERATORS[m.group('op')]\n 2545          actual_value = dct.get(m.group('key'))\n 2546          if (m.group('quotedstrval') is not None or\n 2547              m.group('strval') is not None or\n 2548              # If the original field is a string and matching comparisonvalue is\n 2549              # a number we should respect the origin of the original field\n 2550              # and process comparison value as a string (see\n 2551              # https://github.com/rg3/youtube-dl/issues/11082).\n 2552              actual_value is not None and m.group('intval') is not None and\n 2553                  isinstance(actual_value, compat_str)):\n 2554              if m.group('op') not in ('=', '!='):\n 2555                  raise ValueError(\n 2556                      'Operator %s does not support string values!' % m.group('op'))\n 2557              comparison_value = m.group('quotedstrval') or m.group('strval') or m.group('intval')\n 2558              quote = m.group('quote')\n 2559              if quote is not None:\n 2560                  comparison_value = comparison_value.replace(r'\\%s' % quote, quote)\n 2561          else:\n 2562              try:\n 2563                  comparison_value = int(m.group('intval'))\n 2564              except ValueError:\n 2565                  comparison_value = parse_filesize(m.group('intval'))\n 2566                  if comparison_value is None:\n 2567                      comparison_value = parse_filesize(m.group('intval') + 'B')\n 2568                  if comparison_value is None:\n 2569                      raise ValueError(\n 2570                          'Invalid integer value %r in filter part %r' % (\n 2571                              m.group('intval'), filter_part))\n 2572          if actual_value is None:\n 2573              return m.group('none_inclusive')\n 2574          return op(actual_value, comparison_value)\n 2575  \n 2576      UNARY_OPERATORS = {\n 2577          '': lambda v: v is not None,\n 2578          '!': lambda v: v is None,\n 2579      }\n 2580      operator_rex = re.compile(r'''(?x)\\s*\n 2581          (?P<op>%s)\\s*(?P<key>[a-z_]+)\n 2582          \\s*$\n 2583          ''' % '|'.join(map(re.escape, UNARY_OPERATORS.keys())))\n 2584      m = operator_rex.search(filter_part)\n 2585      if m:\n 2586          op = UNARY_OPERATORS[m.group('op')]\n 2587          actual_value = dct.get(m.group('key'))\n 2588          return op(actual_value)\n 2589  \n 2590      raise ValueError('Invalid filter part %r' % filter_part)\n 2591  \n 2592  \n 2593  def match_str(filter_str, dct):\n... (3887 lines total, showing 2523-2593)",
+     "duration_s": 0.005,
+     "ref": "youtube_dl/utils.py:2523-2593",
+     "rationale": "The actual matching logic lives in _match_one, which we have not yet read. Inspecting it will reveal how a bare field token is parsed and what default return value is used, directly testing H3 (fall-through to default True) and refining H1/H2.",
+     "prediction": "If H3 is true, _match_one will show a parsing path where a bare field name without operator falls through to a default 'return True' rather than checking the value's truthiness.",
+     "hypothesis_id": "H3",
+     "round": 4
+    },
+    {
+     "tool": "run_python",
+     "args": {
+      "code": "from youtube_dl.utils import match_str\nprint('bare_false', match_str('is_live', {'is_live': False}))\nprint('bare_zero', match_str('x', {'x': 0}))\nprint('bare_empty', match_str('title', {'title': ''}))\nprint('neg_false', match_str('!is_live', {'is_live': False}))\nprint('eq_false', match_str('is_live=False', {'is_live': False}))"
+     },
+     "ok": true,
+     "output": "bare_false True\nbare_zero True\nbare_empty True\nneg_false False\neq_false False\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+     "duration_s": 1.634,
+     "ref": "",
+     "rationale": "Probe distinguishes whether bare-field matching is purely presence-based (H1) versus value-truthiness-based. Comparing bare False vs bare 0 vs bare '' shows whether the bug is specific to booleans (H2) or general presence semantics (H1).",
+     "prediction": "If H1 is true, all bare fields with present keys return True regardless of value (False, 0, '' all True). If H2 is true, only boolean False is mishandled while 0/'' behave differently.",
+     "hypothesis_id": "H1",
+     "round": 4
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 34.35,
+   "summary": "round 4: H1=supported, H2=contradicted, H3=contradicted, H4=contradicted — done",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "match_str in youtube_dl/utils.py treats a bare field name as matching whenever the key is present, without checking the value's truthiness, so {'is_live': False} matches.",
+     "mechanism": "The bare-field branch likely does something like `return field in info_dict` (or `info_dict.get(field) is not None`) instead of requiring a truthy value. For {'is_live': False} the key exists, so the function returns True, contradicting the test's expectation that falsy values (False, None, missing) do not match a plain field query. The negation case '!is_live' would then also be wrong (returns False for False/None/missing), consistent with the later assertions in the same test.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.75,
+     "check": "Read the match_str implementation in youtube_dl/utils.py and inspect the branch handling a bare field name (no operator). Confirm whether it tests key presence rather than truthiness of info_dict.get(field). Optionally run a small probe: `python -c \"from youtube_dl.utils import match_str; print(match_str('is_live', {'is_live': False}), match_str('is_live', {'is_live': None}), match_str('is_live', {}))\"`.",
+     "status": "supported",
+     "evidence_for": [
+      "E10",
+      "E11"
+     ],
+     "evidence_against": [],
+     "reasoning": "E10 shows the unary operator table maps '' to `lambda v: v is not None`, i.e. bare field matches on key presence, not truthiness. E11 confirms bare False, 0, and '' all return True, exactly the presence-based behavior predicted by H1. This directly explains the failing assertion match_str('is_live', {'is_live': False}) returning True."
+    },
+    {
+     "id": "H2",
+     "statement": "match_str's bare-field handling special-cases boolean fields (e.g. treats 'is_live' or any bool value as a presence flag) so a False boolean is reported as matching.",
+     "mechanism": "If the implementation checks `isinstance(value, bool)` or otherwise treats boolean-typed fields as 'set' regardless of value, then {'is_live': False} returns True while non-boolean falsy values might behave differently. This would explain why only the False-boolean assertion fails at line 1076 while earlier falsy-ish cases (e.g. 'x' with 0 at line 1051) still pass, since 0 is expected to match.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.2,
+     "check": "Inspect match_str for any bool-specific logic or field-name special cases; compare behavior with a probe using a non-boolean falsy value, e.g. match_str('flag', {'flag': 0}) vs match_str('flag', {'flag': False}).",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E10",
+      "E11"
+     ],
+     "reasoning": "E10 shows no boolean special-casing; the unary operator is generic `v is not None`. E11 shows 0 and '' also match, so the behavior is not boolean-specific."
+    },
+    {
+     "id": "H3",
+     "statement": "The negation/operator parsing in match_str mis-parses the bare field token, causing the plain 'is_live' query to fall through to a default 'match' return value of True.",
+     "mechanism": "If the parser splits on operators and, for a token with no operator, returns a default True (or skips the value check entirely), then any present-or-absent field would match. The observed failure at line 1076 would be one instance; however, line 1078 (missing key) and line 1084 (empty string title) passing suggests the default is not unconditional, so this is less likely unless combined with a presence check.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "match_str"
+     },
+     "confidence": 0.1,
+     "check": "Trace the parsing path in match_str for input 'is_live' with no operator; verify what value is returned and whether the info_dict value is consulted at all. Probe match_str('is_live', {}) and match_str('title', {'title': ''}) to see if the default-True path is taken.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E10"
+     ],
+     "reasoning": "E10 shows the bare field token is parsed by the UNARY_OPERATORS regex and returns `op(actual_value)` = `v is not None`, not a fall-through default True. The True result comes from presence semantics, not mis-parsing."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file's expectation is inconsistent with the intended semantics, i.e. the snapshot's match_str intentionally treats key presence as match and the regression test encodes newer behavior; the fault is a version mismatch rather than a logic bug in match_str.",
+     "mechanism": "If the reference fixed version changed match_str semantics (falsy values no longer match bare fields) and the snapshot predates that change, the test would fail not because of a coding error but because the test and implementation are from different revisions. This is structurally different: the fault would be in test expectations/version skew, not in match_str logic.",
+     "fault_location": {
+      "file": "test/test_utils.py",
+      "function": "TestUtil.test_match_str"
+     },
+     "confidence": 0.05,
+     "check": "Compare the match_str implementation and the test_match_str assertions against the repository's ChangeLog/history or the reference fixed version; check whether the bare-field truthiness behavior was introduced in a later commit than the snapshot's utils.py.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E10",
+      "E11"
+     ],
+     "reasoning": "The test encodes truthiness semantics for bare fields (is_live False -> False, title '' -> True but !title '' -> False). The snapshot's presence-based unary operator is the logic bug; the test is the intended fixed behavior, not a version mismatch."
+    }
+   ]
+  },
+  {
+   "node": "write_report",
+   "t": 38.09,
+   "summary": "youtube_dl/utils.py::_match_one (confidence 0.9)",
+   "report": {
+    "fault_location": {
+     "file": "youtube_dl/utils.py",
+     "function": "_match_one",
+     "line_range": "2576-2588"
+    },
+    "failure_mechanism": "The unary (bare-field) operator table defines '' as `lambda v: v is not None` and '!' as `lambda v: v is None`, so a bare field name matches whenever the key is present with any non-None value, including False, 0, and ''. The test expects bare-field matching to reflect truthiness (False/None/absent should not match, and '!is_live' should match those), so `match_str('is_live', {'is_live': False})` returns True instead of False, producing the AssertionError at test_utils.py:1076.",
+    "evidence": [
+     {
+      "evidence_id": "E5",
+      "claim": "The failing assertion is at test_utils.py:1076: assertFalse(match_str('is_live', {'is_live': False})) fails with 'True is not false'."
+     },
+     {
+      "evidence_id": "E10",
+      "claim": "In _match_one, the UNARY_OPERATORS map defines '' as `v is not None` and '!' as `v is None`, and the bare-field branch returns op(actual_value) based only on presence/None-ness."
+     },
+     {
+      "evidence_id": "E7",
+      "claim": "Probe shows match_str('is_live', {'is_live': False}) -> True, {'is_live': True} -> True, {'is_live': None} -> False, {} -> False, and 'title' with '' -> True, confirming presence-based rather than truthiness-based semantics."
+     },
+     {
+      "evidence_id": "E11",
+      "claim": "Probe confirms bare_false=True, bare_zero=True, bare_empty=True, neg_false=False, and eq_false=False, showing the unary path ignores falsy values while the '=' comparison path does not."
+     },
+     {
+      "evidence_id": "E6",
+      "claim": "match_str simply splits on '&' and delegates each part to _match_one, so the bare-field behavior originates in _match_one."
+     },
+     {
+      "evidence_id": "E2",
+      "claim": "The test source shows the expected semantics: bare 'is_live' should be False for False/None/absent, and '!is_live' should be True for those cases."
+     }
+    ],
+    "uncertainty": {
+     "summary": "The root cause in _match_one's unary operator semantics is well supported, but the exact intended fix (truthiness vs. explicit bool handling) and whether other unary cases like 'x' with 0 are also expected to change are inferred from the test rather than observed in a fixed version.",
+     "alternatives": [
+      "The intended fix may special-case boolean fields only, leaving numeric 0 and empty string matching as presence-based (though the test's 'title' with '' expectation argues against this).",
+      "The regression could be attributed to a version mismatch where the test encodes newer semantics than the snapshot's match_str, but the test is stated to pass on the reference fixed version."
+     ],
+     "unverified": [
+      "The exact diff in the reference fixed version of _match_one was not inspected.",
+      "Whether other callers of match_str rely on the current presence-based unary semantics was not checked."
+     ]
+    },
+    "confidence": 0.9
+   }
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:29:03",
+ "bug_report": "# Failing test report: youtube-dl bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_match_str` -> FAILED (exit code 1, 3.0s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:1045\n    def test_match_str(self):\n        self.assertRaises(ValueError, match_str, 'xy>foobar', {})\n        self.assertFalse(match_str('xy', {'x': 1200}))\n        self.assertTrue(match_str('!xy', {'x': 1200}))\n        self.assertTrue(match_str('x', {'x': 1200}))\n        self.assertFalse(match_str('!x', {'x': 1200}))\n        self.assertTrue(match_str('x', {'x': 0}))\n        self.assertFalse(match_str('x>0', {'x': 0}))\n        self.assertFalse(match_str('x>0', {}))\n        self.assertTrue(match_str('x>?0', {}))\n        self.assertTrue(match_str('x>1K', {'x': 1200}))\n        self.assertFalse(match_str('x>2K', {'x': 1200}))\n        self.assertTrue(match_str('x>=1200 & x < 1300', {'x': 1200}))\n        self.assertFalse(match_str('x>=1100 & x < 1200', {'x': 1200}))\n        self.assertFalse(match_str('y=a212', {'y': 'foobar42'}))\n        self.assertTrue(match_str('y=foobar42', {'y': 'foobar42'}))\n        self.assertFalse(match_str('y!=foobar42', {'y': 'foobar42'}))\n        self.assertTrue(match_str('y!=foobar2', {'y': 'foobar42'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 90, 'description': 'foo'}))\n        self.assertTrue(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'description': 'foo'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'dislike_count': 60, 'description': 'foo'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'dislike_count': 10}))\n        self.assertTrue(match_str('is_live', {'is_live': True}))\n        self.assertFalse(match_str('is_live', {'is_live': False}))\n        self.assertFalse(match_str('is_live', {'is_live': None}))\n        self.assertFalse(match_str('is_live', {}))\n        self.assertFalse(match_str('!is_live', {'is_live': True}))\n        self.assertTrue(match_str('!is_live', {'is_live': False}))\n        self.assertTrue(match_str('!is_live', {'is_live': None}))\n        self.assertTrue(match_str('!is_live', {}))\n        self.assertTrue(match_str('title', {'title': 'abc'}))\n        self.assertTrue(match_str('title', {'title': ''}))\n        self.assertFalse(match_str('!title', {'title': 'abc'}))\n        self.assertFalse(match_str('!title', {'title': ''}))\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_match_str`\n\n```\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\test\\test_utils.py\", line 1076, in test_match_str\n    self.assertFalse(match_str('is_live', {'is_live': False}))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (failures=1)\n```\n",
+ "attempts": 1
+}

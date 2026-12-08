@@ -1,0 +1,40 @@
+{
+ "case_id": "thefuck-2",
+ "workflow": "one_shot",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "thefuck/utils.py",
+  "candidate_function": "get_all_executables",
+  "candidate_range": null,
+  "gold_files": [
+   "thefuck/utils.py"
+  ],
+  "gold_functions": [
+   "get_all_executables"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation as splitting PATH on ':' instead of the platform separator and gives a clear causal chain: colon-splitting leaves ';' inside fragments and separates drive letters from paths, so Path is called with wrong arguments and assert_has_calls fails.",
+ "evidence_relevance": 3,
+ "evidence_reason": "The cited test source and pytest output are present in the report and directly support the claimed mechanism: the test expects Path to be called per semicolon-separated entry, while the recorded calls show fragments produced by splitting on ':'.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names what remains unknown, including the exact implementation and whether os.pathsep is used, and offers plausible alternative explanations even if some are unlikely.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1580,
+ "prompt_tokens": 1001,
+ "completion_tokens": 579,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.2
+}

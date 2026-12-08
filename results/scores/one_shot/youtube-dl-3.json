@@ -1,0 +1,40 @@
+{
+ "case_id": "youtube-dl-3",
+ "workflow": "one_shot",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "unescapeHTML",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "unescapeHTML"
+  ]
+ },
+ "mechanism": 1,
+ "mechanism_reason": "The diagnosis restates the symptom and offers generic possible causes (missing entity, start anchor) rather than identifying the actual faulty operation and causal chain: the regex allowed '&' inside the captured entity, so '&a&quot;' was treated as one invalid entity and left unchanged.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All three cited report items exist and directly support the stated failure location and mechanism: the test source shows the assertion for '&a&quot;', the traceback shows the actual unchanged output, and the command output isolates the failing unescapeHTML test.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names the unknown implementation detail and provides plausible alternative causes, including missing named-entity support or a start/word-boundary requirement.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 9,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1406,
+ "prompt_tokens": 889,
+ "completion_tokens": 517,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.2
+}

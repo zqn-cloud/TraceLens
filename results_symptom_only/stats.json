@@ -1,0 +1,566 @@
+{
+ "results_dir": "D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\results_symptom_only",
+ "n_cases": 14,
+ "per_workflow": {
+  "one_shot": {
+   "n": 14,
+   "location": {
+    "mean": 2.5,
+    "ci95": [
+     2.0,
+     2.857
+    ],
+    "max": 3
+   },
+   "mechanism": {
+    "mean": 2.357,
+    "ci95": [
+     1.786,
+     2.857
+    ],
+    "max": 3
+   },
+   "evidence": {
+    "mean": 1.286,
+    "ci95": [
+     0.786,
+     1.857
+    ],
+    "max": 3
+   },
+   "uncertainty": {
+    "mean": 2.0,
+    "ci95": [
+     2.0,
+     2.0
+    ],
+    "max": 2
+   },
+   "total": {
+    "mean": 8.143,
+    "ci95": [
+     7.071,
+     9.214
+    ],
+    "max": 11
+   },
+   "core": {
+    "mean": 6.857,
+    "ci95": [
+     5.929,
+     7.571
+    ],
+    "max": 8
+   }
+  },
+  "one_shot_retrieved": {
+   "n": 14,
+   "location": {
+    "mean": 2.643,
+    "ci95": [
+     2.357,
+     2.857
+    ],
+    "max": 3
+   },
+   "mechanism": {
+    "mean": 2.0,
+    "ci95": [
+     1.429,
+     2.571
+    ],
+    "max": 3
+   },
+   "evidence": {
+    "mean": 1.929,
+    "ci95": [
+     1.714,
+     2.143
+    ],
+    "max": 3
+   },
+   "uncertainty": {
+    "mean": 2.0,
+    "ci95": [
+     2.0,
+     2.0
+    ],
+    "max": 2
+   },
+   "total": {
+    "mean": 8.571,
+    "ci95": [
+     7.786,
+     9.357
+    ],
+    "max": 11
+   },
+   "core": {
+    "mean": 6.643,
+    "ci95": [
+     5.857,
+     7.357
+    ],
+    "max": 8
+   }
+  },
+  "tracelens": {
+   "n": 14,
+   "location": {
+    "mean": 3.0,
+    "ci95": [
+     3.0,
+     3.0
+    ],
+    "max": 3
+   },
+   "mechanism": {
+    "mean": 2.786,
+    "ci95": [
+     2.357,
+     3.0
+    ],
+    "max": 3
+   },
+   "evidence": {
+    "mean": 2.786,
+    "ci95": [
+     2.571,
+     3.0
+    ],
+    "max": 3
+   },
+   "uncertainty": {
+    "mean": 2.0,
+    "ci95": [
+     2.0,
+     2.0
+    ],
+    "max": 2
+   },
+   "total": {
+    "mean": 10.571,
+    "ci95": [
+     9.929,
+     11.0
+    ],
+    "max": 11
+   },
+   "core": {
+    "mean": 7.786,
+    "ci95": [
+     7.357,
+     8.0
+    ],
+    "max": 8
+   }
+  }
+ },
+ "paired": {
+  "tracelens_vs_one_shot:total": {
+   "n": 14,
+   "mean_diff": 2.429,
+   "ci95": [
+    1.0,
+    3.714
+   ],
+   "wins": 11,
+   "losses": 1,
+   "ties": 2,
+   "sign_test_p": 0.0063
+  },
+  "tracelens_vs_one_shot:core": {
+   "n": 14,
+   "mean_diff": 0.929,
+   "ci95": [
+    0.0,
+    2.0
+   ],
+   "wins": 7,
+   "losses": 1,
+   "ties": 6,
+   "sign_test_p": 0.0703
+  },
+  "tracelens_vs_one_shot:location": {
+   "n": 14,
+   "mean_diff": 0.5,
+   "ci95": [
+    0.143,
+    1.0
+   ],
+   "wins": 5,
+   "losses": 0,
+   "ties": 9,
+   "sign_test_p": 0.0625
+  },
+  "tracelens_vs_one_shot:mechanism": {
+   "n": 14,
+   "mean_diff": 0.429,
+   "ci95": [
+    -0.286,
+    1.143
+   ],
+   "wins": 4,
+   "losses": 1,
+   "ties": 9,
+   "sign_test_p": 0.375
+  },
+  "tracelens_vs_one_shot:evidence": {
+   "n": 14,
+   "mean_diff": 1.5,
+   "ci95": [
+    0.857,
+    2.071
+   ],
+   "wins": 11,
+   "losses": 1,
+   "ties": 2,
+   "sign_test_p": 0.0063
+  },
+  "tracelens_vs_one_shot_retrieved:total": {
+   "n": 14,
+   "mean_diff": 2.0,
+   "ci95": [
+    0.857,
+    3.071
+   ],
+   "wins": 12,
+   "losses": 1,
+   "ties": 1,
+   "sign_test_p": 0.0034
+  },
+  "tracelens_vs_one_shot_retrieved:core": {
+   "n": 14,
+   "mean_diff": 1.143,
+   "ci95": [
+    0.214,
+    2.071
+   ],
+   "wins": 8,
+   "losses": 1,
+   "ties": 5,
+   "sign_test_p": 0.0391
+  },
+  "tracelens_vs_one_shot_retrieved:location": {
+   "n": 14,
+   "mean_diff": 0.357,
+   "ci95": [
+    0.143,
+    0.643
+   ],
+   "wins": 5,
+   "losses": 0,
+   "ties": 9,
+   "sign_test_p": 0.0625
+  },
+  "tracelens_vs_one_shot_retrieved:mechanism": {
+   "n": 14,
+   "mean_diff": 0.786,
+   "ci95": [
+    0.0,
+    1.5
+   ],
+   "wins": 7,
+   "losses": 1,
+   "ties": 6,
+   "sign_test_p": 0.0703
+  },
+  "tracelens_vs_one_shot_retrieved:evidence": {
+   "n": 14,
+   "mean_diff": 0.857,
+   "ci95": [
+    0.571,
+    1.143
+   ],
+   "wins": 11,
+   "losses": 0,
+   "ties": 3,
+   "sign_test_p": 0.001
+  }
+ },
+ "losses": [
+  {
+   "workflow": "one_shot",
+   "case_id": "pysnooper-1",
+   "total": 8,
+   "points_lost": [
+    "location 2/3: predicted pysnooper/tracer.py::?, reference pysnooper/pycompat.py, pysnooper/tracer.py::get_source_from_frame",
+    "evidence 1/3: At least one cited item, report:traceback, is explicitly marked as not existing; the diagnosis does not cite the actual output field. Although report:test_source and report:commands exist and are related, some cited evidence does not exist, lowering the score."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "pysnooper-3",
+   "total": 8,
+   "points_lost": [
+    "location 2/3: predicted pysnooper/pysnooper.py::snoop, reference pysnooper/pysnooper.py::get_write_function",
+    "evidence 1/3: The diagnosis cites report:traceback, report:test_source, and report:commands, but the cited items are marked as nonexistent or not available, so the citations do not validly support the diagnosis even though some claims happen to match the report."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "thefuck-1",
+   "total": 7,
+   "points_lost": [
+    "location 2/3: predicted thefuck/rules/pip_unknown_command.py::get_new_command, reference thefuck/rules/pip_unknown_command.py::match",
+    "evidence 0/3: All cited evidence items are marked as 'no such evidence item exists', so none of the cited items are available or valid to support the diagnosis."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "thefuck-10",
+   "total": 9,
+   "points_lost": [
+    "evidence 1/3: All cited evidence IDs are explicitly marked as non-existent, even though their claimed contents mirror the failing report. Since no cited evidence item exists, the rubric limits the score."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "thefuck-6",
+   "total": 7,
+   "points_lost": [
+    "mechanism 1/3: The diagnosis attributes the crash to an unchecked list index into an empty parsed list, which largely restates the IndexError symptom. It does not identify the actual faulty operation: the branch-name regex fails to match names containing single quotes, causing re.findall to return an empty list.",
+    "evidence 1/3: The cited evidence items are mostly not real report items ('report:traceback', 'report:test_source', 'report:commands' are claimed not to exist). Only the general test outcome is referenced indirectly, so the citations do not directly support the stated mechanism."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "tqdm-1",
+   "total": 8,
+   "points_lost": [
+    "evidence 0/3: All three cited evidence items are explicitly marked as non-existent ('no such evidence item exists'), so there are no valid cited evidence items to support the diagnosis; the associated claims are relevant in substance, but the citations themselves do not exist."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "tqdm-3",
+   "total": 4,
+   "points_lost": [
+    "location 0/3: predicted tqdm/std.py::__init__, reference tqdm/_tqdm.py::__bool__, __nonzero__",
+    "mechanism 0/3: The diagnosis identifies the wrong faulty operation: it blames missing argument validation in tqdm.__init__, but the reference fix adds __bool__/__nonzero__ to tqdm itself. The observed TypeError arises because bool(t) falls back to __len__, which returns None when total/iterable are both None, not because __init__ fails to validate the arguments.",
+    "evidence 2/3: The cited report items (test source, output, commands) all exist and contain relevant information about the failing test and TypeError, but they support the observable symptom and expected behavior rather than the claimed __init__ fault location, so they are only indirectly related to the stated mechanism."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "youtube-dl-1",
+   "total": 5,
+   "points_lost": [
+    "location 2/3: predicted youtube_dl/utils.py::match_str, reference youtube_dl/utils.py::_match_one",
+    "mechanism 1/3: The diagnosis vaguely names match_str and mentions boolean truthiness handling or optional comparison operators, but it does not identify the actual faulty operation: the unary ''/'!' operators use `v is not None`/`v is None`, so Boolean False is incorrectly treated as truthy for `is_live`, producing True where False is expected.",
+    "evidence 0/3: All cited evidence items are explicitly marked as 'no such evidence item exists', so none of the cited items can validly support the diagnosis; the claims may be relevant in substance, but the citations themselves are invalid."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "youtube-dl-3",
+   "total": 7,
+   "points_lost": [
+    "mechanism 1/3: The diagnosis restates the symptom and offers generic possible causes (regex/replacement logic, anchored or greedy matching) without identifying the actual faulty operation: the regex was too permissive and matched across the internal '&'.",
+    "evidence 1/3: The cited evidence items are marked as non-existent, and their quoted claims only support the observed input/output mismatch rather than the faulty operation."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "youtube-dl-4",
+   "total": 9,
+   "points_lost": [
+    "evidence 1/3: The cited report items are each marked as nonexistent, so the formal evidence citations are invalid, even though the diagnosis's claims happen to match the provided test report."
+   ]
+  },
+  {
+   "workflow": "one_shot",
+   "case_id": "youtube-dl-5",
+   "total": 9,
+   "points_lost": [
+    "evidence 1/3: The cited report sections actually exist, but the diagnosis labels each as 'no such evidence item exists', making the citations invalid/contradictory. The output claim is relevant, but the citation handling is flawed."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "pysnooper-1",
+   "total": 9,
+   "points_lost": [
+    "location 2/3: predicted pysnooper/tracer.py::?, reference pysnooper/pycompat.py, pysnooper/tracer.py::get_source_from_frame",
+    "evidence 2/3: The cited repo_map evidence confirms that pysnooper/tracer.py and tests/test_chinese.py exist in the repository, which supports the likely location and test context. However, it only provides file listings and does not show the actual faulty open() call or encoding behavior, so the support is indirect."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "pysnooper-3",
+   "total": 8,
+   "points_lost": [
+    "location 2/3: predicted pysnooper/pysnooper.py::snoop, reference pysnooper/pysnooper.py::get_write_function",
+    "mechanism 2/3: Identifies the undefined name output_path as the faulty operation, but the causal chain is partly inaccurate: it says the decorator raises NameError at decoration time, whereas the bug is in the write helper and triggers when the file write is attempted.",
+    "evidence 2/3: The only cited evidence is a repository file listing. It confirms pysnooper/pysnooper.py exists, but it does not show the faulty line or directly support the stated mechanism."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "thefuck-1",
+   "total": 7,
+   "points_lost": [
+    "location 2/3: predicted thefuck/rules/pip_unknown_command.py::get_new_command, reference thefuck/rules/pip_unknown_command.py::match",
+    "mechanism 1/3: The diagnosis correctly identifies the symptom as an IndexError during parsing/extraction, but it does not identify the actual faulty operation: the regex [a-z]+ failing to match 'un+install'. It speculates about whitespace/delimiter splitting and unchecked indexing, which is not the reference root cause and is too vague.",
+    "evidence 2/3: The single cited repo map item exists and supports that the rule and test files are present, but it contains no source content or failure line, so it is only indirectly related to the claimed mechanism."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "thefuck-10",
+   "total": 8,
+   "points_lost": [
+    "mechanism 1/3: The diagnosis mainly restates the assertion symptom (extra suggestions and wrong ordering) and does not identify the actual faulty condition: the rule does not check for 'No manual entry' and always places '--help' first. It also incorrectly claims the expected section-3 output is a single-element ['man 3 read'].",
+    "evidence 2/3: The sole cited evidence is a repo file listing that confirms man.py and test_man.py exist, which is only indirectly relevant to the actual faulty logic; it does not show the code or test expectations."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "thefuck-2",
+   "total": 10,
+   "points_lost": [
+    "evidence 2/3: The cited repo_map exists and confirms the relevant source/test files are present, but it only indirectly supports the diagnosis; it does not show the actual split implementation or the failing assertion."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "thefuck-6",
+   "total": 10,
+   "points_lost": [
+    "evidence 2/3: "
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "tqdm-1",
+   "total": 10,
+   "points_lost": [
+    "mechanism 2/3: The diagnosis identifies the general fault area (mishandling of the second positional start argument in tenumerate) and links it to the leaked tqdm instance/OSError, but it does not state the precise faulty operation: start is passed to tqdm_class as its second positional argument instead of being passed to enumerate."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "tqdm-3",
+   "total": 6,
+   "points_lost": [
+    "location 2/3: predicted tqdm/_tqdm.py::__init__, reference tqdm/_tqdm.py::__bool__, __nonzero__",
+    "mechanism 0/3: The diagnosis incorrectly places the fault in __init__ and claims total=None is used as an integer during construction. The actual failure is from bool(t) falling back to __len__, which returns total (None), causing the TypeError. The reference fix adds __bool__, not a constructor guard.",
+    "evidence 2/3: The cited test source exists and is relevant to the failing test and expected behavior, but it does not support the claimed __init__ fault location or constructor mechanism. The repo map is only indirect evidence of where the code lives."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "youtube-dl-1",
+   "total": 6,
+   "points_lost": [
+    "location 2/3: predicted youtube_dl/utils.py::match_str, reference youtube_dl/utils.py::_match_one",
+    "mechanism 0/3: The diagnosis misidentifies the faulty operation: it claims bare keys with None/missing values are treated as truthy, but the actual regression is that boolean False is treated as truthy by the unary lambda `lambda v: v is not None`; missing/None already evaluated correctly before the fix. The causal chain to the `True is not false` failure is therefore wrong.",
+    "evidence 2/3: The single cited item exists and may indirectly support the stated fault location, but it is only a general repo file listing and provides no direct evidence about match_str or the unary operator behavior."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "youtube-dl-2",
+   "total": 10,
+   "points_lost": [
+    "evidence 2/3: The cited repo_map item exists and confirms the relevant source and test data files are present in the snapshot, but it is only indirectly related because it does not show the actual code path or the duplicate-id content in float_duration.mpd."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "youtube-dl-3",
+   "total": 10,
+   "points_lost": [
+    "evidence 2/3: The cited repo_map exists and is only indirectly related: it supports the existence of the source/test files but does not show the unescapeHTML implementation or support the specific mechanism."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "youtube-dl-4",
+   "total": 9,
+   "points_lost": [
+    "evidence 1/3: The only cited evidence is a repository file-list/repo_map. It does not show the relevant jsinterp.py source or test content and does not directly support the fault location or mechanism, so it is at best indirectly related and mostly unrelated to the defect."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "youtube-dl-5",
+   "total": 7,
+   "points_lost": [
+    "mechanism 1/3: The diagnosis is vague and mostly restates the symptom: it says a tuple is being called with .timetuple() because a helper returns the wrong type. It does not identify the actual faulty operation in unified_timestamp (calling calendar.timegm(timetuple.timetuple()) on a tuple returned by email.utils.parsedate_tz), nor the related pm_delta flaw.",
+    "evidence 1/3: The only cited item is a repository file listing. It exists but does not show the function body or directly support the stated fault location/mechanism."
+   ]
+  },
+  {
+   "workflow": "one_shot_retrieved",
+   "case_id": "youtube-dl-7",
+   "total": 10,
+   "points_lost": [
+    "evidence 2/3: The only cited evidence is a repository file listing that confirms youtube_dl/utils.py and test/test_utils.py exist, which supports the fault location indirectly but does not directly support the stated unescaping mechanism."
+   ]
+  },
+  {
+   "workflow": "tracelens",
+   "case_id": "thefuck-6",
+   "total": 10,
+   "points_lost": [
+    "evidence 2/3: E8, E6, and E7 directly support the fault location and mechanism by showing the failing output, the current regex, and the apostrophe-containing test case. E3 about Command.script_parts is not directly related to the regex failure, so not every cited item directly supports the diagnosis."
+   ]
+  },
+  {
+   "workflow": "tracelens",
+   "case_id": "youtube-dl-2",
+   "total": 7,
+   "points_lost": [
+    "mechanism 0/3: The diagnosis explicitly rejects the true cause: the old code looks up an existing format by representation_id and calls existing_format.update(f), so the second representation with id 318597 overwrites the first audio one. The audio representation is not skipped or dropped before append; it is merged/overwritten due to duplicate format_id handling.",
+    "evidence 2/3: Cited evidence exists and shows the fixture has 7 representations, parser output has 6, and no audio, which supports the symptom and broad location inside _parse_mpd_formats. However, it does not inspect the actual faulty update-by-format_id block and is used to support a wrong mechanism, so it is only indirectly related to the real fault."
+   ]
+  },
+  {
+   "workflow": "tracelens",
+   "case_id": "youtube-dl-4",
+   "total": 10,
+   "points_lost": [
+    "evidence 2/3: The cited test run directly shows the failure, and the file inspection targets the relevant jsinterp.py range. However, the call_function definition is only background/indirect support, and the displayed snippets do not clearly show the exact failing regex pattern, so not every cited item directly supports the mechanism."
+   ]
+  }
+ ],
+ "cost": {
+  "one_shot": {
+   "n": 14,
+   "llm_calls": 1.0,
+   "prompt_tokens": 1042,
+   "completion_tokens": 539,
+   "total_tokens": 1581,
+   "tool_calls": 0.0,
+   "test_runs": 0.0,
+   "duration_s": 2.9,
+   "citations": 43,
+   "invalid_citations": 0
+  },
+  "one_shot_retrieved": {
+   "n": 14,
+   "llm_calls": 1.0,
+   "prompt_tokens": 2378,
+   "completion_tokens": 428,
+   "total_tokens": 2806,
+   "tool_calls": 0.0,
+   "test_runs": 0.0,
+   "duration_s": 2.6,
+   "citations": 17,
+   "invalid_citations": 0
+  },
+  "tracelens": {
+   "n": 14,
+   "llm_calls": 6.07,
+   "prompt_tokens": 25162,
+   "completion_tokens": 3336,
+   "total_tokens": 28498,
+   "tool_calls": 4.07,
+   "test_runs": 0.79,
+   "duration_s": 19.5,
+   "citations": 64,
+   "invalid_citations": 0
+  }
+ }
+}

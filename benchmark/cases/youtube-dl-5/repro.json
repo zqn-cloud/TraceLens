@@ -1,0 +1,26 @@
+{
+  "case_id": "youtube-dl-5",
+  "buggy_results": [
+    {
+      "cmd": "python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-5\\youtube_dl\\extractor\\douyutv.py:104: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nERROR: test_unified_timestamps (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-5\\test\\test_utils.py\", line 311, in test_unified_timestamps\n    self.assertEqual(unified_timestamp('May 16, 2016 11:15 PM'), 1463440500)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-5\\youtube_dl\\utils.py\", line 1118, in unified_timestamp\n    return calendar.timegm(timetuple.timetuple())\nAttributeError: 'tuple' object has no attribute 'timetuple'\n\n----------------------------------------------------------------------\nRan 1 test in 0.026s\n\nFAILED (errors=1)\n",
+      "duration_s": 2.43,
+      "timed_out": false,
+      "passed": false
+    }
+  ],
+  "fixed_results": [
+    {
+      "cmd": "python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-5-fixed\\youtube_dl\\extractor\\douyutv.py:104: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n----------------------------------------------------------------------\nRan 1 test in 0.024s\n\nOK\n",
+      "duration_s": 2.27,
+      "timed_out": false,
+      "passed": true
+    }
+  ],
+  "reproduced": true
+}

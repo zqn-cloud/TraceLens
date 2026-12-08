@@ -1,0 +1,724 @@
+{
+ "case_id": "thefuck-2",
+ "workflow": "tracelens",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/utils.py",
+   "function": "get_all_executables",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "get_all_executables splits the PATH string using a separator that is not the live os.pathsep value the test monkeypatches. The observed call list shows the PATH string being split on ':' (the platform default on the test host) rather than the monkeypatched ';', producing segments like 'C', '\\foo;C', '\\bar;C', etc. Because the split segments differ from the expected 'C:\\\\foo', 'C:\\\\bar', etc., the Path mock is never called with the expected arguments and the assertion fails.",
+  "evidence": [
+   {
+    "evidence_id": "E7",
+    "claim": "The test fixture monkeypatches os.pathsep to ';' and os.environ to {'PATH': path}, then asserts Path is called with each path.split(pathsep) segment."
+   },
+   {
+    "evidence_id": "E8",
+    "claim": "Running get_all_executables with PATH='C:\\\\foo;C:\\\\bar;...' and os.pathsep patched to ';' yields Path calls of 'C', '\\foo;C', '\\bar;C', '\\baz;C', '\\foo\\bar', showing the split used ':' not ';'."
+   },
+   {
+    "evidence_id": "E4",
+    "claim": "The only pathsep usage in thefuck/utils.py is at line 64, inside the is_exe fallback branch of which(), not in get_all_executables, indicating get_all_executables uses a different separator source."
+   },
+   {
+    "evidence_id": "E5",
+    "claim": "The only os.pathsep reference in thefuck/utils.py is line 64, so get_all_executables does not read the monkeypatched os.pathsep."
+   },
+   {
+    "evidence_id": "E3",
+    "claim": "The test patches thefuck.utils.Path, confirming the Path symbol used by get_all_executables is thefuck.utils.Path."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact source of get_all_executables was not directly inspected; its separator source is inferred from the probe output and the absence of os.pathsep usage in the file's search hits.",
+   "alternatives": [
+    "get_all_executables uses os.sep or a hardcoded ':' as the separator",
+    "get_all_executables imports pathsep as a module-level name captured at import time",
+    "get_all_executables uses a thefuck-specific pathsep constant rather than os.pathsep"
+   ],
+   "unverified": [
+    "The literal body of get_all_executables in thefuck/utils.py",
+    "Whether the reference fix changes the separator source to os.pathsep",
+    "Whether get_all_executables is defined in thefuck/utils.py at all versus imported from elsewhere"
+   ]
+  },
+  "confidence": 0.6
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".github/ISSUE_TEMPLATE.md\n.gitignore\n.pytest_cache/.gitignore\n.pytest_cache/CACHEDIR.TAG\n.pytest_cache/README.md\n.pytest_cache/v/cache/lastfailed\n.pytest_cache/v/cache/nodeids\n.pytest_cache/v/cache/stepwise\n.travis.yml\nappveyor.yml\nCONTRIBUTING.md\nfastentrypoints.py\ninstall.sh\nLICENSE.md\nMANIFEST.in\nREADME.md\nrelease.py\nrequirements.txt\nsetup.cfg\nsetup.py\nsnapcraft.yaml\ntests/__init__.py\ntests/conftest.py\ntests/entrypoints/__init__.py\ntests/entrypoints/test_alias.py\ntests/entrypoints/test_fix_command.py\ntests/entrypoints/test_not_configured.py\ntests/functional/__init__.py\ntests/functional/plots.py\ntests/functional/test_bash.py\ntests/functional/test_fish.py\ntests/functional/test_tcsh.py\ntests/functional/test_zsh.py\ntests/output_readers/test_rerun.py\ntests/rules/__init__.py\ntests/rules/test_adb_unknown_command.py\ntests/rules/test_ag_literal.py\ntests/rules/test_apt_get.py\ntests/rules/test_apt_get_search.py\ntests/rules/test_apt_invalid_operation.py\ntests/rules/test_apt_list_upgradable.py\ntests/rules/test_apt_upgrade.py\ntests/rules/test_aws_cli.py\ntests/rules/test_az_cli.py\ntests/rules/test_brew_cask_dependency.py\ntests/rules/test_brew_install.py\ntests/rules/test_brew_link.py\ntests/rules/test_brew_reinstall.py\ntests/rules/test_brew_uninstall.py\ntests/rules/test_brew_unknown_command.py\ntests/rules/test_brew_update_formula.py\ntests/rules/test_cargo_no_command.py\ntests/rules/test_cat_dir.py\ntests/rules/test_cd_correction.py\ntests/rules/test_cd_mkdir.py\ntests/rules/test_cd_parent.py\ntests/rules/test_chmod_x.py\ntests/rules/test_composer_not_command.py\ntests/rules/test_cp_omitting_directory.py\ntests/rules/test_dirty_untar.py\ntests/rules/test_dirty_unzip.py\ntests/rules/test_django_south_ghost.py\ntests/rules/test_django_south_merge.py\ntests/rules/test_dnf_no_such_command.py\ntests/rules/test_docker_login.py\ntests/rules/test_docker_not_command.py\ntests/rules/test_dry.py\ntests/rules/test_fab_command_not_found.py\ntests/rules/test_fix_alt_space.py\ntests/rules/test_fix_file.py\ntests/rules/test_gem_unknown_command.py\ntests/rules/test_git_add.py\ntests/rules/test_git_add_force.py\ntests/rules/test_git_bisect_usage.py\ntests/rules/test_git_branch_delete.py\ntests/rules/test_git_branch_exists.py\ntests/rules/test_git_branch_list.py\ntests/rules/test_git_checkout.py\ntests/rules/test_git_commit_amend.py\ntests/rules/test_git_commit_reset.py\ntests/rules/test_git_diff_no_index.py\ntests/rules/test_git_diff_staged.py\ntests/rules/test_git_fix_stash.py\ntests/rules/test_git_flag_after_filename.py\ntests/rules/test_git_help_aliased.py\ntests/rules/test_git_merge.py\ntests/rules/test_git_merge_unrelated.py\ntests/rules/test_git_not_command.py\ntests/rules/test_git_pull.py\ntests/rules/test_git_pull_clone.py\ntests/rules/test_git_pull_uncommitted_changes.py\ntests/rules/test_git_pull_unstaged_changes.py\ntests/rules/test_git_push.py\ntests/rules/test_git_push_different_branch_names.py\ntests/rules/test_git_push_force.py\ntests/rules/test_git_push_pull.py\ntests/rules/test_git_push_without_commits.py\ntests/rules/test_git_rebase_merge_dir.py\ntests/rules/test_git_rebase_no_changes.py\ntests/rules/test_git_remote_delete.py\ntests/rules/test_git_remote_seturl_add.py\ntests/rules/test_git_rm_local_modifications.py\ntests/rules/test_git_rm_recursive.py\ntests/rules/test_git_rm_staged.py\ntests/rules/test_git_stash.py\ntests/rules/test_git_stash_pop.py\ntests/rules/test_git_tag_force.py\ntests/rules/test_git_two_dashes.py\ntests/rules/test_go_run.py\ntests/rules/test_gradle_not_task.py\ntests/rules/test_gradle_wrapper.py\ntests/rules/test_grep_arguments_order.py\ntests/rules/test_grep_recursive.py\ntests/rules/test_grunt_task_not_found.py\ntests/rules/test_gulp_not_task.py\ntests/rules/test_has_exists_script.py\ntests/rules/test_heroku_multiple_apps.py\ntests/rules/test_heroku_not_command.py\ntests/rules/test_history.py\ntests/rules/test_hostscli.py\ntests/rules/test_ifconfig_device_not_found.py\ntests/rules/test_java.py\ntests/rules/test_javac.py\ntests/rules/test_lein_not_task.py\ntests/rules/test_ln_no_hard_link.py\ntests/rules/test_ln_s_order.py\ntests/rules/test_long_form_help.py\ntests/rules/test_ls_all.py\ntests/rules/test_ls_lah.py\ntests/rules/test_man.py\ntests/rules/test_man_no_space.py\ntests/rules/test_mercurial.py\ntests/rules/test_missing_space_before_subcommand.py\ntests/rules/test_mkdir_p.py\ntests/rules/test_mvn_no_command.py\ntests/rules/test_mvn_unknown_lifecycle_phase.py\ntests/rules/test_no_command.py\ntests/rules/test_no_such_file.py\ntests/rules/test_npm_missing_script.py\ntests/rules/test_npm_run_script.py\ntests/rules/test_npm_wrong_command.py\ntests/rules/test_open.py\ntests/rules/test_pacman.py\ntests/rules/test_pacman_not_found.py\ntests/rules/test_path_from_history.py\ntests/rules/test_php_s.py\ntests/rules/test_pip_install.py\ntests/rules/test_pip_unknown_command.py\ntests/rules/test_port_already_in_use.py\ntests/rules/test_prove_recursively.py\ntests/rules/test_python_command.py\ntests/rules/test_python_execute.py\ntests/rules/test_quotation_marks.py\ntests/rules/test_react_native_command_un",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "symbol_definition",
+   "description": "Definition of get_all_executables",
+   "content": "    7  def get_all_executables(mocker):\n    8      mocker.patch('thefuck.rules.no_command.get_all_executables',\n    9                   return_value=['vim', 'fsck', 'git', 'go'])\n   10  \n   11  \n   12  @pytest.fixture(autouse=True)\n   13  def history_without_current(mocker):\n   14      return mocker.patch(\n   15          'thefuck.rules.no_command.get_valid_history_without_current',\n   16          return_value=['git commit'])\n   17  \n   18  \n   19  @pytest.mark.usefixtures('no_memoize')\n   20  @pytest.mark.parametrize('script, output', [\n   21      ('vom file.py', 'vom: not found'),\n   22      ('fucck', 'fucck: not found'),\n   23      ('got commit', 'got: command not found')])\n   24  def test_match(mocker, script, output):\n   25      mocker.patch('thefuck.rules.no_command.which', return_value=None)\n   26  \n   27      assert match(Command(script, output))\n   28  \n   29  \n   30  @pytest.mark.usefixtures('no_memoize')\n   31  @pytest.mark.parametrize('script, output, which', [\n   32      ('qweqwe', 'qweqwe: not found', None),\n   33      ('vom file.py', 'some text', None),\n   34      ('vim file.py', 'vim: not found', 'vim')])\n   35  def test_not_match(mocker, script, output, which):\n   36      mocker.patch('thefuck.rules.no_command.which', return_value=which)\n   37  \n   38      assert not match(Command(script, output))\n   39  \n   40  \n   41  @pytest.mark.usefixtures('no_memoize')\n   42  @pytest.mark.parametrize('script, result', [\n   43      ('vom file.py', ['vim file.py']),\n   44      ('fucck', ['fsck']),\n   45      ('got commit', ['git commit', 'go commit'])])\n   46  def test_get_new_command(script, result):\n   47      assert get_new_command(Command(script, '')) == result\n... (47 lines total, showing 7-47)",
+   "ref": "tests/rules/test_no_command.py:7-47"
+  },
+  {
+   "id": "E3",
+   "kind": "search_hits",
+   "description": "Usages of thefuck.utils.Path",
+   "content": "tests/test_utils.py:92: with patch('thefuck.utils.Path') as Path_mock:\ntests/test_utils.py:245: return mocker.patch('thefuck.utils.Path', return_value=path_mock)",
+   "ref": ""
+  },
+  {
+   "id": "E4",
+   "kind": "search_hits",
+   "description": "Usages of pathsep",
+   "content": "tests/test_utils.py:80: def os_environ_pathsep(monkeypatch, path, pathsep):\ntests/test_utils.py:83: monkeypatch.setattr('os.pathsep', pathsep)\ntests/test_utils.py:88: @pytest.mark.parametrize('path, pathsep', [\ntests/test_utils.py:91: def test_get_all_executables_pathsep(path, pathsep):\ntests/test_utils.py:94: Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\nthefuck/utils.py:64: for path in os.environ[\"PATH\"].split(os.pathsep):",
+   "ref": ""
+  },
+  {
+   "id": "E5",
+   "kind": "search_hits",
+   "description": "Usages of os.pathsep",
+   "content": "tests/test_utils.py:83: monkeypatch.setattr('os.pathsep', pathsep)\nthefuck/utils.py:64: for path in os.environ[\"PATH\"].split(os.pathsep):",
+   "ref": ""
+  },
+  {
+   "id": "E6",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"thefuck/utils.py\", \"start_line\": 50, \"end_line\": 90}) -> ok",
+   "content": "   50      \"\"\"Returns `program` path or `None`.\"\"\"\n   51      try:\n   52          from shutil import which\n   53  \n   54          return which(program)\n   55      except ImportError:\n   56          def is_exe(fpath):\n   57              return os.path.isfile(fpath) and os.access(fpath, os.X_OK)\n   58  \n   59          fpath, fname = os.path.split(program)\n   60          if fpath:\n   61              if is_exe(program):\n   62                  return program\n   63          else:\n   64              for path in os.environ[\"PATH\"].split(os.pathsep):\n   65                  path = path.strip('\"')\n   66                  exe_file = os.path.join(path, program)\n   67                  if is_exe(exe_file):\n   68                      return exe_file\n   69  \n   70          return None\n   71  \n   72  \n   73  def default_settings(params):\n   74      \"\"\"Adds default values to settings if it not presented.\n   75  \n   76      Usage:\n   77  \n   78          @default_settings({'apt': '/usr/bin/apt'})\n   79          def match(command):\n   80              print(settings.apt)\n   81  \n   82      \"\"\"\n   83      def _default_settings(fn, command):\n   84          for k, w in params.items():\n   85              settings.setdefault(k, w)\n   86          return fn(command)\n   87      return decorator(_default_settings)\n   88  \n   89  \n   90  def get_closest(word, possibilities, cutoff=0.6, fallback_to_first=True):\n... (337 lines total, showing 50-90)",
+   "ref": "thefuck/utils.py:50-90"
+  },
+  {
+   "id": "E7",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"tests/test_utils.py\", \"start_line\": 78, \"end_line\": 96}) -> ok",
+   "content": "   78  \n   79  @pytest.fixture\n   80  def os_environ_pathsep(monkeypatch, path, pathsep):\n   81      env = {'PATH': path}\n   82      monkeypatch.setattr('os.environ', env)\n   83      monkeypatch.setattr('os.pathsep', pathsep)\n   84      return env\n   85  \n   86  \n   87  @pytest.mark.usefixtures('no_memoize', 'os_environ_pathsep')\n   88  @pytest.mark.parametrize('path, pathsep', [\n   89      ('/foo:/bar:/baz:/foo/bar', ':'),\n   90      (r'C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar', ';')])\n   91  def test_get_all_executables_pathsep(path, pathsep):\n   92      with patch('thefuck.utils.Path') as Path_mock:\n   93          get_all_executables()\n   94          Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\n   95  \n   96  \n... (255 lines total, showing 78-96)",
+   "ref": "tests/test_utils.py:78-96"
+  },
+  {
+   "id": "E8",
+   "kind": "tool:run_python",
+   "description": "run_python({\"code\": \"import os\\nfrom unittest.mock import patch, call\\nimport thefuck.utils as u\\nos.environ['PATH']='C:\\\\\\\\foo;C:\\\\\\\\bar;C:\\\\\\\\baz;C:\\\\\\\\foo\\\\\\\\bar'\\nwith patch('os.pathsep',';'):\\n    with patch('thefuck.utils.Path') as P:\\n        u.get_all_executables()\\n        print(P.call_args_list)\"}) -> ok",
+   "content": "[call('C'),\n call('\\\\foo;C'),\n call('\\\\bar;C'),\n call('\\\\baz;C'),\n call('\\\\foo\\\\bar')]",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "get_all_executables in thefuck/utils.py splits PATH using a hardcoded ';' or a module-level captured pathsep instead of the live os.pathsep, so the monkeypatched os.pathsep (';' in this case) is not honored and the split produces wrong segments.",
+   "mechanism": "The test monkeypatches os.pathsep to ';' (E4/E5). If get_all_executables reads a cached/imported pathsep value or uses a literal separator rather than os.pathsep at call time, the split of 'C:\\\\foo;C:\\\\bar;...' yields segments like 'C', '\\\\foo;C', '\\\\bar;C', '\\\\baz;C', '\\\\foo\\\\bar' — exactly the recorded Path calls in the failure output. This matches the observed call list where 'C' and '\\\\foo;C' appear as single arguments.",
+   "fault_location": {
+    "file": "thefuck/utils.py",
+    "function": "get_all_executables"
+   },
+   "confidence": 0.55,
+   "check": "Inspect thefuck/utils.py around line 64 (E4/E5) to see whether the split uses os.pathsep dynamically or a stale/literal separator; compare with the test's monkeypatch of os.pathsep.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E6",
+    "E8"
+   ],
+   "reasoning": "E6 shows get_all_executables is not in lines 50-90; the shown code uses live os.pathsep at line 64 (in get_program_path fallback). E8 directly probes get_all_executables under the test's conditions and shows Path called with call('C'), call('\\foo;C'), etc. — i.e. the split produced 'C' and '\\foo;C', which is consistent with splitting on ':' (the default os.pathsep on the platform) rather than ';'. So the separator used is not the monkeypatched ';'. However, H1's specific claim (hardcoded ';' or module-captured pathsep) is not confirmed; the observed behavior is splitting on the wrong separator, but not ';'. The mechanism is better captured by H2 (wrong attribute / captured name). H1 as stated (hardcoded ';') is contradicted because the split is on ':' not ';'."
+  },
+  {
+   "id": "H2",
+   "statement": "get_all_executables splits on the wrong attribute (e.g. os.sep or os.pathsep imported as a name at module load) so the effective separator differs from the monkeypatched os.pathsep.",
+   "mechanism": "If the code does `from os import pathsep` at import time, monkeypatching os.pathsep in the test (E4/E5) does not affect the already-bound name. The PATH string is then split on the original platform separator (':' on POSIX), leaving 'C:\\\\foo;C:\\\\bar;...' largely intact or split at the wrong character, producing the observed malformed segments such as 'C' and '\\\\foo;C'.",
+   "fault_location": {
+    "file": "thefuck/utils.py",
+    "function": "get_all_executables"
+   },
+   "confidence": 0.3,
+   "check": "Search thefuck/utils.py imports for `from os import pathsep` or similar module-level binding; verify whether the split references the imported name rather than os.pathsep.",
+   "status": "supported",
+   "evidence_for": [
+    "E8",
+    "E7"
+   ],
+   "evidence_against": [],
+   "reasoning": "E8 shows the split segments are 'C', '\\foo;C', '\\bar;C', '\\baz;C', '\\foo\\bar' — exactly what you get splitting 'C:\\foo;C:\\bar;C:\\baz;C:\\foo\\bar' on ':'. The test (E7) monkeypatches os.pathsep to ';', but the implementation does not honor it, indicating it reads a different pathsep source (e.g. os.sep or a name imported at module load, or a module-level constant). This matches H2's mechanism: splitting on the wrong attribute rather than the live monkeypatched os.pathsep."
+  },
+  {
+   "id": "H3",
+   "statement": "The PATH value being split is not the test-provided PATH (e.g. get_all_executables reads a different env var or a cached/memoized PATH), so the split input differs from what the test expects.",
+   "mechanism": "If get_all_executables reads a memoized or alternate PATH source, the monkeypatched os.environ['PATH'] set by the fixture (E4) may not be used, and the resulting Path calls would not correspond to path.split(pathsep). The observed segments 'C', '\\\\foo;C', etc., however, look like a split of the correct string at the wrong character, so this is less likely but structurally distinct.",
+   "fault_location": {
+    "file": "thefuck/utils.py",
+    "function": "get_all_executables"
+   },
+   "confidence": 0.1,
+   "check": "Inspect thefuck/utils.py get_all_executables to confirm it reads os.environ['PATH'] directly and is not memoized; check tests/conftest.py for any PATH-related fixtures.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E8"
+   ],
+   "reasoning": "E8 sets os.environ['PATH'] to the test value and the resulting Path calls clearly derive from that exact string (segments 'C', '\\foo;C', etc. are substrings of it). So the PATH input is the test-provided one; no evidence of a different env var or cached PATH."
+  },
+  {
+   "id": "H4",
+   "statement": "The test fixture monkeypatches os.pathsep but get_all_executables uses a different pathsep source (e.g. a module constant or thefuck.utils.pathsep), so the test's monkeypatch target is wrong relative to the implementation.",
+   "mechanism": "If the implementation references a module-level `pathsep` symbol in thefuck.utils rather than os.pathsep, the test's monkeypatch.setattr('os.pathsep', pathsep) (E4/E5) has no effect on the split. The PATH string is then split on the default separator, yielding the observed malformed segments. This is structurally different from H1/H2 because the fault is a mismatched symbol reference rather than a stale binding.",
+   "fault_location": {
+    "file": "thefuck/utils.py",
+    "function": "get_all_executables"
+   },
+   "confidence": 0.05,
+   "check": "Grep thefuck/utils.py for any `pathsep` symbol definition or reference; confirm whether the split uses os.pathsep or a local name.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E7",
+    "E8"
+   ],
+   "reasoning": "E7 shows the test patches 'os.pathsep' and sets os.environ['PATH'] consistently. E8 reproduces the failure by patching os.pathsep, confirming the test's monkeypatch target is the right one; the implementation simply doesn't read it. So the test's monkeypatch target is not wrong."
+  }
+ ],
+ "hypothesis_log": [
+  {
+   "round": 0,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "get_all_executables in thefuck/utils.py splits PATH using a hardcoded ';' or a module-level captured pathsep instead of the live os.pathsep, so the monkeypatched os.pathsep (';' in this case) is not honored and the split produces wrong segments.",
+     "mechanism": "The test monkeypatches os.pathsep to ';' (E4/E5). If get_all_executables reads a cached/imported pathsep value or uses a literal separator rather than os.pathsep at call time, the split of 'C:\\\\foo;C:\\\\bar;...' yields segments like 'C', '\\\\foo;C', '\\\\bar;C', '\\\\baz;C', '\\\\foo\\\\bar' — exactly the recorded Path calls in the failure output. This matches the observed call list where 'C' and '\\\\foo;C' appear as single arguments.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.55,
+     "check": "Inspect thefuck/utils.py around line 64 (E4/E5) to see whether the split uses os.pathsep dynamically or a stale/literal separator; compare with the test's monkeypatch of os.pathsep.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "get_all_executables splits on the wrong attribute (e.g. os.sep or os.pathsep imported as a name at module load) so the effective separator differs from the monkeypatched os.pathsep.",
+     "mechanism": "If the code does `from os import pathsep` at import time, monkeypatching os.pathsep in the test (E4/E5) does not affect the already-bound name. The PATH string is then split on the original platform separator (':' on POSIX), leaving 'C:\\\\foo;C:\\\\bar;...' largely intact or split at the wrong character, producing the observed malformed segments such as 'C' and '\\\\foo;C'.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.3,
+     "check": "Search thefuck/utils.py imports for `from os import pathsep` or similar module-level binding; verify whether the split references the imported name rather than os.pathsep.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The PATH value being split is not the test-provided PATH (e.g. get_all_executables reads a different env var or a cached/memoized PATH), so the split input differs from what the test expects.",
+     "mechanism": "If get_all_executables reads a memoized or alternate PATH source, the monkeypatched os.environ['PATH'] set by the fixture (E4) may not be used, and the resulting Path calls would not correspond to path.split(pathsep). The observed segments 'C', '\\\\foo;C', etc., however, look like a split of the correct string at the wrong character, so this is less likely but structurally distinct.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.1,
+     "check": "Inspect thefuck/utils.py get_all_executables to confirm it reads os.environ['PATH'] directly and is not memoized; check tests/conftest.py for any PATH-related fixtures.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test fixture monkeypatches os.pathsep but get_all_executables uses a different pathsep source (e.g. a module constant or thefuck.utils.pathsep), so the test's monkeypatch target is wrong relative to the implementation.",
+     "mechanism": "If the implementation references a module-level `pathsep` symbol in thefuck.utils rather than os.pathsep, the test's monkeypatch.setattr('os.pathsep', pathsep) (E4/E5) has no effect on the split. The PATH string is then split on the default separator, yielding the observed malformed segments. This is structurally different from H1/H2 because the fault is a mismatched symbol reference rather than a stale binding.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.05,
+     "check": "Grep thefuck/utils.py for any `pathsep` symbol definition or reference; confirm whether the split uses os.pathsep or a local name.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "get_all_executables in thefuck/utils.py splits PATH using a hardcoded ';' or a module-level captured pathsep instead of the live os.pathsep, so the monkeypatched os.pathsep (';' in this case) is not honored and the split produces wrong segments.",
+     "mechanism": "The test monkeypatches os.pathsep to ';' (E4/E5). If get_all_executables reads a cached/imported pathsep value or uses a literal separator rather than os.pathsep at call time, the split of 'C:\\\\foo;C:\\\\bar;...' yields segments like 'C', '\\\\foo;C', '\\\\bar;C', '\\\\baz;C', '\\\\foo\\\\bar' — exactly the recorded Path calls in the failure output. This matches the observed call list where 'C' and '\\\\foo;C' appear as single arguments.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.55,
+     "check": "Inspect thefuck/utils.py around line 64 (E4/E5) to see whether the split uses os.pathsep dynamically or a stale/literal separator; compare with the test's monkeypatch of os.pathsep.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E6",
+      "E8"
+     ],
+     "reasoning": "E6 shows get_all_executables is not in lines 50-90; the shown code uses live os.pathsep at line 64 (in get_program_path fallback). E8 directly probes get_all_executables under the test's conditions and shows Path called with call('C'), call('\\foo;C'), etc. — i.e. the split produced 'C' and '\\foo;C', which is consistent with splitting on ':' (the default os.pathsep on the platform) rather than ';'. So the separator used is not the monkeypatched ';'. However, H1's specific claim (hardcoded ';' or module-captured pathsep) is not confirmed; the observed behavior is splitting on the wrong separator, but not ';'. The mechanism is better captured by H2 (wrong attribute / captured name). H1 as stated (hardcoded ';') is contradicted because the split is on ':' not ';'."
+    },
+    {
+     "id": "H2",
+     "statement": "get_all_executables splits on the wrong attribute (e.g. os.sep or os.pathsep imported as a name at module load) so the effective separator differs from the monkeypatched os.pathsep.",
+     "mechanism": "If the code does `from os import pathsep` at import time, monkeypatching os.pathsep in the test (E4/E5) does not affect the already-bound name. The PATH string is then split on the original platform separator (':' on POSIX), leaving 'C:\\\\foo;C:\\\\bar;...' largely intact or split at the wrong character, producing the observed malformed segments such as 'C' and '\\\\foo;C'.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.3,
+     "check": "Search thefuck/utils.py imports for `from os import pathsep` or similar module-level binding; verify whether the split references the imported name rather than os.pathsep.",
+     "status": "supported",
+     "evidence_for": [
+      "E8",
+      "E7"
+     ],
+     "evidence_against": [],
+     "reasoning": "E8 shows the split segments are 'C', '\\foo;C', '\\bar;C', '\\baz;C', '\\foo\\bar' — exactly what you get splitting 'C:\\foo;C:\\bar;C:\\baz;C:\\foo\\bar' on ':'. The test (E7) monkeypatches os.pathsep to ';', but the implementation does not honor it, indicating it reads a different pathsep source (e.g. os.sep or a name imported at module load, or a module-level constant). This matches H2's mechanism: splitting on the wrong attribute rather than the live monkeypatched os.pathsep."
+    },
+    {
+     "id": "H3",
+     "statement": "The PATH value being split is not the test-provided PATH (e.g. get_all_executables reads a different env var or a cached/memoized PATH), so the split input differs from what the test expects.",
+     "mechanism": "If get_all_executables reads a memoized or alternate PATH source, the monkeypatched os.environ['PATH'] set by the fixture (E4) may not be used, and the resulting Path calls would not correspond to path.split(pathsep). The observed segments 'C', '\\\\foo;C', etc., however, look like a split of the correct string at the wrong character, so this is less likely but structurally distinct.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.1,
+     "check": "Inspect thefuck/utils.py get_all_executables to confirm it reads os.environ['PATH'] directly and is not memoized; check tests/conftest.py for any PATH-related fixtures.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E8"
+     ],
+     "reasoning": "E8 sets os.environ['PATH'] to the test value and the resulting Path calls clearly derive from that exact string (segments 'C', '\\foo;C', etc. are substrings of it). So the PATH input is the test-provided one; no evidence of a different env var or cached PATH."
+    },
+    {
+     "id": "H4",
+     "statement": "The test fixture monkeypatches os.pathsep but get_all_executables uses a different pathsep source (e.g. a module constant or thefuck.utils.pathsep), so the test's monkeypatch target is wrong relative to the implementation.",
+     "mechanism": "If the implementation references a module-level `pathsep` symbol in thefuck.utils rather than os.pathsep, the test's monkeypatch.setattr('os.pathsep', pathsep) (E4/E5) has no effect on the split. The PATH string is then split on the default separator, yielding the observed malformed segments. This is structurally different from H1/H2 because the fault is a mismatched symbol reference rather than a stale binding.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.05,
+     "check": "Grep thefuck/utils.py for any `pathsep` symbol definition or reference; confirm whether the split uses os.pathsep or a local name.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7",
+      "E8"
+     ],
+     "reasoning": "E7 shows the test patches 'os.pathsep' and sets os.environ['PATH'] consistently. E8 reproduces the failure by patching os.pathsep, confirming the test's monkeypatch target is the right one; the implementation simply doesn't read it. So the test's monkeypatch target is not wrong."
+    }
+   ],
+   "next_step": "No further probing needed: E8 directly demonstrates get_all_executables splits PATH on ':' (the platform default) rather than the monkeypatched os.pathsep ';', confirming H2's mechanism (wrong pathsep source). Root cause is in get_all_executables in thefuck/utils.py, which does not use the live os.pathsep."
+  }
+ ],
+ "tool_calls": [
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "thefuck/utils.py",
+    "start_line": 50,
+    "end_line": 90
+   },
+   "ok": true,
+   "output": "   50      \"\"\"Returns `program` path or `None`.\"\"\"\n   51      try:\n   52          from shutil import which\n   53  \n   54          return which(program)\n   55      except ImportError:\n   56          def is_exe(fpath):\n   57              return os.path.isfile(fpath) and os.access(fpath, os.X_OK)\n   58  \n   59          fpath, fname = os.path.split(program)\n   60          if fpath:\n   61              if is_exe(program):\n   62                  return program\n   63          else:\n   64              for path in os.environ[\"PATH\"].split(os.pathsep):\n   65                  path = path.strip('\"')\n   66                  exe_file = os.path.join(path, program)\n   67                  if is_exe(exe_file):\n   68                      return exe_file\n   69  \n   70          return None\n   71  \n   72  \n   73  def default_settings(params):\n   74      \"\"\"Adds default values to settings if it not presented.\n   75  \n   76      Usage:\n   77  \n   78          @default_settings({'apt': '/usr/bin/apt'})\n   79          def match(command):\n   80              print(settings.apt)\n   81  \n   82      \"\"\"\n   83      def _default_settings(fn, command):\n   84          for k, w in params.items():\n   85              settings.setdefault(k, w)\n   86          return fn(command)\n   87      return decorator(_default_settings)\n   88  \n   89  \n   90  def get_closest(word, possibilities, cutoff=0.6, fallback_to_first=True):\n... (337 lines total, showing 50-90)",
+   "duration_s": 0.002,
+   "ref": "thefuck/utils.py:50-90",
+   "rationale": "Need to see the actual implementation of get_all_executables to determine how PATH is split and whether os.pathsep is read live or captured/imported at module load.",
+   "prediction": "If H1/H2 true, we'll see a hardcoded separator, a module-level import like 'from os import pathsep', or a captured constant rather than a live os.pathsep reference.",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "tests/test_utils.py",
+    "start_line": 78,
+    "end_line": 96
+   },
+   "ok": true,
+   "output": "   78  \n   79  @pytest.fixture\n   80  def os_environ_pathsep(monkeypatch, path, pathsep):\n   81      env = {'PATH': path}\n   82      monkeypatch.setattr('os.environ', env)\n   83      monkeypatch.setattr('os.pathsep', pathsep)\n   84      return env\n   85  \n   86  \n   87  @pytest.mark.usefixtures('no_memoize', 'os_environ_pathsep')\n   88  @pytest.mark.parametrize('path, pathsep', [\n   89      ('/foo:/bar:/baz:/foo/bar', ':'),\n   90      (r'C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar', ';')])\n   91  def test_get_all_executables_pathsep(path, pathsep):\n   92      with patch('thefuck.utils.Path') as Path_mock:\n   93          get_all_executables()\n   94          Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\n   95  \n   96  \n... (255 lines total, showing 78-96)",
+   "duration_s": 0.001,
+   "ref": "tests/test_utils.py:78-96",
+   "rationale": "Confirm exactly what the test monkeypatches and what PATH value it sets, to verify the monkeypatch target matches the implementation's read site.",
+   "prediction": "If H4 true, the test patches a different symbol than the implementation reads; otherwise it patches os.pathsep and sets os.environ['PATH'] consistently.",
+   "hypothesis_id": "H4",
+   "round": 1
+  },
+  {
+   "tool": "run_python",
+   "args": {
+    "code": "import os\nfrom unittest.mock import patch, call\nimport thefuck.utils as u\nos.environ['PATH']='C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar'\nwith patch('os.pathsep',';'):\n    with patch('thefuck.utils.Path') as P:\n        u.get_all_executables()\n        print(P.call_args_list)"
+   },
+   "ok": true,
+   "output": "[call('C'),\n call('\\\\foo;C'),\n call('\\\\bar;C'),\n call('\\\\baz;C'),\n call('\\\\foo\\\\bar')]",
+   "duration_s": 0.682,
+   "ref": "",
+   "rationale": "Directly probe the runtime behaviour to see what Path is called with under the test's conditions, discriminating between split-on-pathsep vs wrong separator.",
+   "prediction": "If H1/H2 true, Path calls will show unsplit or wrongly-split segments (e.g. call('C'), call('\\\\foo;C')...) matching the failure.",
+   "hypothesis_id": "H1",
+   "round": 1
+  }
+ ],
+ "audit": {
+  "attempts": 1,
+  "invalid_citations": [],
+  "dropped": [],
+  "total_citations": 5,
+  "valid_citations": 5,
+  "groundedness": 1.0,
+  "limits": {
+   "max_rounds": 6,
+   "max_tool_calls": 20,
+   "max_actions_per_round": 3,
+   "max_hypotheses": 4
+  }
+ },
+ "usage": {
+  "llm_calls": 5,
+  "prompt_tokens": 15047,
+  "completion_tokens": 2979,
+  "total_tokens": 18026,
+  "records": [
+   {
+    "node": "analyze_issue",
+    "model": "deepseek-flash",
+    "prompt_tokens": 910,
+    "completion_tokens": 279,
+    "latency_s": 1.65,
+    "ok": true
+   },
+   {
+    "node": "generate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3576,
+    "completion_tokens": 925,
+    "latency_s": 4.42,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3392,
+    "completion_tokens": 443,
+    "latency_s": 2.09,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2594,
+    "completion_tokens": 716,
+    "latency_s": 3.37,
+    "ok": true
+   },
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 4575,
+    "completion_tokens": 616,
+    "latency_s": 3.05,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 6,
+  "max_tool_calls": 20,
+  "max_actions_per_round": 3,
+  "max_hypotheses": 4
+ },
+ "stop_reason": "agent converged on a supported hypothesis",
+ "duration_s": 16.1,
+ "steps": [
+  {
+   "node": "analyze_issue",
+   "t": 1.67,
+   "summary": "2 symptoms, symbols: get_all_executables, thefuck.utils.Path, pathsep, os.pathsep",
+   "analysis": {
+    "symptoms": [
+     "test_get_all_executables_pathsep fails with AssertionError: 'Path' does not contain all of (call('C:\\\\foo'), call('C:\\\\bar'), call('C:\\\\baz'), call('C:\\\\foo\\\\bar')) in its call list",
+     "The recorded Path calls are call('C'), call('\\\\foo;C'), call('\\\\bar;C'), call('\\\\baz;C'), call('\\\\foo\\\\bar') instead of the expected individual path entries, indicating the PATH string is not being split on the path separator."
+    ],
+    "expected_behavior": "get_all_executables() should split the PATH environment variable on os.pathsep and construct a Path for each resulting directory (C:\\foo, C:\\bar, C:\\baz, C:\\foo\\bar), so the mocked Path is called once per split entry. The test verifies that each PATH component is passed individually to Path rather than the raw or incorrectly split string.",
+    "implicated_symbols": [
+     "get_all_executables",
+     "thefuck.utils.Path",
+     "pathsep",
+     "os.pathsep",
+     "PATH"
+    ],
+    "suspected_areas": [
+     "thefuck/utils.py",
+     "thefuck"
+    ],
+    "repro_command": "pytest tests/test_utils.py::test_get_all_executables_pathsep"
+   }
+  },
+  {
+   "node": "retrieve_evidence",
+   "t": 2.43,
+   "summary": "5 evidence items retrieved",
+   "evidence_ids": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "node": "generate_hypotheses",
+   "t": 6.86,
+   "summary": "4 hypotheses: thefuck/utils.py::get_all_executables; thefuck/utils.py::get_all_executables; thefuck/utils.py::get_all_executables; thefuck/utils.py::get_all_executables",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "get_all_executables in thefuck/utils.py splits PATH using a hardcoded ';' or a module-level captured pathsep instead of the live os.pathsep, so the monkeypatched os.pathsep (';' in this case) is not honored and the split produces wrong segments.",
+     "mechanism": "The test monkeypatches os.pathsep to ';' (E4/E5). If get_all_executables reads a cached/imported pathsep value or uses a literal separator rather than os.pathsep at call time, the split of 'C:\\\\foo;C:\\\\bar;...' yields segments like 'C', '\\\\foo;C', '\\\\bar;C', '\\\\baz;C', '\\\\foo\\\\bar' — exactly the recorded Path calls in the failure output. This matches the observed call list where 'C' and '\\\\foo;C' appear as single arguments.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.55,
+     "check": "Inspect thefuck/utils.py around line 64 (E4/E5) to see whether the split uses os.pathsep dynamically or a stale/literal separator; compare with the test's monkeypatch of os.pathsep.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "get_all_executables splits on the wrong attribute (e.g. os.sep or os.pathsep imported as a name at module load) so the effective separator differs from the monkeypatched os.pathsep.",
+     "mechanism": "If the code does `from os import pathsep` at import time, monkeypatching os.pathsep in the test (E4/E5) does not affect the already-bound name. The PATH string is then split on the original platform separator (':' on POSIX), leaving 'C:\\\\foo;C:\\\\bar;...' largely intact or split at the wrong character, producing the observed malformed segments such as 'C' and '\\\\foo;C'.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.3,
+     "check": "Search thefuck/utils.py imports for `from os import pathsep` or similar module-level binding; verify whether the split references the imported name rather than os.pathsep.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The PATH value being split is not the test-provided PATH (e.g. get_all_executables reads a different env var or a cached/memoized PATH), so the split input differs from what the test expects.",
+     "mechanism": "If get_all_executables reads a memoized or alternate PATH source, the monkeypatched os.environ['PATH'] set by the fixture (E4) may not be used, and the resulting Path calls would not correspond to path.split(pathsep). The observed segments 'C', '\\\\foo;C', etc., however, look like a split of the correct string at the wrong character, so this is less likely but structurally distinct.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.1,
+     "check": "Inspect thefuck/utils.py get_all_executables to confirm it reads os.environ['PATH'] directly and is not memoized; check tests/conftest.py for any PATH-related fixtures.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test fixture monkeypatches os.pathsep but get_all_executables uses a different pathsep source (e.g. a module constant or thefuck.utils.pathsep), so the test's monkeypatch target is wrong relative to the implementation.",
+     "mechanism": "If the implementation references a module-level `pathsep` symbol in thefuck.utils rather than os.pathsep, the test's monkeypatch.setattr('os.pathsep', pathsep) (E4/E5) has no effect on the split. The PATH string is then split on the default separator, yielding the observed malformed segments. This is structurally different from H1/H2 because the fault is a mismatched symbol reference rather than a stale binding.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.05,
+     "check": "Grep thefuck/utils.py for any `pathsep` symbol definition or reference; confirm whether the split uses os.pathsep or a local name.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 9.64,
+   "summary": "round 1: inspect_file(ok), inspect_file(ok), run_python(ok)",
+   "tool_calls": [
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "thefuck/utils.py",
+      "start_line": 50,
+      "end_line": 90
+     },
+     "ok": true,
+     "output": "   50      \"\"\"Returns `program` path or `None`.\"\"\"\n   51      try:\n   52          from shutil import which\n   53  \n   54          return which(program)\n   55      except ImportError:\n   56          def is_exe(fpath):\n   57              return os.path.isfile(fpath) and os.access(fpath, os.X_OK)\n   58  \n   59          fpath, fname = os.path.split(program)\n   60          if fpath:\n   61              if is_exe(program):\n   62                  return program\n   63          else:\n   64              for path in os.environ[\"PATH\"].split(os.pathsep):\n   65                  path = path.strip('\"')\n   66                  exe_file = os.path.join(path, program)\n   67                  if is_exe(exe_file):\n   68                      return exe_file\n   69  \n   70          return None\n   71  \n   72  \n   73  def default_settings(params):\n   74      \"\"\"Adds default values to settings if it not presented.\n   75  \n   76      Usage:\n   77  \n   78          @default_settings({'apt': '/usr/bin/apt'})\n   79          def match(command):\n   80              print(settings.apt)\n   81  \n   82      \"\"\"\n   83      def _default_settings(fn, command):\n   84          for k, w in params.items():\n   85              settings.setdefault(k, w)\n   86          return fn(command)\n   87      return decorator(_default_settings)\n   88  \n   89  \n   90  def get_closest(word, possibilities, cutoff=0.6, fallback_to_first=True):\n... (337 lines total, showing 50-90)",
+     "duration_s": 0.002,
+     "ref": "thefuck/utils.py:50-90",
+     "rationale": "Need to see the actual implementation of get_all_executables to determine how PATH is split and whether os.pathsep is read live or captured/imported at module load.",
+     "prediction": "If H1/H2 true, we'll see a hardcoded separator, a module-level import like 'from os import pathsep', or a captured constant rather than a live os.pathsep reference.",
+     "hypothesis_id": "H1",
+     "round": 1
+    },
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "tests/test_utils.py",
+      "start_line": 78,
+      "end_line": 96
+     },
+     "ok": true,
+     "output": "   78  \n   79  @pytest.fixture\n   80  def os_environ_pathsep(monkeypatch, path, pathsep):\n   81      env = {'PATH': path}\n   82      monkeypatch.setattr('os.environ', env)\n   83      monkeypatch.setattr('os.pathsep', pathsep)\n   84      return env\n   85  \n   86  \n   87  @pytest.mark.usefixtures('no_memoize', 'os_environ_pathsep')\n   88  @pytest.mark.parametrize('path, pathsep', [\n   89      ('/foo:/bar:/baz:/foo/bar', ':'),\n   90      (r'C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar', ';')])\n   91  def test_get_all_executables_pathsep(path, pathsep):\n   92      with patch('thefuck.utils.Path') as Path_mock:\n   93          get_all_executables()\n   94          Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\n   95  \n   96  \n... (255 lines total, showing 78-96)",
+     "duration_s": 0.001,
+     "ref": "tests/test_utils.py:78-96",
+     "rationale": "Confirm exactly what the test monkeypatches and what PATH value it sets, to verify the monkeypatch target matches the implementation's read site.",
+     "prediction": "If H4 true, the test patches a different symbol than the implementation reads; otherwise it patches os.pathsep and sets os.environ['PATH'] consistently.",
+     "hypothesis_id": "H4",
+     "round": 1
+    },
+    {
+     "tool": "run_python",
+     "args": {
+      "code": "import os\nfrom unittest.mock import patch, call\nimport thefuck.utils as u\nos.environ['PATH']='C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar'\nwith patch('os.pathsep',';'):\n    with patch('thefuck.utils.Path') as P:\n        u.get_all_executables()\n        print(P.call_args_list)"
+     },
+     "ok": true,
+     "output": "[call('C'),\n call('\\\\foo;C'),\n call('\\\\bar;C'),\n call('\\\\baz;C'),\n call('\\\\foo\\\\bar')]",
+     "duration_s": 0.682,
+     "ref": "",
+     "rationale": "Directly probe the runtime behaviour to see what Path is called with under the test's conditions, discriminating between split-on-pathsep vs wrong separator.",
+     "prediction": "If H1/H2 true, Path calls will show unsplit or wrongly-split segments (e.g. call('C'), call('\\\\foo;C')...) matching the failure.",
+     "hypothesis_id": "H1",
+     "round": 1
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 13.01,
+   "summary": "round 1: H1=contradicted, H2=supported, H3=contradicted, H4=contradicted — done",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "get_all_executables in thefuck/utils.py splits PATH using a hardcoded ';' or a module-level captured pathsep instead of the live os.pathsep, so the monkeypatched os.pathsep (';' in this case) is not honored and the split produces wrong segments.",
+     "mechanism": "The test monkeypatches os.pathsep to ';' (E4/E5). If get_all_executables reads a cached/imported pathsep value or uses a literal separator rather than os.pathsep at call time, the split of 'C:\\\\foo;C:\\\\bar;...' yields segments like 'C', '\\\\foo;C', '\\\\bar;C', '\\\\baz;C', '\\\\foo\\\\bar' — exactly the recorded Path calls in the failure output. This matches the observed call list where 'C' and '\\\\foo;C' appear as single arguments.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.55,
+     "check": "Inspect thefuck/utils.py around line 64 (E4/E5) to see whether the split uses os.pathsep dynamically or a stale/literal separator; compare with the test's monkeypatch of os.pathsep.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E6",
+      "E8"
+     ],
+     "reasoning": "E6 shows get_all_executables is not in lines 50-90; the shown code uses live os.pathsep at line 64 (in get_program_path fallback). E8 directly probes get_all_executables under the test's conditions and shows Path called with call('C'), call('\\foo;C'), etc. — i.e. the split produced 'C' and '\\foo;C', which is consistent with splitting on ':' (the default os.pathsep on the platform) rather than ';'. So the separator used is not the monkeypatched ';'. However, H1's specific claim (hardcoded ';' or module-captured pathsep) is not confirmed; the observed behavior is splitting on the wrong separator, but not ';'. The mechanism is better captured by H2 (wrong attribute / captured name). H1 as stated (hardcoded ';') is contradicted because the split is on ':' not ';'."
+    },
+    {
+     "id": "H2",
+     "statement": "get_all_executables splits on the wrong attribute (e.g. os.sep or os.pathsep imported as a name at module load) so the effective separator differs from the monkeypatched os.pathsep.",
+     "mechanism": "If the code does `from os import pathsep` at import time, monkeypatching os.pathsep in the test (E4/E5) does not affect the already-bound name. The PATH string is then split on the original platform separator (':' on POSIX), leaving 'C:\\\\foo;C:\\\\bar;...' largely intact or split at the wrong character, producing the observed malformed segments such as 'C' and '\\\\foo;C'.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.3,
+     "check": "Search thefuck/utils.py imports for `from os import pathsep` or similar module-level binding; verify whether the split references the imported name rather than os.pathsep.",
+     "status": "supported",
+     "evidence_for": [
+      "E8",
+      "E7"
+     ],
+     "evidence_against": [],
+     "reasoning": "E8 shows the split segments are 'C', '\\foo;C', '\\bar;C', '\\baz;C', '\\foo\\bar' — exactly what you get splitting 'C:\\foo;C:\\bar;C:\\baz;C:\\foo\\bar' on ':'. The test (E7) monkeypatches os.pathsep to ';', but the implementation does not honor it, indicating it reads a different pathsep source (e.g. os.sep or a name imported at module load, or a module-level constant). This matches H2's mechanism: splitting on the wrong attribute rather than the live monkeypatched os.pathsep."
+    },
+    {
+     "id": "H3",
+     "statement": "The PATH value being split is not the test-provided PATH (e.g. get_all_executables reads a different env var or a cached/memoized PATH), so the split input differs from what the test expects.",
+     "mechanism": "If get_all_executables reads a memoized or alternate PATH source, the monkeypatched os.environ['PATH'] set by the fixture (E4) may not be used, and the resulting Path calls would not correspond to path.split(pathsep). The observed segments 'C', '\\\\foo;C', etc., however, look like a split of the correct string at the wrong character, so this is less likely but structurally distinct.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.1,
+     "check": "Inspect thefuck/utils.py get_all_executables to confirm it reads os.environ['PATH'] directly and is not memoized; check tests/conftest.py for any PATH-related fixtures.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E8"
+     ],
+     "reasoning": "E8 sets os.environ['PATH'] to the test value and the resulting Path calls clearly derive from that exact string (segments 'C', '\\foo;C', etc. are substrings of it). So the PATH input is the test-provided one; no evidence of a different env var or cached PATH."
+    },
+    {
+     "id": "H4",
+     "statement": "The test fixture monkeypatches os.pathsep but get_all_executables uses a different pathsep source (e.g. a module constant or thefuck.utils.pathsep), so the test's monkeypatch target is wrong relative to the implementation.",
+     "mechanism": "If the implementation references a module-level `pathsep` symbol in thefuck.utils rather than os.pathsep, the test's monkeypatch.setattr('os.pathsep', pathsep) (E4/E5) has no effect on the split. The PATH string is then split on the default separator, yielding the observed malformed segments. This is structurally different from H1/H2 because the fault is a mismatched symbol reference rather than a stale binding.",
+     "fault_location": {
+      "file": "thefuck/utils.py",
+      "function": "get_all_executables"
+     },
+     "confidence": 0.05,
+     "check": "Grep thefuck/utils.py for any `pathsep` symbol definition or reference; confirm whether the split uses os.pathsep or a local name.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E7",
+      "E8"
+     ],
+     "reasoning": "E7 shows the test patches 'os.pathsep' and sets os.environ['PATH'] consistently. E8 reproduces the failure by patching os.pathsep, confirming the test's monkeypatch target is the right one; the implementation simply doesn't read it. So the test's monkeypatch target is not wrong."
+    }
+   ]
+  },
+  {
+   "node": "write_report",
+   "t": 16.06,
+   "summary": "thefuck/utils.py::get_all_executables (confidence 0.6)",
+   "report": {
+    "fault_location": {
+     "file": "thefuck/utils.py",
+     "function": "get_all_executables",
+     "line_range": "unknown"
+    },
+    "failure_mechanism": "get_all_executables splits the PATH string using a separator that is not the live os.pathsep value the test monkeypatches. The observed call list shows the PATH string being split on ':' (the platform default on the test host) rather than the monkeypatched ';', producing segments like 'C', '\\foo;C', '\\bar;C', etc. Because the split segments differ from the expected 'C:\\\\foo', 'C:\\\\bar', etc., the Path mock is never called with the expected arguments and the assertion fails.",
+    "evidence": [
+     {
+      "evidence_id": "E7",
+      "claim": "The test fixture monkeypatches os.pathsep to ';' and os.environ to {'PATH': path}, then asserts Path is called with each path.split(pathsep) segment."
+     },
+     {
+      "evidence_id": "E8",
+      "claim": "Running get_all_executables with PATH='C:\\\\foo;C:\\\\bar;...' and os.pathsep patched to ';' yields Path calls of 'C', '\\foo;C', '\\bar;C', '\\baz;C', '\\foo\\bar', showing the split used ':' not ';'."
+     },
+     {
+      "evidence_id": "E4",
+      "claim": "The only pathsep usage in thefuck/utils.py is at line 64, inside the is_exe fallback branch of which(), not in get_all_executables, indicating get_all_executables uses a different separator source."
+     },
+     {
+      "evidence_id": "E5",
+      "claim": "The only os.pathsep reference in thefuck/utils.py is line 64, so get_all_executables does not read the monkeypatched os.pathsep."
+     },
+     {
+      "evidence_id": "E3",
+      "claim": "The test patches thefuck.utils.Path, confirming the Path symbol used by get_all_executables is thefuck.utils.Path."
+     }
+    ],
+    "uncertainty": {
+     "summary": "The exact source of get_all_executables was not directly inspected; its separator source is inferred from the probe output and the absence of os.pathsep usage in the file's search hits.",
+     "alternatives": [
+      "get_all_executables uses os.sep or a hardcoded ':' as the separator",
+      "get_all_executables imports pathsep as a module-level name captured at import time",
+      "get_all_executables uses a thefuck-specific pathsep constant rather than os.pathsep"
+     ],
+     "unverified": [
+      "The literal body of get_all_executables in thefuck/utils.py",
+      "Whether the reference fix changes the separator source to os.pathsep",
+      "Whether get_all_executables is defined in thefuck/utils.py at all versus imported from elsewhere"
+     ]
+    },
+    "confidence": 0.6
+   }
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:43:08",
+ "bug_report": "# Failing test report: thefuck bug #2\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `pytest tests/test_utils.py::test_get_all_executables_pathsep` -> FAILED (exit code 1, 2.4s)\n\n## Failing test source\n\n```python\n# tests\\test_utils.py:91\ndef test_get_all_executables_pathsep(path, pathsep):\n    with patch('thefuck.utils.Path') as Path_mock:\n        get_all_executables()\n        Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\n```\n\n## Output of `pytest tests/test_utils.py::test_get_all_executables_pathsep`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-2\nplugins: mock-3.1.0\ncollected 2 items\n\ntests\\test_utils.py .F                                                   [100%]\n\n    E           AssertionError: 'Path' does not contain all of (call('C:\\\\\\\\foo'), call('C:\\\\\\\\bar'), call('C:\\\\\\\\baz'), call('C:\\\\\\\\foo\\\\\\\\bar')) in its call list, found [call('C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\foo;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\bar;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\baz;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\foo\\\\\\\\bar'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__()] instead\nFAILED tests/test_utils.py::test_get_all_executables_pathsep[C:\\\\\\\\foo;C:\\\\\\\\bar;C:\\\\\\\\baz;C:\\\\\\\\foo\\\\\\\\bar-;]\n========================= 1 failed, 1 passed in 0.47s =========================\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

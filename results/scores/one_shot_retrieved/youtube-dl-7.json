@@ -1,0 +1,40 @@
+{
+ "case_id": "youtube-dl-7",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "js_to_json",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "js_to_json"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis correctly identifies the faulty operation in js_to_json (not unescaping \\' inside double-quoted strings) and explains the causal chain: retained backslashes lead to the assertion mismatch.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The traceback evidence directly supports the observed symptom and the stated mechanism, but the repo_map evidence only shows that utils.py exists and does not directly support the specific fault location.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly states the exact implementation was not inspected and offers plausible alternative explanations such as a regex omission or ordering issue.",
+ "groundedness": 1.0,
+ "total_citations": 2,
+ "invalid_citations": [],
+ "total": 10,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 4249,
+ "prompt_tokens": 3753,
+ "completion_tokens": 496,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.8
+}

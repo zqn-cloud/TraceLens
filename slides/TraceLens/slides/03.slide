@@ -1,0 +1,37 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+    <Box style={{ height: '84px', justifyContent: 'flex-end', paddingBottom: 8 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C' }}>Problem definition</Text>
+    </Box>
+    <Box style={{ height: '1px', background: '#D6DCE5' }} />
+    <Box style={{ height: '576px', paddingTop: 24, paddingBottom: 16, gap: 24 }}>
+        <Box style={{ height: '420px', flexDirection: 'row', gap: 24, alignItems: 'stretch' }}>
+        <Box style={{ flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderTop: '5px solid #3D7BD9', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#3D7BD9' }}>Input</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• A failure report: the source of the failing test and the captured output of the test run.</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• A snapshot of the repository at the commit where the test fails, with its own Python environment.</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• The reference fix is never visible to any workflow.</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderTop: '5px solid #1E4FA8', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1E4FA8' }}>Output: a diagnosis</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• Fault location: file, function and an optional line range.</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• Failure mechanism: the faulty operation and the causal chain from it to the observed symptom.</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• Citations: the evidence items that support each factual claim.</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• Uncertainty: a confidence score, what was not verified, and which alternatives remain plausible.</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderTop: '5px solid #0E3F8C', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>Properties we want</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• Correct with respect to the reference fix.</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• Grounded: every statement about the code refers to something observed in the snapshot, not to code the model imagined.</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>• Calibrated: the reader can tell how much of the explanation was verified and how much is still a guess.</Text>
+        </Box>
+        </Box>
+        <Box style={{ height: '76px', padding: '0 24px', background: '#0E3F8C', borderRadius: 8, flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ fontSize: 21, color: '#FFFFFF', lineHeight: 1.4 }}>A one-shot model can only produce the first two parts from the text of the report. TraceLens is built so that the last two parts, citations and uncertainty, exist because the diagnosis is the end product of a recorded investigation.</Text>
+        </Box>
+    </Box>
+    <Box style={{ height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#4A5568' }}>TraceLens · IERG 5050</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8' }}>3</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,58 @@
+# Failing test report: thefuck bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run, the source of the failing test, and the captured output.
+
+## Commands run
+
+- `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command` -> FAILED (exit code 1, 1.94s)
+
+## Failing test source
+
+```python
+# tests\rules\test_pip_unknown_command.py:35
+def test_get_new_command(script, new_cmd, pip_unknown_cmd):
+    assert get_new_command(Command(script,
+                                   pip_unknown_cmd)) == new_cmd
+```
+
+## Output of `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-1
+plugins: mock-3.1.0
+collected 2 items
+
+tests\rules\test_pip_unknown_command.py F.                               [100%]
+
+================================== FAILURES ===================================
+_ test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck] _
+
+script = 'pip un+install thefuck', new_cmd = 'pip uninstall thefuck'
+pip_unknown_cmd = 'ERROR: unknown command "un+install" - maybe you meant "uninstall"'
+
+    @pytest.mark.parametrize('script, broken, suggested, new_cmd', [
+        ('pip un+install thefuck', 'un+install', 'uninstall', 'pip uninstall thefuck'),
+        ('pip instatl', 'instatl', 'install', 'pip install')])
+    def test_get_new_command(script, new_cmd, pip_unknown_cmd):
+>       assert get_new_command(Command(script,
+                                       pip_unknown_cmd)) == new_cmd
+
+tests\rules\test_pip_unknown_command.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+command = Command(script=pip un+install thefuck, output=ERROR: unknown command "un+install" - maybe you meant "uninstall")
+
+    def get_new_command(command):
+>       broken_cmd = re.findall(r'ERROR: unknown command \"([a-z]+)\"',
+                                command.output)[0]
+E       IndexError: list index out of range
+
+thefuck\rules\pip_unknown_command.py:15: IndexError
+=========================== short test summary info ===========================
+FAILED tests/rules/test_pip_unknown_command.py::test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck]
+========================= 1 failed, 1 passed in 0.31s =========================
+```

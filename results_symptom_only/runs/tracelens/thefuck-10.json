@@ -1,0 +1,674 @@
+{
+ "case_id": "thefuck-10",
+ "workflow": "tracelens",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/man.py",
+   "function": "get_new_command",
+   "line_range": "9-27"
+  },
+  "failure_mechanism": "get_new_command builds the candidate list in the wrong order, returning ['<last_arg> --help', 'man 3 <cmd>', 'man 2 <cmd>'] instead of the expected ['man 3 <cmd>', 'man 2 <cmd>', '<last_arg> --help'], so 'read --help' lands at index 0. It also unconditionally emits the 'man 3'/'man 2' candidates without checking whether the man page exists, so the 'missing' case (stderr 'No manual entry for missing') gets extra entries instead of only 'missing --help'.",
+  "evidence": [
+   {
+    "evidence_id": "E3",
+    "claim": "The current get_new_command returns [last_arg + ' --help', 'man 3 ...', 'man 2 ...'] in that order and has no stderr/man-page-existence check."
+   },
+   {
+    "evidence_id": "E4",
+    "claim": "The test expects ['man 3 read', 'man 2 read', 'read --help'] for 'man read' and only ['missing --help'] for the missing-page case."
+   },
+   {
+    "evidence_id": "E5",
+    "claim": "The test run shows exactly these two failures: index-0 ordering mismatch and extra 'man 3 missing' item."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The code and test expectations are directly observed and match the failure messages, but the exact intended fix (ordering plus existence check) is inferred from the test contract rather than from a reference implementation.",
+   "alternatives": [
+    "The rule should consult command.stderr for 'No manual entry' to suppress section candidates (H2) rather than any other existence check.",
+    "A shared helper could be responsible for ordering, but no such helper is visible in man.py (H3 contradicted)."
+   ],
+   "unverified": [
+    "Whether the reference fixed version checks stderr text or uses another mechanism to detect missing man pages.",
+    "Whether any other rule or utility contributes to the candidate list ordering."
+   ]
+  },
+  "confidence": 0.85
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".gitignore\n.pytest_cache/.gitignore\n.pytest_cache/README.md\n.pytest_cache/v/cache/lastfailed\n.pytest_cache/v/cache/nodeids\n.pytest_cache/v/cache/stepwise\n.travis.yml\nappveyor.yml\nCONTRIBUTING.md\ninstall.sh\nLICENSE.md\nMANIFEST.in\nREADME.md\nrelease.py\nrequirements.txt\nsetup.cfg\nsetup.py\ntests/__init__.py\ntests/conftest.py\ntests/functional/__init__.py\ntests/functional/plots.py\ntests/functional/test_bash.py\ntests/functional/test_fish.py\ntests/functional/test_performance.py\ntests/functional/test_tcsh.py\ntests/functional/test_zsh.py\ntests/rules/__init__.py\ntests/rules/test_apt_get.py\ntests/rules/test_apt_get_search.py\ntests/rules/test_apt_invalid_operation.py\ntests/rules/test_aws_cli.py\ntests/rules/test_brew_install.py\ntests/rules/test_brew_link.py\ntests/rules/test_brew_uninstall.py\ntests/rules/test_brew_unknown_command.py\ntests/rules/test_brew_update_formula.py\ntests/rules/test_brew_upgrade.py\ntests/rules/test_cargo_no_command.py\ntests/rules/test_cd_mkdir.py\ntests/rules/test_cd_parent.py\ntests/rules/test_chmod_x.py\ntests/rules/test_composer_not_command.py\ntests/rules/test_cp_omitting_directory.py\ntests/rules/test_dirty_untar.py\ntests/rules/test_dirty_unzip.py\ntests/rules/test_django_south_ghost.py\ntests/rules/test_django_south_merge.py\ntests/rules/test_docker_not_command.py\ntests/rules/test_dry.py\ntests/rules/test_fab_command_not_found.py\ntests/rules/test_fix_alt_space.py\ntests/rules/test_fix_file.py\ntests/rules/test_git_add.py\ntests/rules/test_git_bisect_usage.py\ntests/rules/test_git_branch_delete.py\ntests/rules/test_git_branch_exists.py\ntests/rules/test_git_branch_list.py\ntests/rules/test_git_checkout.py\ntests/rules/test_git_diff_staged.py\ntests/rules/test_git_fix_stash.py\ntests/rules/test_git_help_aliased.py\ntests/rules/test_git_not_command.py\ntests/rules/test_git_pull.py\ntests/rules/test_git_pull_clone.py\ntests/rules/test_git_pull_uncommitted_changes.py\ntests/rules/test_git_pull_unstaged_changes.py\ntests/rules/test_git_push.py\ntests/rules/test_git_push_force.py\ntests/rules/test_git_push_pull.py\ntests/rules/test_git_rebase_no_changes.py\ntests/rules/test_git_remote_seturl_add.py\ntests/rules/test_git_rm_recursive.py\ntests/rules/test_git_stash.py\ntests/rules/test_git_two_dashes.py\ntests/rules/test_go_run.py\ntests/rules/test_gradle_not_task.py\ntests/rules/test_gradle_wrapper.py\ntests/rules/test_grep_arguments_order.py\ntests/rules/test_grep_recursive.py\ntests/rules/test_grunt_task_not_found.py\ntests/rules/test_gulp_not_task.py\ntests/rules/test_has_exists_script.py\ntests/rules/test_heroku_not_command.py\ntests/rules/test_history.py\ntests/rules/test_java.py\ntests/rules/test_javac.py\ntests/rules/test_lein_not_task.py\ntests/rules/test_ln_no_hard_link.py\ntests/rules/test_ln_s_order.py\ntests/rules/test_ls_lah.py\ntests/rules/test_man.py\ntests/rules/test_man_no_space.py\ntests/rules/test_mercurial.py\ntests/rules/test_mkdir_p.py\ntests/rules/test_mvn_no_command.py\ntests/rules/test_mvn_unknown_lifecycle_phase.py\ntests/rules/test_no_command.py\ntests/rules/test_no_such_file.py\ntests/rules/test_npm_missing_script.py\ntests/rules/test_npm_run_script.py\ntests/rules/test_npm_wrong_command.py\ntests/rules/test_open.py\ntests/rules/test_pacman.py\ntests/rules/test_pacman_not_found.py\ntests/rules/test_pip_unknown_command.py\ntests/rules/test_port_already_in_use.py\ntests/rules/test_python_command.py\ntests/rules/test_python_execute.py\ntests/rules/test_quotation_marks.py\ntests/rules/test_react_native_command_unrecognized.py\ntests/rules/test_remove_trailing_cedilla.py\ntests/rules/test_rm_dir.py\ntests/rules/test_rm_root.py\ntests/rules/test_sed_unterminated_s.py\ntests/rules/test_sl_ls.py\ntests/rules/test_ssh_known_host.py\ntests/rules/test_sudo.py\ntests/rules/test_switch_lang.py\ntests/rules/test_systemctl.py\ntests/rules/test_tmux.py\ntests/rules/test_touch.py\ntests/rules/test_tsuru_login.py\ntests/rules/test_tsuru_not_command.py\ntests/rules/test_unknown_command.py\ntests/rules/test_vagrant_up.py\ntests/rules/test_whois.py\ntests/rules/test_workon_doesnt_exists.py\ntests/shells/__init__.py\ntests/shells/conftest.py\ntests/shells/test_bash.py\ntests/shells/test_fish.py\ntests/shells/test_generic.py\ntests/shells/test_powershell.py\ntests/shells/test_tcsh.py\ntests/shells/test_zsh.py\ntests/specific/__init__.py\ntests/specific/test_git.py\ntests/specific/test_npm.py\ntests/specific/test_sudo.py\ntests/test_conf.py\ntests/test_corrector.py\ntests/test_logs.py\ntests/test_readme.py\ntests/test_types.py\ntests/test_ui.py\ntests/test_utils.py\ntests/utils.py\nthefuck/__init__.py\nthefuck/conf.py\nthefuck/const.py\nthefuck/corrector.py\nthefuck/exceptions.py\nthefuck/logs.py\nthefuck/main.py\nthefuck/rules/__init__.py\nthefuck/rules/apt_get.py\nthefuck/rules/apt_get_search.py\nthefuck/rules/apt_invalid_operation.py\nthefuck/rules/aws_cli.py\nthefuck/rules/brew_install.py\nthefuck/rules/brew_link.py\nthefuck/rules/brew_uninstall.py\nthefuck/rules/brew_unknown_command.py\nthefuck/rules/brew_update_formula.py\nthefuck/rules/brew_upgrade.py\nthefuck/rules/cargo.py\nthefuck/rules/cargo_no_command.py\nthef",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "symbol_definition",
+   "description": "Definition of get_new_command",
+   "content": "   45                    get_new_command=lambda x: x.script + '!', priority=100),\n   46               Rule(match=lambda _: True,\n   47                    get_new_command=lambda x: [x.script + '@', x.script + ';'],\n   48                    priority=60)]\n   49      mocker.patch('thefuck.corrector.get_rules', return_value=rules)\n   50      assert [cmd.script for cmd in get_corrected_commands(command)] \\\n   51             == ['test!', 'test@', 'test;']\n   52  \n   53  \n   54  def test_organize_commands():\n   55      \"\"\"Ensures that the function removes duplicates and sorts commands.\"\"\"\n   56      commands = [CorrectedCommand('ls'), CorrectedCommand('ls -la', priority=9000),\n   57                  CorrectedCommand('ls -lh', priority=100),\n   58                  CorrectedCommand(u'echo café', priority=200),\n   59                  CorrectedCommand('ls -lh', priority=9999)]\n   60      assert list(organize_commands(iter(commands))) \\\n   61          == [CorrectedCommand('ls'), CorrectedCommand('ls -lh', priority=100),\n   62              CorrectedCommand(u'echo café', priority=200),\n   63              CorrectedCommand('ls -la', priority=9000)]\n... (63 lines total, showing 45-63)",
+   "ref": "tests/test_corrector.py:45-63"
+  },
+  {
+   "id": "E3",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"thefuck/rules/man.py\", \"start_line\": 1, \"end_line\": 27}) -> ok",
+   "content": "    1  from thefuck.utils import for_app\n    2  \n    3  \n    4  @for_app('man', at_least=1)\n    5  def match(command):\n    6      return True\n    7  \n    8  \n    9  def get_new_command(command):\n   10      if '3' in command.script:\n   11          return command.script.replace(\"3\", \"2\")\n   12      if '2' in command.script:\n   13          return command.script.replace(\"2\", \"3\")\n   14  \n   15      split_cmd2 = command.script_parts\n   16      split_cmd3 = split_cmd2[:]\n   17  \n   18      split_cmd2.insert(1, ' 2 ')\n   19      split_cmd3.insert(1, ' 3 ')\n   20  \n   21      last_arg = command.script_parts[-1]\n   22  \n   23      return [\n   24          last_arg + ' --help',\n   25          \"\".join(split_cmd3),\n   26          \"\".join(split_cmd2),\n   27      ]",
+   "ref": "thefuck/rules/man.py:1-27"
+  },
+  {
+   "id": "E4",
+   "kind": "tool:inspect_file",
+   "description": "inspect_file({\"path\": \"tests/rules/test_man.py\", \"start_line\": 1, \"end_line\": 35}) -> ok",
+   "content": "    1  import pytest\n    2  from thefuck.rules.man import match, get_new_command\n    3  from tests.utils import Command\n    4  \n    5  \n    6  @pytest.mark.parametrize('command', [\n    7      Command('man read'),\n    8      Command('man 2 read'),\n    9      Command('man 3 read'),\n   10      Command('man -s2 read'),\n   11      Command('man -s3 read'),\n   12      Command('man -s 2 read'),\n   13      Command('man -s 3 read')])\n   14  def test_match(command):\n   15      assert match(command)\n   16  \n   17  \n   18  @pytest.mark.parametrize('command', [\n   19      Command('man'),\n   20      Command('man ')])\n   21  def test_not_match(command):\n   22      assert not match(command)\n   23  \n   24  \n   25  @pytest.mark.parametrize('command, new_command', [\n   26      (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n   27      (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n   28      (Command('man 2 read'), 'man 3 read'),\n   29      (Command('man 3 read'), 'man 2 read'),\n   30      (Command('man -s2 read'), 'man -s3 read'),\n   31      (Command('man -s3 read'), 'man -s2 read'),\n   32      (Command('man -s 2 read'), 'man -s 3 read'),\n   33      (Command('man -s 3 read'), 'man -s 2 read')])\n   34  def test_get_new_command(command, new_command):\n   35      assert get_new_command(command) == new_command",
+   "ref": "tests/rules/test_man.py:1-35"
+  },
+  {
+   "id": "E5",
+   "kind": "tool:run_tests",
+   "description": "run_tests({}) -> failed",
+   "content": "$ pytest tests/rules/test_man.py::test_get_new_command\nexit_code=1 duration=1.89s\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-10, inifile:\nplugins: mock-3.1.0\ncollected 8 items\n\ntests\\rules\\test_man.py FF......                                         [100%]\n\n================================== FAILURES ===================================\n_________________ test_get_new_command[command0-new_command0] _________________\n\ncommand = Command(script=man read, stdout=, stderr=)\nnew_command = ['man 3 read', 'man 2 read', 'read --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']\nE         At index 0 diff: 'read --help' != 'man 3 read'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n_________________ test_get_new_command[command1-new_command1] _________________\n\ncommand = Command(script=man missing, stdout=, stderr=No manual entry for missing\n)\nnew_command = ['missing --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']\nE         Left contains more items, first extra item: 'man 3 missing'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n===================== 2 failed, 6 passed in 0.19 seconds ======================",
+   "ref": "pytest tests/rules/test_man.py::test_get_new_command"
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "thefuck/rules/man.py's get_new_command builds the candidate list in the wrong order, appending the '<cmd> --help' candidate before the 'man N <cmd>' candidates (or prepending it), so 'read --help' appears at index 0 instead of last.",
+   "mechanism": "The test expects ['man 3 read', ..., 'read --help'] but actual output starts with 'read --help'. If the function constructs the list as [cmd + ' --help'] + man_candidates (or uses insert(0, ...)) rather than appending the help candidate last, the ordering is inverted, producing the index-0 diff observed.",
+   "fault_location": {
+    "file": "thefuck/rules/man.py",
+    "function": "get_new_command"
+   },
+   "confidence": 0.55,
+   "check": "Read thefuck/rules/man.py get_new_command and inspect the order in which list elements are assembled; run pytest tests/rules/test_man.py::test_get_new_command -v to see the full diff and confirm the help candidate is first while man candidates follow.",
+   "status": "supported",
+   "evidence_for": [
+    "E3",
+    "E5"
+   ],
+   "evidence_against": [],
+   "reasoning": "E3 shows get_new_command returns [last_arg + ' --help', man 3, man 2], placing 'read --help' at index 0. E5 confirms the actual output has 'read --help' at index 0 while expected is 'man 3 read' first. This directly confirms H1's predicted ordering fault at the fault location."
+  },
+  {
+   "id": "H2",
+   "statement": "thefuck/rules/man.py's get_new_command unconditionally emits 'man 3 <cmd>' and 'man 2 <cmd>' candidates without checking whether the man page exists, so the 'missing' case gets extra entries it should not have.",
+   "mechanism": "The second parametrization expects only ['missing --help'] but actual output contains 'man 3 missing' (and 'man 2 missing'). If the function generates man-section candidates for every command regardless of whether a corresponding man page is available (e.g. missing a guard/condition or a helper that filters by section availability), extra candidates leak into the result.",
+   "fault_location": {
+    "file": "thefuck/rules/man.py",
+    "function": "get_new_command"
+   },
+   "confidence": 0.5,
+   "check": "Inspect get_new_command and any helper it calls for a conditional that filters man sections; compare with tests/rules/test_man.py parametrization for 'missing' to see what inputs are expected to suppress man candidates.",
+   "status": "supported",
+   "evidence_for": [
+    "E3",
+    "E5"
+   ],
+   "evidence_against": [],
+   "reasoning": "E3 shows unconditional emission of man 3/man 2 candidates with no check on stderr ('No manual entry'). E5 confirms the 'missing' case yields extra 'man 3 missing'/'man 2 missing' entries. Directly confirms H2's predicted behaviour at the fault location."
+  },
+  {
+   "id": "H3",
+   "statement": "A shared helper used by the man rule (e.g. a section-lookup or command-splitting utility in thefuck/rules/man.py or thefuck/utils.py) returns candidates in reversed/incorrect order, causing both the ordering failure and the extra-item failure.",
+   "mechanism": "If the helper returns sections in descending order or includes default sections (2 and 3) even when none match, get_new_command concatenates them in the wrong order and includes spurious entries, matching both observed assertion diffs.",
+   "fault_location": {
+    "file": "thefuck/rules/man.py",
+    "function": "helper used by get_new_command (e.g. section lookup / command parsing)"
+   },
+   "confidence": 0.3,
+   "check": "Trace imports in thefuck/rules/man.py, inspect helper implementations, and add a temporary probe (e.g. print the helper output for 'read' and 'missing') via pytest -s to see ordering and extra entries.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E3"
+   ],
+   "reasoning": "E3 shows the ordering/extra-item behaviour originates directly in get_new_command's return list construction, not in a shared helper. No helper is involved in producing the candidate list."
+  },
+  {
+   "id": "H4",
+   "statement": "The test file tests/rules/test_man.py itself encodes the expected order/contents, and the snapshot's rule implementation is an older version whose contract differs; the mismatch is a version skew rather than a logic bug in a single expression.",
+   "mechanism": "The regression test was updated to expect man candidates first and no man candidates for 'missing', while thefuck/rules/man.py still implements the prior behavior (help first, unconditional man candidates). The failure reflects the rule not being updated to the new contract.",
+   "fault_location": {
+    "file": "tests/rules/test_man.py",
+    "function": "test_get_new_command"
+   },
+   "confidence": 0.2,
+   "check": "Compare the parametrized expectations in tests/rules/test_man.py with the actual list construction in thefuck/rules/man.py; check git history/diff if available to see whether the rule or the test changed.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E3",
+    "E4"
+   ],
+   "reasoning": "E4 shows the test encodes a clear contract (order man 3, man 2, --help; and stderr-based suppression for missing). E3 shows the implementation simply violates that contract in a single expression; this is a logic bug, not version skew."
+  }
+ ],
+ "hypothesis_log": [
+  {
+   "round": 0,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "thefuck/rules/man.py's get_new_command builds the candidate list in the wrong order, appending the '<cmd> --help' candidate before the 'man N <cmd>' candidates (or prepending it), so 'read --help' appears at index 0 instead of last.",
+     "mechanism": "The test expects ['man 3 read', ..., 'read --help'] but actual output starts with 'read --help'. If the function constructs the list as [cmd + ' --help'] + man_candidates (or uses insert(0, ...)) rather than appending the help candidate last, the ordering is inverted, producing the index-0 diff observed.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "get_new_command"
+     },
+     "confidence": 0.55,
+     "check": "Read thefuck/rules/man.py get_new_command and inspect the order in which list elements are assembled; run pytest tests/rules/test_man.py::test_get_new_command -v to see the full diff and confirm the help candidate is first while man candidates follow.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "thefuck/rules/man.py's get_new_command unconditionally emits 'man 3 <cmd>' and 'man 2 <cmd>' candidates without checking whether the man page exists, so the 'missing' case gets extra entries it should not have.",
+     "mechanism": "The second parametrization expects only ['missing --help'] but actual output contains 'man 3 missing' (and 'man 2 missing'). If the function generates man-section candidates for every command regardless of whether a corresponding man page is available (e.g. missing a guard/condition or a helper that filters by section availability), extra candidates leak into the result.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "get_new_command"
+     },
+     "confidence": 0.5,
+     "check": "Inspect get_new_command and any helper it calls for a conditional that filters man sections; compare with tests/rules/test_man.py parametrization for 'missing' to see what inputs are expected to suppress man candidates.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "A shared helper used by the man rule (e.g. a section-lookup or command-splitting utility in thefuck/rules/man.py or thefuck/utils.py) returns candidates in reversed/incorrect order, causing both the ordering failure and the extra-item failure.",
+     "mechanism": "If the helper returns sections in descending order or includes default sections (2 and 3) even when none match, get_new_command concatenates them in the wrong order and includes spurious entries, matching both observed assertion diffs.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "helper used by get_new_command (e.g. section lookup / command parsing)"
+     },
+     "confidence": 0.3,
+     "check": "Trace imports in thefuck/rules/man.py, inspect helper implementations, and add a temporary probe (e.g. print the helper output for 'read' and 'missing') via pytest -s to see ordering and extra entries.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test file tests/rules/test_man.py itself encodes the expected order/contents, and the snapshot's rule implementation is an older version whose contract differs; the mismatch is a version skew rather than a logic bug in a single expression.",
+     "mechanism": "The regression test was updated to expect man candidates first and no man candidates for 'missing', while thefuck/rules/man.py still implements the prior behavior (help first, unconditional man candidates). The failure reflects the rule not being updated to the new contract.",
+     "fault_location": {
+      "file": "tests/rules/test_man.py",
+      "function": "test_get_new_command"
+     },
+     "confidence": 0.2,
+     "check": "Compare the parametrized expectations in tests/rules/test_man.py with the actual list construction in thefuck/rules/man.py; check git history/diff if available to see whether the rule or the test changed.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "thefuck/rules/man.py's get_new_command builds the candidate list in the wrong order, appending the '<cmd> --help' candidate before the 'man N <cmd>' candidates (or prepending it), so 'read --help' appears at index 0 instead of last.",
+     "mechanism": "The test expects ['man 3 read', ..., 'read --help'] but actual output starts with 'read --help'. If the function constructs the list as [cmd + ' --help'] + man_candidates (or uses insert(0, ...)) rather than appending the help candidate last, the ordering is inverted, producing the index-0 diff observed.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "get_new_command"
+     },
+     "confidence": 0.55,
+     "check": "Read thefuck/rules/man.py get_new_command and inspect the order in which list elements are assembled; run pytest tests/rules/test_man.py::test_get_new_command -v to see the full diff and confirm the help candidate is first while man candidates follow.",
+     "status": "supported",
+     "evidence_for": [
+      "E3",
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E3 shows get_new_command returns [last_arg + ' --help', man 3, man 2], placing 'read --help' at index 0. E5 confirms the actual output has 'read --help' at index 0 while expected is 'man 3 read' first. This directly confirms H1's predicted ordering fault at the fault location."
+    },
+    {
+     "id": "H2",
+     "statement": "thefuck/rules/man.py's get_new_command unconditionally emits 'man 3 <cmd>' and 'man 2 <cmd>' candidates without checking whether the man page exists, so the 'missing' case gets extra entries it should not have.",
+     "mechanism": "The second parametrization expects only ['missing --help'] but actual output contains 'man 3 missing' (and 'man 2 missing'). If the function generates man-section candidates for every command regardless of whether a corresponding man page is available (e.g. missing a guard/condition or a helper that filters by section availability), extra candidates leak into the result.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "get_new_command"
+     },
+     "confidence": 0.5,
+     "check": "Inspect get_new_command and any helper it calls for a conditional that filters man sections; compare with tests/rules/test_man.py parametrization for 'missing' to see what inputs are expected to suppress man candidates.",
+     "status": "supported",
+     "evidence_for": [
+      "E3",
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E3 shows unconditional emission of man 3/man 2 candidates with no check on stderr ('No manual entry'). E5 confirms the 'missing' case yields extra 'man 3 missing'/'man 2 missing' entries. Directly confirms H2's predicted behaviour at the fault location."
+    },
+    {
+     "id": "H3",
+     "statement": "A shared helper used by the man rule (e.g. a section-lookup or command-splitting utility in thefuck/rules/man.py or thefuck/utils.py) returns candidates in reversed/incorrect order, causing both the ordering failure and the extra-item failure.",
+     "mechanism": "If the helper returns sections in descending order or includes default sections (2 and 3) even when none match, get_new_command concatenates them in the wrong order and includes spurious entries, matching both observed assertion diffs.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "helper used by get_new_command (e.g. section lookup / command parsing)"
+     },
+     "confidence": 0.3,
+     "check": "Trace imports in thefuck/rules/man.py, inspect helper implementations, and add a temporary probe (e.g. print the helper output for 'read' and 'missing') via pytest -s to see ordering and extra entries.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E3"
+     ],
+     "reasoning": "E3 shows the ordering/extra-item behaviour originates directly in get_new_command's return list construction, not in a shared helper. No helper is involved in producing the candidate list."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file tests/rules/test_man.py itself encodes the expected order/contents, and the snapshot's rule implementation is an older version whose contract differs; the mismatch is a version skew rather than a logic bug in a single expression.",
+     "mechanism": "The regression test was updated to expect man candidates first and no man candidates for 'missing', while thefuck/rules/man.py still implements the prior behavior (help first, unconditional man candidates). The failure reflects the rule not being updated to the new contract.",
+     "fault_location": {
+      "file": "tests/rules/test_man.py",
+      "function": "test_get_new_command"
+     },
+     "confidence": 0.2,
+     "check": "Compare the parametrized expectations in tests/rules/test_man.py with the actual list construction in thefuck/rules/man.py; check git history/diff if available to see whether the rule or the test changed.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E3",
+      "E4"
+     ],
+     "reasoning": "E4 shows the test encodes a clear contract (order man 3, man 2, --help; and stderr-based suppression for missing). E3 shows the implementation simply violates that contract in a single expression; this is a logic bug, not version skew."
+    }
+   ],
+   "next_step": "No further investigation needed; root cause is in thefuck/rules/man.py::get_new_command: it (1) orders the '--help' candidate first instead of last, and (2) unconditionally emits man 3/man 2 candidates without checking stderr for 'No manual entry'."
+  }
+ ],
+ "tool_calls": [
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "thefuck/rules/man.py",
+    "start_line": 1,
+    "end_line": 27
+   },
+   "ok": true,
+   "output": "    1  from thefuck.utils import for_app\n    2  \n    3  \n    4  @for_app('man', at_least=1)\n    5  def match(command):\n    6      return True\n    7  \n    8  \n    9  def get_new_command(command):\n   10      if '3' in command.script:\n   11          return command.script.replace(\"3\", \"2\")\n   12      if '2' in command.script:\n   13          return command.script.replace(\"2\", \"3\")\n   14  \n   15      split_cmd2 = command.script_parts\n   16      split_cmd3 = split_cmd2[:]\n   17  \n   18      split_cmd2.insert(1, ' 2 ')\n   19      split_cmd3.insert(1, ' 3 ')\n   20  \n   21      last_arg = command.script_parts[-1]\n   22  \n   23      return [\n   24          last_arg + ' --help',\n   25          \"\".join(split_cmd3),\n   26          \"\".join(split_cmd2),\n   27      ]",
+   "duration_s": 0.003,
+   "ref": "thefuck/rules/man.py:1-27",
+   "rationale": "Directly read the man rule implementation to see how get_new_command builds and orders the candidate list, and whether it conditionally emits man 3/man 2 candidates.",
+   "prediction": "If H1/H2 true, the code will show '<cmd> --help' appended/prepended before the man N candidates and/or unconditional man 3/man 2 emission without existence checks.",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "inspect_file",
+   "args": {
+    "path": "tests/rules/test_man.py",
+    "start_line": 1,
+    "end_line": 35
+   },
+   "ok": true,
+   "output": "    1  import pytest\n    2  from thefuck.rules.man import match, get_new_command\n    3  from tests.utils import Command\n    4  \n    5  \n    6  @pytest.mark.parametrize('command', [\n    7      Command('man read'),\n    8      Command('man 2 read'),\n    9      Command('man 3 read'),\n   10      Command('man -s2 read'),\n   11      Command('man -s3 read'),\n   12      Command('man -s 2 read'),\n   13      Command('man -s 3 read')])\n   14  def test_match(command):\n   15      assert match(command)\n   16  \n   17  \n   18  @pytest.mark.parametrize('command', [\n   19      Command('man'),\n   20      Command('man ')])\n   21  def test_not_match(command):\n   22      assert not match(command)\n   23  \n   24  \n   25  @pytest.mark.parametrize('command, new_command', [\n   26      (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n   27      (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n   28      (Command('man 2 read'), 'man 3 read'),\n   29      (Command('man 3 read'), 'man 2 read'),\n   30      (Command('man -s2 read'), 'man -s3 read'),\n   31      (Command('man -s3 read'), 'man -s2 read'),\n   32      (Command('man -s 2 read'), 'man -s 3 read'),\n   33      (Command('man -s 3 read'), 'man -s 2 read')])\n   34  def test_get_new_command(command, new_command):\n   35      assert get_new_command(command) == new_command",
+   "duration_s": 0.001,
+   "ref": "tests/rules/test_man.py:1-35",
+   "rationale": "Read the test to see the exact expected ordering and parametrization, and whether it mocks man-page existence checks, which discriminates H4 (version skew) from H1/H2.",
+   "prediction": "If H4 true, the test will encode a contract (e.g. mocking section lookups) that the implementation clearly doesn't satisfy; if H1/H2 true, the test will simply assert the natural expected order.",
+   "hypothesis_id": "H4",
+   "round": 1
+  },
+  {
+   "tool": "run_tests",
+   "args": {},
+   "ok": false,
+   "output": "$ pytest tests/rules/test_man.py::test_get_new_command\nexit_code=1 duration=1.89s\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-10, inifile:\nplugins: mock-3.1.0\ncollected 8 items\n\ntests\\rules\\test_man.py FF......                                         [100%]\n\n================================== FAILURES ===================================\n_________________ test_get_new_command[command0-new_command0] _________________\n\ncommand = Command(script=man read, stdout=, stderr=)\nnew_command = ['man 3 read', 'man 2 read', 'read --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']\nE         At index 0 diff: 'read --help' != 'man 3 read'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n_________________ test_get_new_command[command1-new_command1] _________________\n\ncommand = Command(script=man missing, stdout=, stderr=No manual entry for missing\n)\nnew_command = ['missing --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']\nE         Left contains more items, first extra item: 'man 3 missing'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n===================== 2 failed, 6 passed in 0.19 seconds ======================",
+   "duration_s": 1.892,
+   "ref": "pytest tests/rules/test_man.py::test_get_new_command",
+   "rationale": "Re-run the failing test to capture the full traceback and actual output, confirming which candidates are emitted and in what order.",
+   "prediction": "If H2 true, the 'missing' case output will include 'man 3 missing' and 'man 2 missing' entries; if H1 true, 'read --help' will appear at index 0.",
+   "hypothesis_id": "H2",
+   "round": 1
+  }
+ ],
+ "audit": {
+  "attempts": 1,
+  "invalid_citations": [],
+  "dropped": [],
+  "total_citations": 3,
+  "valid_citations": 3,
+  "groundedness": 1.0,
+  "limits": {
+   "max_rounds": 6,
+   "max_tool_calls": 20,
+   "max_actions_per_round": 3,
+   "max_hypotheses": 4
+  }
+ },
+ "usage": {
+  "llm_calls": 5,
+  "prompt_tokens": 14268,
+  "completion_tokens": 2478,
+  "total_tokens": 16746,
+  "records": [
+   {
+    "node": "analyze_issue",
+    "model": "deepseek-flash",
+    "prompt_tokens": 707,
+    "completion_tokens": 275,
+    "latency_s": 1.87,
+    "ok": true
+   },
+   {
+    "node": "generate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2910,
+    "completion_tokens": 892,
+    "latency_s": 4.19,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2960,
+    "completion_tokens": 379,
+    "latency_s": 1.91,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3026,
+    "completion_tokens": 462,
+    "latency_s": 2.04,
+    "ok": true
+   },
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 4665,
+    "completion_tokens": 470,
+    "latency_s": 2.37,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 6,
+  "max_tool_calls": 20,
+  "max_actions_per_round": 3,
+  "max_hypotheses": 4
+ },
+ "stop_reason": "agent converged on a supported hypothesis",
+ "duration_s": 14.9,
+ "steps": [
+  {
+   "node": "analyze_issue",
+   "t": 1.91,
+   "summary": "2 symptoms, symbols: get_new_command, tests/rules/test_man.py::test_get_new_command, thefuck/rules/man.py",
+   "analysis": {
+    "symptoms": [
+     "test_get_new_command fails with \"AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']\" and \"At index 0 diff: 'read --help' != 'man 3 read'\".",
+     "A second parametrization fails with \"AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']\" and \"Left contains more items, first extra item: 'man 3 missing'\"."
+    ],
+    "expected_behavior": "get_new_command should return the expected list of candidate commands in the expected order (e.g. ['man 3 read', ..., 'read --help']), but the actual output has 'read --help' first and includes extra 'man 3 ...'/'man 2 ...' entries for the 'missing' case, indicating wrong ordering and extra generated candidates.",
+    "implicated_symbols": [
+     "get_new_command",
+     "tests/rules/test_man.py::test_get_new_command",
+     "thefuck/rules/man.py"
+    ],
+    "suspected_areas": [
+     "thefuck/rules/man.py",
+     "tests/rules/test_man.py"
+    ],
+    "repro_command": "pytest tests/rules/test_man.py::test_get_new_command"
+   }
+  },
+  {
+   "node": "retrieve_evidence",
+   "t": 2.44,
+   "summary": "2 evidence items retrieved",
+   "evidence_ids": [
+    "E1",
+    "E2"
+   ]
+  },
+  {
+   "node": "generate_hypotheses",
+   "t": 6.64,
+   "summary": "4 hypotheses: thefuck/rules/man.py::get_new_command; thefuck/rules/man.py::get_new_command; thefuck/rules/man.py::helper used by get_new_command (e.g. section lookup / command parsing); tests/rules/test_man.py::test_get_new_command",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "thefuck/rules/man.py's get_new_command builds the candidate list in the wrong order, appending the '<cmd> --help' candidate before the 'man N <cmd>' candidates (or prepending it), so 'read --help' appears at index 0 instead of last.",
+     "mechanism": "The test expects ['man 3 read', ..., 'read --help'] but actual output starts with 'read --help'. If the function constructs the list as [cmd + ' --help'] + man_candidates (or uses insert(0, ...)) rather than appending the help candidate last, the ordering is inverted, producing the index-0 diff observed.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "get_new_command"
+     },
+     "confidence": 0.55,
+     "check": "Read thefuck/rules/man.py get_new_command and inspect the order in which list elements are assembled; run pytest tests/rules/test_man.py::test_get_new_command -v to see the full diff and confirm the help candidate is first while man candidates follow.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "thefuck/rules/man.py's get_new_command unconditionally emits 'man 3 <cmd>' and 'man 2 <cmd>' candidates without checking whether the man page exists, so the 'missing' case gets extra entries it should not have.",
+     "mechanism": "The second parametrization expects only ['missing --help'] but actual output contains 'man 3 missing' (and 'man 2 missing'). If the function generates man-section candidates for every command regardless of whether a corresponding man page is available (e.g. missing a guard/condition or a helper that filters by section availability), extra candidates leak into the result.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "get_new_command"
+     },
+     "confidence": 0.5,
+     "check": "Inspect get_new_command and any helper it calls for a conditional that filters man sections; compare with tests/rules/test_man.py parametrization for 'missing' to see what inputs are expected to suppress man candidates.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "A shared helper used by the man rule (e.g. a section-lookup or command-splitting utility in thefuck/rules/man.py or thefuck/utils.py) returns candidates in reversed/incorrect order, causing both the ordering failure and the extra-item failure.",
+     "mechanism": "If the helper returns sections in descending order or includes default sections (2 and 3) even when none match, get_new_command concatenates them in the wrong order and includes spurious entries, matching both observed assertion diffs.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "helper used by get_new_command (e.g. section lookup / command parsing)"
+     },
+     "confidence": 0.3,
+     "check": "Trace imports in thefuck/rules/man.py, inspect helper implementations, and add a temporary probe (e.g. print the helper output for 'read' and 'missing') via pytest -s to see ordering and extra entries.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test file tests/rules/test_man.py itself encodes the expected order/contents, and the snapshot's rule implementation is an older version whose contract differs; the mismatch is a version skew rather than a logic bug in a single expression.",
+     "mechanism": "The regression test was updated to expect man candidates first and no man candidates for 'missing', while thefuck/rules/man.py still implements the prior behavior (help first, unconditional man candidates). The failure reflects the rule not being updated to the new contract.",
+     "fault_location": {
+      "file": "tests/rules/test_man.py",
+      "function": "test_get_new_command"
+     },
+     "confidence": 0.2,
+     "check": "Compare the parametrized expectations in tests/rules/test_man.py with the actual list construction in thefuck/rules/man.py; check git history/diff if available to see whether the rule or the test changed.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 10.45,
+   "summary": "round 1: inspect_file(ok), inspect_file(ok), run_tests(fail)",
+   "tool_calls": [
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "thefuck/rules/man.py",
+      "start_line": 1,
+      "end_line": 27
+     },
+     "ok": true,
+     "output": "    1  from thefuck.utils import for_app\n    2  \n    3  \n    4  @for_app('man', at_least=1)\n    5  def match(command):\n    6      return True\n    7  \n    8  \n    9  def get_new_command(command):\n   10      if '3' in command.script:\n   11          return command.script.replace(\"3\", \"2\")\n   12      if '2' in command.script:\n   13          return command.script.replace(\"2\", \"3\")\n   14  \n   15      split_cmd2 = command.script_parts\n   16      split_cmd3 = split_cmd2[:]\n   17  \n   18      split_cmd2.insert(1, ' 2 ')\n   19      split_cmd3.insert(1, ' 3 ')\n   20  \n   21      last_arg = command.script_parts[-1]\n   22  \n   23      return [\n   24          last_arg + ' --help',\n   25          \"\".join(split_cmd3),\n   26          \"\".join(split_cmd2),\n   27      ]",
+     "duration_s": 0.003,
+     "ref": "thefuck/rules/man.py:1-27",
+     "rationale": "Directly read the man rule implementation to see how get_new_command builds and orders the candidate list, and whether it conditionally emits man 3/man 2 candidates.",
+     "prediction": "If H1/H2 true, the code will show '<cmd> --help' appended/prepended before the man N candidates and/or unconditional man 3/man 2 emission without existence checks.",
+     "hypothesis_id": "H1",
+     "round": 1
+    },
+    {
+     "tool": "inspect_file",
+     "args": {
+      "path": "tests/rules/test_man.py",
+      "start_line": 1,
+      "end_line": 35
+     },
+     "ok": true,
+     "output": "    1  import pytest\n    2  from thefuck.rules.man import match, get_new_command\n    3  from tests.utils import Command\n    4  \n    5  \n    6  @pytest.mark.parametrize('command', [\n    7      Command('man read'),\n    8      Command('man 2 read'),\n    9      Command('man 3 read'),\n   10      Command('man -s2 read'),\n   11      Command('man -s3 read'),\n   12      Command('man -s 2 read'),\n   13      Command('man -s 3 read')])\n   14  def test_match(command):\n   15      assert match(command)\n   16  \n   17  \n   18  @pytest.mark.parametrize('command', [\n   19      Command('man'),\n   20      Command('man ')])\n   21  def test_not_match(command):\n   22      assert not match(command)\n   23  \n   24  \n   25  @pytest.mark.parametrize('command, new_command', [\n   26      (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n   27      (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n   28      (Command('man 2 read'), 'man 3 read'),\n   29      (Command('man 3 read'), 'man 2 read'),\n   30      (Command('man -s2 read'), 'man -s3 read'),\n   31      (Command('man -s3 read'), 'man -s2 read'),\n   32      (Command('man -s 2 read'), 'man -s 3 read'),\n   33      (Command('man -s 3 read'), 'man -s 2 read')])\n   34  def test_get_new_command(command, new_command):\n   35      assert get_new_command(command) == new_command",
+     "duration_s": 0.001,
+     "ref": "tests/rules/test_man.py:1-35",
+     "rationale": "Read the test to see the exact expected ordering and parametrization, and whether it mocks man-page existence checks, which discriminates H4 (version skew) from H1/H2.",
+     "prediction": "If H4 true, the test will encode a contract (e.g. mocking section lookups) that the implementation clearly doesn't satisfy; if H1/H2 true, the test will simply assert the natural expected order.",
+     "hypothesis_id": "H4",
+     "round": 1
+    },
+    {
+     "tool": "run_tests",
+     "args": {},
+     "ok": false,
+     "output": "$ pytest tests/rules/test_man.py::test_get_new_command\nexit_code=1 duration=1.89s\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-10, inifile:\nplugins: mock-3.1.0\ncollected 8 items\n\ntests\\rules\\test_man.py FF......                                         [100%]\n\n================================== FAILURES ===================================\n_________________ test_get_new_command[command0-new_command0] _________________\n\ncommand = Command(script=man read, stdout=, stderr=)\nnew_command = ['man 3 read', 'man 2 read', 'read --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']\nE         At index 0 diff: 'read --help' != 'man 3 read'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n_________________ test_get_new_command[command1-new_command1] _________________\n\ncommand = Command(script=man missing, stdout=, stderr=No manual entry for missing\n)\nnew_command = ['missing --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']\nE         Left contains more items, first extra item: 'man 3 missing'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n===================== 2 failed, 6 passed in 0.19 seconds ======================",
+     "duration_s": 1.892,
+     "ref": "pytest tests/rules/test_man.py::test_get_new_command",
+     "rationale": "Re-run the failing test to capture the full traceback and actual output, confirming which candidates are emitted and in what order.",
+     "prediction": "If H2 true, the 'missing' case output will include 'man 3 missing' and 'man 2 missing' entries; if H1 true, 'read --help' will appear at index 0.",
+     "hypothesis_id": "H2",
+     "round": 1
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 12.49,
+   "summary": "round 1: H1=supported, H2=supported, H3=contradicted, H4=contradicted — done",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "thefuck/rules/man.py's get_new_command builds the candidate list in the wrong order, appending the '<cmd> --help' candidate before the 'man N <cmd>' candidates (or prepending it), so 'read --help' appears at index 0 instead of last.",
+     "mechanism": "The test expects ['man 3 read', ..., 'read --help'] but actual output starts with 'read --help'. If the function constructs the list as [cmd + ' --help'] + man_candidates (or uses insert(0, ...)) rather than appending the help candidate last, the ordering is inverted, producing the index-0 diff observed.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "get_new_command"
+     },
+     "confidence": 0.55,
+     "check": "Read thefuck/rules/man.py get_new_command and inspect the order in which list elements are assembled; run pytest tests/rules/test_man.py::test_get_new_command -v to see the full diff and confirm the help candidate is first while man candidates follow.",
+     "status": "supported",
+     "evidence_for": [
+      "E3",
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E3 shows get_new_command returns [last_arg + ' --help', man 3, man 2], placing 'read --help' at index 0. E5 confirms the actual output has 'read --help' at index 0 while expected is 'man 3 read' first. This directly confirms H1's predicted ordering fault at the fault location."
+    },
+    {
+     "id": "H2",
+     "statement": "thefuck/rules/man.py's get_new_command unconditionally emits 'man 3 <cmd>' and 'man 2 <cmd>' candidates without checking whether the man page exists, so the 'missing' case gets extra entries it should not have.",
+     "mechanism": "The second parametrization expects only ['missing --help'] but actual output contains 'man 3 missing' (and 'man 2 missing'). If the function generates man-section candidates for every command regardless of whether a corresponding man page is available (e.g. missing a guard/condition or a helper that filters by section availability), extra candidates leak into the result.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "get_new_command"
+     },
+     "confidence": 0.5,
+     "check": "Inspect get_new_command and any helper it calls for a conditional that filters man sections; compare with tests/rules/test_man.py parametrization for 'missing' to see what inputs are expected to suppress man candidates.",
+     "status": "supported",
+     "evidence_for": [
+      "E3",
+      "E5"
+     ],
+     "evidence_against": [],
+     "reasoning": "E3 shows unconditional emission of man 3/man 2 candidates with no check on stderr ('No manual entry'). E5 confirms the 'missing' case yields extra 'man 3 missing'/'man 2 missing' entries. Directly confirms H2's predicted behaviour at the fault location."
+    },
+    {
+     "id": "H3",
+     "statement": "A shared helper used by the man rule (e.g. a section-lookup or command-splitting utility in thefuck/rules/man.py or thefuck/utils.py) returns candidates in reversed/incorrect order, causing both the ordering failure and the extra-item failure.",
+     "mechanism": "If the helper returns sections in descending order or includes default sections (2 and 3) even when none match, get_new_command concatenates them in the wrong order and includes spurious entries, matching both observed assertion diffs.",
+     "fault_location": {
+      "file": "thefuck/rules/man.py",
+      "function": "helper used by get_new_command (e.g. section lookup / command parsing)"
+     },
+     "confidence": 0.3,
+     "check": "Trace imports in thefuck/rules/man.py, inspect helper implementations, and add a temporary probe (e.g. print the helper output for 'read' and 'missing') via pytest -s to see ordering and extra entries.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E3"
+     ],
+     "reasoning": "E3 shows the ordering/extra-item behaviour originates directly in get_new_command's return list construction, not in a shared helper. No helper is involved in producing the candidate list."
+    },
+    {
+     "id": "H4",
+     "statement": "The test file tests/rules/test_man.py itself encodes the expected order/contents, and the snapshot's rule implementation is an older version whose contract differs; the mismatch is a version skew rather than a logic bug in a single expression.",
+     "mechanism": "The regression test was updated to expect man candidates first and no man candidates for 'missing', while thefuck/rules/man.py still implements the prior behavior (help first, unconditional man candidates). The failure reflects the rule not being updated to the new contract.",
+     "fault_location": {
+      "file": "tests/rules/test_man.py",
+      "function": "test_get_new_command"
+     },
+     "confidence": 0.2,
+     "check": "Compare the parametrized expectations in tests/rules/test_man.py with the actual list construction in thefuck/rules/man.py; check git history/diff if available to see whether the rule or the test changed.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E3",
+      "E4"
+     ],
+     "reasoning": "E4 shows the test encodes a clear contract (order man 3, man 2, --help; and stderr-based suppression for missing). E3 shows the implementation simply violates that contract in a single expression; this is a logic bug, not version skew."
+    }
+   ]
+  },
+  {
+   "node": "write_report",
+   "t": 14.86,
+   "summary": "thefuck/rules/man.py::get_new_command (confidence 0.85)",
+   "report": {
+    "fault_location": {
+     "file": "thefuck/rules/man.py",
+     "function": "get_new_command",
+     "line_range": "9-27"
+    },
+    "failure_mechanism": "get_new_command builds the candidate list in the wrong order, returning ['<last_arg> --help', 'man 3 <cmd>', 'man 2 <cmd>'] instead of the expected ['man 3 <cmd>', 'man 2 <cmd>', '<last_arg> --help'], so 'read --help' lands at index 0. It also unconditionally emits the 'man 3'/'man 2' candidates without checking whether the man page exists, so the 'missing' case (stderr 'No manual entry for missing') gets extra entries instead of only 'missing --help'.",
+    "evidence": [
+     {
+      "evidence_id": "E3",
+      "claim": "The current get_new_command returns [last_arg + ' --help', 'man 3 ...', 'man 2 ...'] in that order and has no stderr/man-page-existence check."
+     },
+     {
+      "evidence_id": "E4",
+      "claim": "The test expects ['man 3 read', 'man 2 read', 'read --help'] for 'man read' and only ['missing --help'] for the missing-page case."
+     },
+     {
+      "evidence_id": "E5",
+      "claim": "The test run shows exactly these two failures: index-0 ordering mismatch and extra 'man 3 missing' item."
+     }
+    ],
+    "uncertainty": {
+     "summary": "The code and test expectations are directly observed and match the failure messages, but the exact intended fix (ordering plus existence check) is inferred from the test contract rather than from a reference implementation.",
+     "alternatives": [
+      "The rule should consult command.stderr for 'No manual entry' to suppress section candidates (H2) rather than any other existence check.",
+      "A shared helper could be responsible for ordering, but no such helper is visible in man.py (H3 contradicted)."
+     ],
+     "unverified": [
+      "Whether the reference fixed version checks stderr text or uses another mechanism to detect missing man pages.",
+      "Whether any other rule or utility contributes to the candidate list ordering."
+     ]
+    },
+    "confidence": 0.85
+   }
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:42:52",
+ "bug_report": "# Failing test report: thefuck bug #10\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `pytest tests/rules/test_man.py::test_get_new_command` -> FAILED (exit code 1, 2.45s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_man.py:34\ndef test_get_new_command(command, new_command):\n    assert get_new_command(command) == new_command\n```\n\n## Output of `pytest tests/rules/test_man.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-10, inifile:\nplugins: mock-3.1.0\ncollected 8 items\n\ntests\\rules\\test_man.py FF......                                         [100%]\n\n    E       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']\n    E         At index 0 diff: 'read --help' != 'man 3 read'\n    E         Use -v to get the full diff\n    E       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']\n    E         Left contains more items, first extra item: 'man 3 missing'\n    E         Use -v to get the full diff\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

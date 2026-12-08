@@ -1,0 +1,40 @@
+{
+ "case_id": "thefuck-1",
+ "workflow": "one_shot",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 2,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "thefuck/rules/pip_unknown_command.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": null,
+  "gold_files": [
+   "thefuck/rules/pip_unknown_command.py"
+  ],
+  "gold_functions": [
+   "match"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation in get_new_command: parsing/extraction of the unknown command token fails for 'pip un+install thefuck', leaving an empty or too-short list, and then indexing raises IndexError. This matches the reference fix, where a too-restrictive regex fails to match '+' and the subsequent [0] index fails.",
+ "evidence_relevance": 0,
+ "evidence_reason": "All cited evidence items are marked as 'no such evidence item exists', so none of the cited items are available or valid to support the diagnosis.",
+ "uncertainty": 2,
+ "uncertainty_reason": "It explicitly lists unknown details such as the exact indexing expression and fixture contents, and provides plausible alternatives including delimiter splitting, regex failure, and fixture format mismatch.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 7,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1304,
+ "prompt_tokens": 774,
+ "completion_tokens": 530,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.7
+}

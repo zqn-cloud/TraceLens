@@ -1,0 +1,101 @@
+{
+ "case_id": "youtube-dl-3",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "unescapeHTML",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The unescapeHTML function fails to decode the named entity &quot; when it appears embedded in a larger string like '&a&quot;'. The test expects '&a&quot;' to become '&a\"', but the function returns the input unchanged, indicating its entity-matching logic (likely a regex or replacement table) does not recognize &quot; in this context — possibly because the pattern only matches entities at the start of the string, or the &quot; entity is missing from the replacement mapping, or the regex requires a specific boundary that '&a' before it violates.",
+  "evidence": [
+   {
+    "evidence_id": "E2",
+    "claim": "The failing assertion at line 282 is unescapeHTML('&a&quot;') == '&a\"', showing the function returns the input unchanged for an embedded &quot; entity."
+   },
+   {
+    "evidence_id": "E1",
+    "claim": "The repository contains youtube_dl/utils.py (implied by the utils module) where unescapeHTML is defined; the test imports it from youtube_dl.utils."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact implementation of unescapeHTML was not provided, so the precise defect (regex pattern, entity table, or ordering) is inferred rather than observed.",
+   "alternatives": [
+    "The &quot; entity is absent from the HTML entity replacement table.",
+    "The regex used to find entities does not match &quot; when preceded by other characters such as '&a'.",
+    "The function only handles numeric entities and a limited set of named entities, omitting &quot;."
+   ],
+   "unverified": [
+    "The actual source of unescapeHTML in youtube_dl/utils.py.",
+    "Whether other named entities like &apos; and &period; (tested at line 284) also fail.",
+    "Whether the failure is due to entity table contents versus regex matching logic."
+   ]
+  },
+  "confidence": 0.55
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".github/ISSUE_TEMPLATE.md\n.github/ISSUE_TEMPLATE_tmpl.md\n.github/PULL_REQUEST_TEMPLATE.md\n.gitignore\n.travis.yml\nAUTHORS\nbin/youtube-dl\nChangeLog\nCONTRIBUTING.md\ndevscripts/bash-completion.in\ndevscripts/bash-completion.py\ndevscripts/buildserver.py\ndevscripts/check-porn.py\ndevscripts/create-github-release.py\ndevscripts/fish-completion.in\ndevscripts/fish-completion.py\ndevscripts/generate_aes_testdata.py\ndevscripts/gh-pages/add-version.py\ndevscripts/gh-pages/generate-download.py\ndevscripts/gh-pages/sign-versions.py\ndevscripts/gh-pages/update-copyright.py\ndevscripts/gh-pages/update-feed.py\ndevscripts/gh-pages/update-sites.py\ndevscripts/lazy_load_template.py\ndevscripts/make_contributing.py\ndevscripts/make_issue_template.py\ndevscripts/make_lazy_extractors.py\ndevscripts/make_readme.py\ndevscripts/make_supportedsites.py\ndevscripts/posix-locale.sh\ndevscripts/prepare_manpage.py\ndevscripts/release.sh\ndevscripts/run_tests.sh\ndevscripts/show-downloads-statistics.py\ndevscripts/SizeOfImage.patch\ndevscripts/SizeOfImage_w.patch\ndevscripts/wine-py2exe.sh\ndevscripts/zsh-completion.in\ndevscripts/zsh-completion.py\ndocs/.gitignore\ndocs/conf.py\ndocs/index.rst\ndocs/Makefile\ndocs/module_guide.rst\ndocs/supportedsites.md\nLICENSE\nMakefile\nMANIFEST.in\nREADME.md\nsetup.cfg\nsetup.py\ntest/__init__.py\ntest/helper.py\ntest/parameters.json\ntest/swftests/.gitignore\ntest/swftests/ArrayAccess.as\ntest/swftests/ClassCall.as\ntest/swftests/ClassConstruction.as\ntest/swftests/ConstantInt.as\ntest/swftests/ConstArrayAccess.as\ntest/swftests/DictCall.as\ntest/swftests/EqualsOperator.as\ntest/swftests/LocalVars.as\ntest/swftests/MemberAssignment.as\ntest/swftests/NeOperator.as\ntest/swftests/PrivateCall.as\ntest/swftests/PrivateVoidCall.as\ntest/swftests/StaticAssignment.as\ntest/swftests/StaticRetrieval.as\ntest/swftests/StringBasics.as\ntest/swftests/StringCharCodeAt.as\ntest/swftests/StringConversion.as\ntest/test_aes.py\ntest/test_age_restriction.py\ntest/test_all_urls.py\ntest/test_cache.py\ntest/test_compat.py\ntest/test_download.py\ntest/test_execution.py\ntest/test_http.py\ntest/test_InfoExtractor.py\ntest/test_iqiyi_sdk_interpreter.py\ntest/test_jsinterp.py\ntest/test_netrc.py\ntest/test_options.py\ntest/test_postprocessors.py\ntest/test_socks.py\ntest/test_subtitles.py\ntest/test_swfinterp.py\ntest/test_unicode_literals.py\ntest/test_update.py\ntest/test_utils.py\ntest/test_verbose_output.py\ntest/test_write_annotations.py\ntest/test_youtube_chapters.py\ntest/test_youtube_lists.py\ntest/test_youtube_signature.py\ntest/test_YoutubeDL.py\ntest/testcert.pem\ntest/testdata/m3u8/pluzz_francetv_11507.m3u8\ntest/testdata/m3u8/teamcoco_11995.m3u8\ntest/testdata/m3u8/toggle_mobile_12211.m3u8\ntest/testdata/m3u8/twitch_vod.m3u8\ntest/testdata/m3u8/vidio.m3u8\ntest/testdata/mpd/float_duration.mpd\ntest/versions.json\ntox.ini\nyoutube-dl.plugin.zsh\nyoutube_dl/__init__.py\nyoutube_dl/__main__.py\nyoutube_dl/aes.py\nyoutube_dl/cache.py\nyoutube_dl/compat.py\nyoutube_dl/downloader/__init__.py\nyoutube_dl/downloader/common.py\nyoutube_dl/downloader/dash.py\nyoutube_dl/downloader/external.py\nyoutube_dl/downloader/f4m.py\nyoutube_dl/downloader/fragment.py\nyoutube_dl/downloader/hls.py\nyoutube_dl/downloader/http.py\nyoutube_dl/downloader/ism.py\nyoutube_dl/downloader/rtmp.py\nyoutube_dl/downloader/rtsp.py\nyoutube_dl/extractor/__init__.py\nyoutube_dl/extractor/abc.py\nyoutube_dl/extractor/abcnews.py\nyoutube_dl/extractor/abcotvs.py\nyoutube_dl/extractor/academicearth.py\nyoutube_dl/extractor/acast.py\nyoutube_dl/extractor/addanime.py\nyoutube_dl/extractor/adn.py\nyoutube_dl/extractor/adobepass.py\nyoutube_dl/extractor/adobetv.py\nyoutube_dl/extractor/adultswim.py\nyoutube_dl/extractor/aenetworks.py\nyoutube_dl/extractor/afreecatv.py\nyoutube_dl/extractor/airmozilla.py\nyoutube_dl/extractor/aljazeera.py\nyoutube_dl/extractor/allocine.py\nyoutube_dl/extractor/alphaporno.py\nyoutube_dl/extractor/amcnetworks.py\nyoutube_dl/extractor/amp.py\nyoutube_dl/extractor/animeondemand.py\nyoutube_dl/extractor/anitube.py\nyoutube_dl/extractor/anvato.py\nyoutube_dl/extractor/anysex.py\nyoutube_dl/extractor/aol.py\nyoutube_dl/extractor/aparat.py\nyoutube_dl/extractor/appleconnect.py\nyoutube_dl/extractor/appletrailers.py\nyoutube_dl/extractor/archiveorg.py\nyoutube_dl/extractor/ard.py\nyoutube_dl/extractor/arkena.py\nyoutube_dl/extractor/arte.py\nyoutube_dl/extractor/asiancrush.py\nyoutube_dl/extractor/atresplayer.py\nyoutube_dl/extractor/atttechchannel.py\nyoutube_dl/extractor/atvat.py\nyoutube_dl/extractor/audimedia.py\nyoutube_dl/extractor/audioboom.py\nyoutube_dl/extractor/audiomack.py\nyoutube_dl/extractor/awaan.py\nyoutube_dl/extractor/azmedien.py\nyoutube_dl/extractor/baidu.py\nyoutube_dl/extractor/bambuser.py\nyoutube_dl/extractor/bandcamp.py\nyoutube_dl/extractor/bbc.py\nyoutube_dl/extractor/beampro.py\nyoutube_dl/extractor/beatport.py\nyoutube_dl/extractor/beeg.py\nyoutube_dl/extractor/behindkink.py\nyoutube_dl/extractor/bellmedia.py\nyoutube_dl/extractor/bet.py\nyoutube_dl/extractor/bigflix.py\nyoutube_dl/extractor/bild.py\nyoutube_dl/extractor/bilibili.py\nyoutube_dl/extractor/biobio",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "traceback_frame",
+   "description": "Code around traceback frame at line 282",
+   "content": "  242      def test_replace_extension(self):\n  243          self.assertEqual(replace_extension('abc.ext', 'temp'), 'abc.temp')\n  244          self.assertEqual(replace_extension('abc.ext', 'temp', 'ext'), 'abc.temp')\n  245          self.assertEqual(replace_extension('abc.unexpected_ext', 'temp', 'ext'), 'abc.unexpected_ext.temp')\n  246          self.assertEqual(replace_extension('abc', 'temp'), 'abc.temp')\n  247          self.assertEqual(replace_extension('.abc', 'temp'), '.abc.temp')\n  248          self.assertEqual(replace_extension('.abc.ext', 'temp'), '.abc.temp')\n  249  \n  250      def test_remove_start(self):\n  251          self.assertEqual(remove_start(None, 'A - '), None)\n  252          self.assertEqual(remove_start('A - B', 'A - '), 'B')\n  253          self.assertEqual(remove_start('B - A', 'A - '), 'B - A')\n  254  \n  255      def test_remove_end(self):\n  256          self.assertEqual(remove_end(None, ' - B'), None)\n  257          self.assertEqual(remove_end('A - B', ' - B'), 'A')\n  258          self.assertEqual(remove_end('B - A', ' - B'), 'B - A')\n  259  \n  260      def test_remove_quotes(self):\n  261          self.assertEqual(remove_quotes(None), None)\n  262          self.assertEqual(remove_quotes('\"'), '\"')\n  263          self.assertEqual(remove_quotes(\"'\"), \"'\")\n  264          self.assertEqual(remove_quotes(';'), ';')\n  265          self.assertEqual(remove_quotes('\";'), '\";')\n  266          self.assertEqual(remove_quotes('\"\"'), '')\n  267          self.assertEqual(remove_quotes('\";\"'), ';')\n  268  \n  269      def test_ordered_set(self):\n  270          self.assertEqual(orderedSet([1, 1, 2, 3, 4, 4, 5, 6, 7, 3, 5]), [1, 2, 3, 4, 5, 6, 7])\n  271          self.assertEqual(orderedSet([]), [])\n  272          self.assertEqual(orderedSet([1]), [1])\n  273          # keep the list ordered\n  274          self.assertEqual(orderedSet([135, 1, 1, 1]), [135, 1])\n  275  \n  276      def test_unescape_html(self):\n  277          self.assertEqual(unescapeHTML('%20;'), '%20;')\n  278          self.assertEqual(unescapeHTML('&#x2F;'), '/')\n  279          self.assertEqual(unescapeHTML('&#47;'), '/')\n  280          self.assertEqual(unescapeHTML('&eacute;'), 'é')\n  281          self.assertEqual(unescapeHTML('&#2013266066;'), '&#2013266066;')\n  282          self.assertEqual(unescapeHTML('&a&quot;'), '&a\"')\n  283          # HTML5 entities\n  284          self.assertEqual(unescapeHTML('&period;&apos;'), '.\\'')\n  285  \n  286      def test_date_from_str(self):\n  287          self.assertEqual(date_from_str('yesterday'), date_from_str('now-1day'))\n  288          self.assertEqual(date_from_str('now+7day'), date_from_str('now+1week'))\n  289          self.assertEqual(date_from_str('now+14day'), date_from_str('now+2week'))\n  290          self.assertEqual(date_from_str('now+365day'), date_from_str('now+1year'))\n  291          self.assertEqual(date_from_str('now+30day'), date_from_str('now+1month'))\n  292  \n  293      def test_daterange(self):\n  294          _20century = DateRange(\"19000101\", \"20000101\")\n  295          self.assertFalse(\"17890714\" in _20century)\n  296          _ac = DateRange(\"00010101\")\n  297          self.assertTrue(\"19690721\" in _ac)\n... (1264 lines total, showing 242-297)",
+   "ref": "D:/CUHK/Term3/IERG/Project/tracelens/benchmark/workspaces/youtube-dl-3/test/test_utils.py:242-297"
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 2,
+  "valid_citations": 2,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 3520,
+  "completion_tokens": 435,
+  "total_tokens": 3955,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 3520,
+    "completion_tokens": 435,
+    "latency_s": 2.6,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.7,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "2 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 2.67,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:50",
+ "bug_report": "# Failing test report: youtube-dl bug #3\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_unescape_html` -> FAILED (exit code 1, 3.8s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:276\n    def test_unescape_html(self):\n        self.assertEqual(unescapeHTML('%20;'), '%20;')\n        self.assertEqual(unescapeHTML('&#x2F;'), '/')\n        self.assertEqual(unescapeHTML('&#47;'), '/')\n        self.assertEqual(unescapeHTML('&eacute;'), 'é')\n        self.assertEqual(unescapeHTML('&#2013266066;'), '&#2013266066;')\n        self.assertEqual(unescapeHTML('&a&quot;'), '&a\"')\n        # HTML5 entities\n        self.assertEqual(unescapeHTML('&period;&apos;'), '.\\'')\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_unescape_html`\n\n```\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-3\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_unescape_html (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-3\\test\\test_utils.py\", line 282, in test_unescape_html\n    self.assertEqual(unescapeHTML('&a&quot;'), '&a\"')\nAssertionError: '&a&quot;' != '&a\"'\n- &a&quot;\n+ &a\"\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n```\n",
+ "attempts": 1
+}

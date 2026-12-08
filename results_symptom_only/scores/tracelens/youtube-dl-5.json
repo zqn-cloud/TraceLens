@@ -1,0 +1,43 @@
+{
+ "case_id": "youtube-dl-5",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "unified_timestamp",
+  "candidate_range": [
+   1116,
+   1118
+  ],
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "unified_timestamp"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis pinpoints the faulty operation as calling .timetuple() on the tuple returned by email.utils.parsedate_tz(), and explains the causal chain: this tuple has no timetuple method, so the call raises AttributeError, matching the observed failure.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited evidence directly supports the fault: the traceback shows the AttributeError at utils.py line 1118, and the source search confirms the erroneous timetuple.timetuple() call in unified_timestamp.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly states what remains unverified (full body of unified_timestamp, exact reference fix) and proposes plausible alternatives, such as broader parsedate_tz misuse or another date-parsing helper being involved.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 14658,
+ "prompt_tokens": 12044,
+ "completion_tokens": 2614,
+ "tool_calls": 3,
+ "test_runs": 1,
+ "duration_s": 14.5
+}

@@ -1,0 +1,87 @@
+{
+ "case_id": "thefuck-1",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/pip_unknown_command.py",
+   "function": "get_new_command",
+   "line_range": "15-16"
+  },
+  "failure_mechanism": "The regex r'ERROR: unknown command \"([a-z]+)\"' only matches lowercase letters, so it fails to capture a broken command containing a non-letter character like 'un+install'. re.findall returns an empty list, and indexing [0] raises IndexError. The test expects the rule to extract 'un+install' and produce 'pip uninstall thefuck', but the character class excludes '+', so extraction fails.",
+  "evidence": [
+   {
+    "evidence_id": "E1",
+    "claim": "The repository contains thefuck/rules/pip_unknown_command.py and the corresponding test file tests/rules/test_pip_unknown_command.py, confirming the rule module exists in the snapshot."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact current source of pip_unknown_command.py was not provided beyond the traceback line; the diagnosis relies on the traceback showing the regex and the IndexError.",
+   "alternatives": [
+    "The rule may also need to handle the 'maybe you meant' suggestion parsing, but the immediate failure is the regex not matching the broken command."
+   ],
+   "unverified": [
+    "Whether the fixed version broadens the character class (e.g. to [a-z+]+ or \\S+) or uses a different extraction approach.",
+    "Whether other parts of get_new_command (suggestion parsing) also need changes."
+   ]
+  },
+  "confidence": 0.9
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".editorconfig\n.github/ISSUE_TEMPLATE.md\n.gitignore\n.pytest_cache/.gitignore\n.pytest_cache/CACHEDIR.TAG\n.pytest_cache/README.md\n.pytest_cache/v/cache/lastfailed\n.pytest_cache/v/cache/nodeids\n.pytest_cache/v/cache/stepwise\n.travis.yml\nappveyor.yml\nCONTRIBUTING.md\nfastentrypoints.py\ninstall.sh\nLICENSE.md\nMANIFEST.in\nREADME.md\nrelease.py\nrequirements.txt\nsetup.cfg\nsetup.py\nsnapcraft.yaml\ntests/__init__.py\ntests/conftest.py\ntests/entrypoints/__init__.py\ntests/entrypoints/test_alias.py\ntests/entrypoints/test_fix_command.py\ntests/entrypoints/test_not_configured.py\ntests/functional/__init__.py\ntests/functional/plots.py\ntests/functional/test_bash.py\ntests/functional/test_fish.py\ntests/functional/test_tcsh.py\ntests/functional/test_zsh.py\ntests/output_readers/test_rerun.py\ntests/rules/__init__.py\ntests/rules/test_adb_unknown_command.py\ntests/rules/test_ag_literal.py\ntests/rules/test_apt_get.py\ntests/rules/test_apt_get_search.py\ntests/rules/test_apt_invalid_operation.py\ntests/rules/test_apt_list_upgradable.py\ntests/rules/test_apt_upgrade.py\ntests/rules/test_aws_cli.py\ntests/rules/test_az_cli.py\ntests/rules/test_brew_cask_dependency.py\ntests/rules/test_brew_install.py\ntests/rules/test_brew_link.py\ntests/rules/test_brew_reinstall.py\ntests/rules/test_brew_uninstall.py\ntests/rules/test_brew_unknown_command.py\ntests/rules/test_brew_update_formula.py\ntests/rules/test_cargo_no_command.py\ntests/rules/test_cat_dir.py\ntests/rules/test_cd_correction.py\ntests/rules/test_cd_mkdir.py\ntests/rules/test_cd_parent.py\ntests/rules/test_chmod_x.py\ntests/rules/test_choco_install.py\ntests/rules/test_composer_not_command.py\ntests/rules/test_cp_omitting_directory.py\ntests/rules/test_dirty_untar.py\ntests/rules/test_dirty_unzip.py\ntests/rules/test_django_south_ghost.py\ntests/rules/test_django_south_merge.py\ntests/rules/test_dnf_no_such_command.py\ntests/rules/test_docker_image_being_used_by_container.py\ntests/rules/test_docker_login.py\ntests/rules/test_docker_not_command.py\ntests/rules/test_dry.py\ntests/rules/test_fab_command_not_found.py\ntests/rules/test_fix_alt_space.py\ntests/rules/test_fix_file.py\ntests/rules/test_gem_unknown_command.py\ntests/rules/test_git_add.py\ntests/rules/test_git_add_force.py\ntests/rules/test_git_bisect_usage.py\ntests/rules/test_git_branch_delete.py\ntests/rules/test_git_branch_delete_checked_out.py\ntests/rules/test_git_branch_exists.py\ntests/rules/test_git_branch_list.py\ntests/rules/test_git_checkout.py\ntests/rules/test_git_commit_amend.py\ntests/rules/test_git_commit_reset.py\ntests/rules/test_git_diff_no_index.py\ntests/rules/test_git_diff_staged.py\ntests/rules/test_git_fix_stash.py\ntests/rules/test_git_flag_after_filename.py\ntests/rules/test_git_help_aliased.py\ntests/rules/test_git_merge.py\ntests/rules/test_git_merge_unrelated.py\ntests/rules/test_git_not_command.py\ntests/rules/test_git_pull.py\ntests/rules/test_git_pull_clone.py\ntests/rules/test_git_pull_uncommitted_changes.py\ntests/rules/test_git_pull_unstaged_changes.py\ntests/rules/test_git_push.py\ntests/rules/test_git_push_different_branch_names.py\ntests/rules/test_git_push_force.py\ntests/rules/test_git_push_pull.py\ntests/rules/test_git_push_without_commits.py\ntests/rules/test_git_rebase_merge_dir.py\ntests/rules/test_git_rebase_no_changes.py\ntests/rules/test_git_remote_delete.py\ntests/rules/test_git_remote_seturl_add.py\ntests/rules/test_git_rm_local_modifications.py\ntests/rules/test_git_rm_recursive.py\ntests/rules/test_git_rm_staged.py\ntests/rules/test_git_stash.py\ntests/rules/test_git_stash_pop.py\ntests/rules/test_git_tag_force.py\ntests/rules/test_git_two_dashes.py\ntests/rules/test_go_run.py\ntests/rules/test_go_unknown_command.py\ntests/rules/test_gradle_not_task.py\ntests/rules/test_gradle_wrapper.py\ntests/rules/test_grep_arguments_order.py\ntests/rules/test_grep_recursive.py\ntests/rules/test_grunt_task_not_found.py\ntests/rules/test_gulp_not_task.py\ntests/rules/test_has_exists_script.py\ntests/rules/test_heroku_multiple_apps.py\ntests/rules/test_heroku_not_command.py\ntests/rules/test_history.py\ntests/rules/test_hostscli.py\ntests/rules/test_ifconfig_device_not_found.py\ntests/rules/test_java.py\ntests/rules/test_javac.py\ntests/rules/test_lein_not_task.py\ntests/rules/test_ln_no_hard_link.py\ntests/rules/test_ln_s_order.py\ntests/rules/test_long_form_help.py\ntests/rules/test_ls_all.py\ntests/rules/test_ls_lah.py\ntests/rules/test_man.py\ntests/rules/test_man_no_space.py\ntests/rules/test_mercurial.py\ntests/rules/test_missing_space_before_subcommand.py\ntests/rules/test_mkdir_p.py\ntests/rules/test_mvn_no_command.py\ntests/rules/test_mvn_unknown_lifecycle_phase.py\ntests/rules/test_nixos_cmd_not_found.py\ntests/rules/test_no_command.py\ntests/rules/test_no_such_file.py\ntests/rules/test_npm_missing_script.py\ntests/rules/test_npm_run_script.py\ntests/rules/test_npm_wrong_command.py\ntests/rules/test_open.py\ntests/rules/test_pacman.py\ntests/rules/test_pacman_not_found.py\ntests/rules/test_path_from_history.py\ntests/rules/test_php_s.py\ntests/rules/test_pip_install.py\ntests/rules/test_pip_unknown_c",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 1,
+  "valid_citations": 1,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 2632,
+  "completion_tokens": 331,
+  "total_tokens": 2963,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2632,
+    "completion_tokens": 331,
+    "latency_s": 1.86,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 1.9,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "1 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 1.91,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:29",
+ "bug_report": "# Failing test report: thefuck bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command` -> FAILED (exit code 1, 1.94s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_pip_unknown_command.py:35\ndef test_get_new_command(script, new_cmd, pip_unknown_cmd):\n    assert get_new_command(Command(script,\n                                   pip_unknown_cmd)) == new_cmd\n```\n\n## Output of `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-1\nplugins: mock-3.1.0\ncollected 2 items\n\ntests\\rules\\test_pip_unknown_command.py F.                               [100%]\n\n================================== FAILURES ===================================\n_ test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck] _\n\nscript = 'pip un+install thefuck', new_cmd = 'pip uninstall thefuck'\npip_unknown_cmd = 'ERROR: unknown command \"un+install\" - maybe you meant \"uninstall\"'\n\n    @pytest.mark.parametrize('script, broken, suggested, new_cmd', [\n        ('pip un+install thefuck', 'un+install', 'uninstall', 'pip uninstall thefuck'),\n        ('pip instatl', 'instatl', 'install', 'pip install')])\n    def test_get_new_command(script, new_cmd, pip_unknown_cmd):\n>       assert get_new_command(Command(script,\n                                       pip_unknown_cmd)) == new_cmd\n\ntests\\rules\\test_pip_unknown_command.py:36: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncommand = Command(script=pip un+install thefuck, output=ERROR: unknown command \"un+install\" - maybe you meant \"uninstall\")\n\n    def get_new_command(command):\n>       broken_cmd = re.findall(r'ERROR: unknown command \\\"([a-z]+)\\\"',\n                                command.output)[0]\nE       IndexError: list index out of range\n\nthefuck\\rules\\pip_unknown_command.py:15: IndexError\n=========================== short test summary info ===========================\nFAILED tests/rules/test_pip_unknown_command.py::test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck]\n========================= 1 failed, 1 passed in 0.31s =========================\n```\n",
+ "attempts": 1
+}

@@ -1,0 +1,43 @@
+{
+ "case_id": "youtube-dl-7",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "js_to_json.fix_kv",
+  "candidate_range": [
+   1703,
+   1704
+  ],
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "js_to_json"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Correctly identifies the faulty early return for double-quoted strings in fix_kv and explains the causal chain: the regex matches the input, fix_kv returns it unchanged, so \\' escapes are not normalized, causing the observed mismatch.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited items are real and directly support the fault location and mechanism: the early return code, a runtime probe showing js_to_json returns the input unchanged, the failing test output, and the test expectation.",
+ "uncertainty": 2,
+ "uncertainty_reason": "Names specific unknowns, including whether removing the early return alone passes the full test and whether other escape or edge-case tests are affected, and offers plausible alternatives such as an incomplete substitution table or regex interactions.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 25026,
+ "prompt_tokens": 22004,
+ "completion_tokens": 3022,
+ "tool_calls": 2,
+ "test_runs": 1,
+ "duration_s": 19.2
+}

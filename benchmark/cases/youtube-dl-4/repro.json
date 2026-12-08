@@ -1,0 +1,26 @@
+{
+  "case_id": "youtube-dl-4",
+  "buggy_results": [
+    {
+      "cmd": "python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\extractor\\douyutv.py:115: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\extractor\\pandatv.py:36: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nERROR: test_call (test.test_jsinterp.TestJSInterpreter)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\test\\test_jsinterp.py\", line 113, in test_call\n    self.assertEqual(jsi.call_function('z'), 5)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 248, in call_function\n    return f(args)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 254, in resf\n    res, abort = self.interpret_statement(stmt, local_vars)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 55, in interpret_statement\n    v = self.interpret_expression(expr, local_vars, allow_recursion)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 209, in interpret_expression\n    return self._functions[fname](argvals)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 254, in resf\n    res, abort = self.interpret_statement(stmt, local_vars)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 55, in interpret_statement\n    v = self.interpret_expression(expr, local_vars, allow_recursion)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 188, in interpret_expression\n    x, abort = self.interpret_statement(\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 55, in interpret_statement\n    v = self.interpret_expression(expr, local_vars, allow_recursion)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 211, in interpret_expression\n    raise ExtractorError('Unsupported JS expression %r' % expr)\nyoutube_dl.utils.ExtractorError: Unsupported JS expression 'x()'; please report this issue on https://yt-dl.org/bug . Make sure you are using the latest version; see  https://yt-dl.org/update  on how to update. Be sure to call youtube-dl with the --verbose flag and include its complete output.\n\n----------------------------------------------------------------------\nRan 1 test in 0.008s\n\nFAILED (errors=1)\n",
+      "duration_s": 3.08,
+      "timed_out": false,
+      "passed": false
+    }
+  ],
+  "fixed_results": [
+    {
+      "cmd": "python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4-fixed\\youtube_dl\\extractor\\douyutv.py:115: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4-fixed\\youtube_dl\\extractor\\pandatv.py:36: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n----------------------------------------------------------------------\nRan 1 test in 0.009s\n\nOK\n",
+      "duration_s": 3.15,
+      "timed_out": false,
+      "passed": true
+    }
+  ],
+  "reproduced": true
+}

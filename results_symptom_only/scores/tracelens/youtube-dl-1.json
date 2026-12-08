@@ -1,0 +1,40 @@
+{
+ "case_id": "youtube-dl-1",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "_match_one",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "_match_one"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the bare-field/unary matching logic as the faulty operation and explains the causal chain: it checks presence/non-None or non-truthiness rather than boolean value, so 'is_live' with {'is_live': False} returns True and fails the assertion.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited evidence is directly relevant: the failing assertion (E5), the probe confirming incorrect boolean and title behavior (E7), and the location/delegation of match_str (E6/E3).",
+ "uncertainty": 2,
+ "uncertainty_reason": "It names the unexamined exact code of _match_one and offers plausible alternatives such as key-presence or string-conversion checks, rather than merely hedging.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 3,
+ "llm_calls": 7,
+ "total_tokens": 33313,
+ "prompt_tokens": 29698,
+ "completion_tokens": 3615,
+ "tool_calls": 5,
+ "test_runs": 1,
+ "duration_s": 23.1
+}

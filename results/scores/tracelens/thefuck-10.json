@@ -1,0 +1,43 @@
+{
+ "case_id": "thefuck-10",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "thefuck/rules/man.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": [
+   9,
+   27
+  ],
+  "gold_files": [
+   "thefuck/rules/man.py"
+  ],
+  "gold_functions": [
+   "get_new_command"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation: get_new_command always returns ['last_arg --help', 'man 3 X', 'man 2 X'] and never checks command.stderr. It also explains the causal chain: the unconditional ordering causes 'read --help' to appear first instead of 'man 3 read', and the missing stderr short-circuit causes extra 'man 3 missing'/'man 2 missing' items instead of only ['missing --help'].",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited items directly support the fault location and mechanism: inspect_file of man.py shows the unconditional list and absent stderr handling, the test source shows the expected behavior, run_tests reproduces the failures, and the Command definition confirms stderr is available.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names unknowns such as whether the exact intended fix should be inline, in a helper, or in match(), and whether only the 'No manual entry' stderr pattern matters. It also offers plausible alternatives.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 20297,
+ "prompt_tokens": 17446,
+ "completion_tokens": 2851,
+ "tool_calls": 3,
+ "test_runs": 1,
+ "duration_s": 15.9
+}

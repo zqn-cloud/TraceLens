@@ -1,0 +1,38 @@
+{
+ "case_id": "thefuck-6",
+ "workflow": "one_shot",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "thefuck/rules/git_branch_exists.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": null,
+  "gold_files": [
+   "thefuck/rules/git_branch_exists.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 1,
+ "mechanism_reason": "The diagnosis attributes the crash to an unchecked list index into an empty parsed list, which largely restates the IndexError symptom. It does not identify the actual faulty operation: the branch-name regex fails to match names containing single quotes, causing re.findall to return an empty list.",
+ "evidence_relevance": 1,
+ "evidence_reason": "The cited evidence items are mostly not real report items ('report:traceback', 'report:test_source', 'report:commands' are claimed not to exist). Only the general test outcome is referenced indirectly, so the citations do not directly support the stated mechanism.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names the unknown exact line and list, and gives plausible alternatives such as regex non-match versus split-command indexing, along with unverified rule source and parameter values.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 7,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1134,
+ "prompt_tokens": 718,
+ "completion_tokens": 416,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.4
+}

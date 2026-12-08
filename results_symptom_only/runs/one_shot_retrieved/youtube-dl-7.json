@@ -1,0 +1,91 @@
+{
+ "case_id": "youtube-dl-7",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "js_to_json",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The js_to_json function is supposed to convert JavaScript-style single-quoted strings into JSON double-quoted strings, unescaping embedded escaped single quotes (\\') into plain single quotes ('). The observed output retains the backslash before each single quote (\"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"), meaning the string-unescaping step fails to strip the backslash preceding a single quote. This produces a JSON string whose content differs from the expected value, so the assertEqual fails.",
+  "evidence": [
+   {
+    "evidence_id": "E1",
+    "claim": "The repository contains youtube_dl/utils.py (implied by the source tree) and test/test_utils.py, the location of the failing test and the js_to_json implementation."
+   }
+  ],
+  "uncertainty": {
+   "summary": "No stack frame or source of js_to_json was provided, so the exact faulty line and the precise regex/unescape logic cannot be confirmed; the diagnosis is inferred from the failure message showing retained backslashes before single quotes.",
+   "alternatives": [
+    "The unescape step handles double-quote escapes but not single-quote escapes, leaving \\' intact.",
+    "The regex that matches quoted strings fails to include the escaped-quote case, so the backslash is passed through verbatim.",
+    "The fix may reside in a helper (e.g. a replace/unescape routine) rather than directly in js_to_json."
+   ],
+   "unverified": [
+    "The actual content of js_to_json in youtube_dl/utils.py was not shown.",
+    "Whether the other assertions in the test (null handling, unicode escape) pass was not observed.",
+    "Whether the failure is in js_to_json or in a shared unescape helper."
+   ]
+  },
+  "confidence": 0.6
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".gitignore\n.travis.yml\nAUTHORS\nbin/youtube-dl\nCONTRIBUTING.md\ndevscripts/bash-completion.in\ndevscripts/bash-completion.py\ndevscripts/buildserver.py\ndevscripts/check-porn.py\ndevscripts/fish-completion.in\ndevscripts/fish-completion.py\ndevscripts/generate_aes_testdata.py\ndevscripts/gh-pages/add-version.py\ndevscripts/gh-pages/generate-download.py\ndevscripts/gh-pages/sign-versions.py\ndevscripts/gh-pages/update-copyright.py\ndevscripts/gh-pages/update-feed.py\ndevscripts/gh-pages/update-sites.py\ndevscripts/make_contributing.py\ndevscripts/make_readme.py\ndevscripts/make_supportedsites.py\ndevscripts/posix-locale.sh\ndevscripts/prepare_manpage.py\ndevscripts/release.sh\ndevscripts/SizeOfImage.patch\ndevscripts/SizeOfImage_w.patch\ndevscripts/wine-py2exe.sh\ndevscripts/zsh-completion.in\ndevscripts/zsh-completion.py\ndocs/.gitignore\ndocs/conf.py\ndocs/index.rst\ndocs/Makefile\ndocs/module_guide.rst\ndocs/supportedsites.md\nLICENSE\nMakefile\nMANIFEST.in\nREADME.md\nsetup.cfg\nsetup.py\ntest/__init__.py\ntest/helper.py\ntest/parameters.json\ntest/swftests/.gitignore\ntest/swftests/ArrayAccess.as\ntest/swftests/ClassCall.as\ntest/swftests/ClassConstruction.as\ntest/swftests/ConstantInt.as\ntest/swftests/ConstArrayAccess.as\ntest/swftests/DictCall.as\ntest/swftests/EqualsOperator.as\ntest/swftests/LocalVars.as\ntest/swftests/MemberAssignment.as\ntest/swftests/NeOperator.as\ntest/swftests/PrivateCall.as\ntest/swftests/PrivateVoidCall.as\ntest/swftests/StaticAssignment.as\ntest/swftests/StaticRetrieval.as\ntest/swftests/StringBasics.as\ntest/swftests/StringCharCodeAt.as\ntest/swftests/StringConversion.as\ntest/test_aes.py\ntest/test_age_restriction.py\ntest/test_all_urls.py\ntest/test_cache.py\ntest/test_compat.py\ntest/test_download.py\ntest/test_execution.py\ntest/test_http.py\ntest/test_InfoExtractor.py\ntest/test_jsinterp.py\ntest/test_netrc.py\ntest/test_postprocessors.py\ntest/test_subtitles.py\ntest/test_swfinterp.py\ntest/test_unicode_literals.py\ntest/test_utils.py\ntest/test_write_annotations.py\ntest/test_youtube_lists.py\ntest/test_youtube_signature.py\ntest/test_YoutubeDL.py\ntest/testcert.pem\ntox.ini\nyoutube-dl.plugin.zsh\nyoutube_dl/__init__.py\nyoutube_dl/__main__.py\nyoutube_dl/aes.py\nyoutube_dl/cache.py\nyoutube_dl/compat.py\nyoutube_dl/downloader/__init__.py\nyoutube_dl/downloader/common.py\nyoutube_dl/downloader/dash.py\nyoutube_dl/downloader/external.py\nyoutube_dl/downloader/f4m.py\nyoutube_dl/downloader/fragment.py\nyoutube_dl/downloader/hls.py\nyoutube_dl/downloader/http.py\nyoutube_dl/downloader/rtmp.py\nyoutube_dl/downloader/rtsp.py\nyoutube_dl/extractor/__init__.py\nyoutube_dl/extractor/abc.py\nyoutube_dl/extractor/abc7news.py\nyoutube_dl/extractor/academicearth.py\nyoutube_dl/extractor/addanime.py\nyoutube_dl/extractor/adobetv.py\nyoutube_dl/extractor/adultswim.py\nyoutube_dl/extractor/aftenposten.py\nyoutube_dl/extractor/aftonbladet.py\nyoutube_dl/extractor/airmozilla.py\nyoutube_dl/extractor/aljazeera.py\nyoutube_dl/extractor/allocine.py\nyoutube_dl/extractor/alphaporno.py\nyoutube_dl/extractor/anitube.py\nyoutube_dl/extractor/anysex.py\nyoutube_dl/extractor/aol.py\nyoutube_dl/extractor/aparat.py\nyoutube_dl/extractor/appleconnect.py\nyoutube_dl/extractor/appletrailers.py\nyoutube_dl/extractor/archiveorg.py\nyoutube_dl/extractor/ard.py\nyoutube_dl/extractor/arte.py\nyoutube_dl/extractor/atresplayer.py\nyoutube_dl/extractor/atttechchannel.py\nyoutube_dl/extractor/audiomack.py\nyoutube_dl/extractor/azubu.py\nyoutube_dl/extractor/baidu.py\nyoutube_dl/extractor/bambuser.py\nyoutube_dl/extractor/bandcamp.py\nyoutube_dl/extractor/bbc.py\nyoutube_dl/extractor/beatportpro.py\nyoutube_dl/extractor/beeg.py\nyoutube_dl/extractor/behindkink.py\nyoutube_dl/extractor/bet.py\nyoutube_dl/extractor/bild.py\nyoutube_dl/extractor/bilibili.py\nyoutube_dl/extractor/blinkx.py\nyoutube_dl/extractor/bliptv.py\nyoutube_dl/extractor/bloomberg.py\nyoutube_dl/extractor/bpb.py\nyoutube_dl/extractor/br.py\nyoutube_dl/extractor/breakcom.py\nyoutube_dl/extractor/brightcove.py\nyoutube_dl/extractor/buzzfeed.py\nyoutube_dl/extractor/byutv.py\nyoutube_dl/extractor/c56.py\nyoutube_dl/extractor/camdemy.py\nyoutube_dl/extractor/canal13cl.py\nyoutube_dl/extractor/canalc2.py\nyoutube_dl/extractor/canalplus.py\nyoutube_dl/extractor/cbs.py\nyoutube_dl/extractor/cbsnews.py\nyoutube_dl/extractor/cbssports.py\nyoutube_dl/extractor/ccc.py\nyoutube_dl/extractor/ceskatelevize.py\nyoutube_dl/extractor/channel9.py\nyoutube_dl/extractor/chaturbate.py\nyoutube_dl/extractor/chilloutzone.py\nyoutube_dl/extractor/chirbit.py\nyoutube_dl/extractor/cinchcast.py\nyoutube_dl/extractor/cinemassacre.py\nyoutube_dl/extractor/clipfish.py\nyoutube_dl/extractor/cliphunter.py\nyoutube_dl/extractor/clipsyndicate.py\nyoutube_dl/extractor/cloudy.py\nyoutube_dl/extractor/clubic.py\nyoutube_dl/extractor/cmt.py\nyoutube_dl/extractor/cnet.py\nyoutube_dl/extractor/cnn.py\nyoutube_dl/extractor/collegehumor.py\nyoutube_dl/extractor/collegerama.py\nyoutube_dl/extractor/comcarcoff.py\nyoutube_dl/extractor/comedycentral.py\nyoutube_dl/extractor/common.py\nyoutube_dl/extractor/commonmistakes.py\nyoutube_dl/extractor/conde",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 1,
+  "valid_citations": 1,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 2562,
+  "completion_tokens": 402,
+  "total_tokens": 2964,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2562,
+    "completion_tokens": 402,
+    "latency_s": 2.36,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.4,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "1 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 2.41,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:41:54",
+ "bug_report": "# Failing test report: youtube-dl bug #7\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld` -> FAILED (exit code 1, 2.16s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:482\n    def test_js_to_json_realworld(self):\n        inp = '''{\n            'clip':{'provider':'pseudo'}\n        }'''\n        self.assertEqual(js_to_json(inp), '''{\n            \"clip\":{\"provider\":\"pseudo\"}\n        }''')\n        json.loads(js_to_json(inp))\n\n        inp = '''{\n            'playlist':[{'controls':{'all':null}}]\n        }'''\n        self.assertEqual(js_to_json(inp), '''{\n            \"playlist\":[{\"controls\":{\"all\":null}}]\n        }''')\n\n        inp = '''\"The CW\\\\'s \\\\'Crazy Ex-Girlfriend\\\\'\"'''\n        self.assertEqual(js_to_json(inp), '''\"The CW's 'Crazy Ex-Girlfriend'\"''')\n\n        inp = '\"SAND Number: SAND 2013-7800P\\\\nPresenter: Tom Russo\\\\nHabanero Software Training - Xyce Software\\\\nXyce, Sandia\\\\u0027s\"'\n        json_code = js_to_json(inp)\n        self.assertEqual(json.loads(json_code), json.loads(inp))\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld`\n\n```\n  if error_code is not 0:\n======================================================================\nFAIL: test_js_to_json_realworld (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nAssertionError: '\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"' != '\"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"'\n- \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"\n?        -   -                    -\n+ \"The CW's 'Crazy Ex-Girlfriend'\"\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

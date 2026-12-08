@@ -1,0 +1,32 @@
+<Slide style={{width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif'}}>
+    <Box style={{position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8'}} />
+    <Box style={{height: '84px', justifyContent: 'flex-end', paddingBottom: 8}}>
+        <Text style={{fontSize: 34, color: '#0E3F8C', lineHeight: 1.2, fontWeight: 'bold'}}>Limitations</Text>
+    </Box>
+    <Box style={{height: '1px', background: '#D6DCE5'}} />
+    <Box style={{height: '576px', paddingTop: 20, paddingBottom: 16, gap: 20}}>
+        <Box style={{flexDirection: 'row', gap: 20, height: '470px'}}>
+                    <Box style={{gap: 14, flex: 1}}>
+                        <Text style={{fontSize: 24, color: '#0E3F8C', lineHeight: 1.45, fontWeight: 'bold'}}>Limitations of the study</Text>
+                        <Text style={{fontSize: 19, color: '#1A2230', lineHeight: 1.42}}>• Small, well-known benchmark: 14 bugs from four popular repositories whose fixes are public and may be in the model's training data. That could help every workflow equally, but we cannot measure it.</Text>
+                        <Text style={{fontSize: 19, color: '#1A2230', lineHeight: 1.42}}>• Model-based judging: three of four dimensions are scored by a language model. It works from the reference fix, but it can be lenient: it gave partial credit to one-shot citations that only restate the report. Fault location and citation grounding are checked by code, not by the judge.</Text>
+                        <Text style={{fontSize: 19, color: '#1A2230', lineHeight: 1.42}}>• Single runs: each workflow was run once per case at temperature 0, so run-to-run variance is not measured.</Text>
+                    </Box>
+            
+                    <Box style={{gap: 14, flex: 1}}>
+                        <Text style={{fontSize: 24, color: '#0E3F8C', lineHeight: 1.45, fontWeight: 'bold'}}>Limitations of the method</Text>
+                        <Text style={{fontSize: 19, color: '#1A2230', lineHeight: 1.42}}>• The rubric rewards what the agent is built to do. Evidence relevance cannot be won by a baseline, and all workflows were asked for an uncertainty statement, which is why that dimension does not separate them.</Text>
+                        <Text style={{fontSize: 19, color: '#1A2230', lineHeight: 1.42}}>• Fault location is scored at file and function level with a ten-line tolerance for line ranges.</Text>
+                        <Text style={{fontSize: 19, color: '#1A2230', lineHeight: 1.42}}>• The tools are read-only inspection plus small probes. TraceLens does not edit code, attach a debugger or bisect commits, and the benchmark projects are small and pure Python.</Text>
+                    </Box>
+            
+        </Box>
+        <Box style={{padding: '0 24px', background: '#E8EFF8', borderRadius: 8, flexDirection: 'row', alignItems: 'center'}}>
+            <Text style={{fontSize: 19, color: '#0E3F8C', lineHeight: 1.4}}>Next steps: more and newer bugs, repeated runs, a larger and open model, and tools that can bisect a failing change.</Text>
+        </Box>
+    </Box>
+    <Box style={{height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
+        <Text style={{fontSize: 14, color: '#4A5568', lineHeight: 1.45}}>TraceLens · IERG 5050</Text>
+        <Text style={{fontSize: 14, color: '#1E4FA8', lineHeight: 1.45}}>14</Text>
+    </Box>
+</Slide>

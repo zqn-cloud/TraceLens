@@ -1,0 +1,41 @@
+{
+ "case_id": "pysnooper-1",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 2,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "pysnooper/tracer.py",
+  "candidate_function": "",
+  "candidate_range": null,
+  "gold_files": [
+   "pysnooper/pycompat.py",
+   "pysnooper/tracer.py"
+  ],
+  "gold_functions": [
+   "get_source_from_frame"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation as opening the snoop output file without specifying encoding='utf-8', and gives a clear causal chain: Chinese text is written with the platform default non-UTF-8 encoding, then the test reads the file as UTF-8, producing the UnicodeDecodeError. This matches the reference fix, which adds encoding='utf-8' to the FileWriter open call.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The cited repo_map evidence confirms that pysnooper/tracer.py and tests/test_chinese.py exist in the repository, which supports the likely location and test context. However, it only provides file listings and does not show the actual faulty open() call or encoding behavior, so the support is indirect.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names what remains unknown (the exact file-open call and encoding argument) and lists plausible alternatives, such as another file being read, an explicit non-UTF-8 encoding elsewhere, or binary-mode platform-default conversion.",
+ "groundedness": 1.0,
+ "total_citations": 2,
+ "invalid_citations": [],
+ "total": 9,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1579,
+ "prompt_tokens": 1137,
+ "completion_tokens": 442,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.6
+}

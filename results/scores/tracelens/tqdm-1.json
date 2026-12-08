@@ -1,0 +1,43 @@
+{
+ "case_id": "tqdm-1",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "tqdm/contrib/__init__.py",
+  "candidate_function": "tenumerate",
+  "candidate_range": [
+   41,
+   41
+  ],
+  "gold_files": [
+   "tqdm/contrib/__init__.py"
+  ],
+  "gold_functions": [
+   "tenumerate"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation in tenumerate (passing start as the second positional argument to tqdm_class) and traces the causal chain: start=42 becomes tqdm's desc argument, which reaches format_meter as prefix=42, and the prefix[-2:] slice raises TypeError. It also notes the enumerate offset is never applied, explaining the semantic failure.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited items directly support the stated fault location and mechanism: E3 shows the faulty call, E10 shows tqdm's signature with desc as second positional parameter, E6 shows the unguarded prefix slice, E12 reproduces the TypeError directly, E2 shows the failing start=42 assertion, and E14 reruns the failing test.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names what remains unknown, including the exact reference fix, whether the numpy branch mishandles start, and the teardown leak cause. It also presents a plausible alternative fix: coercing prefix in format_meter instead of changing tenumerate.",
+ "groundedness": 1.0,
+ "total_citations": 6,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 4,
+ "llm_calls": 9,
+ "total_tokens": 54651,
+ "prompt_tokens": 49749,
+ "completion_tokens": 4902,
+ "tool_calls": 9,
+ "test_runs": 1,
+ "duration_s": 27.8
+}

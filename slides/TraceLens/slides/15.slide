@@ -1,0 +1,50 @@
+<Slide style={{width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif'}}>
+    <Box style={{position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8'}} />
+    <Box style={{height: '84px', justifyContent: 'flex-end', paddingBottom: 8}}>
+        <Text style={{fontSize: 34, color: '#0E3F8C', lineHeight: 1.2, fontWeight: 'bold'}}>Conclusion</Text>
+    </Box>
+    <Box style={{height: '1px', background: '#D6DCE5'}} />
+    <Box style={{height: '576px', paddingTop: 20, paddingBottom: 16, gap: 20}}>
+        <Box style={{flexDirection: 'row', gap: 16, height: '150px'}}>
+            <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+            <Text style={{fontSize: 30, color: '#1E4FA8', lineHeight: 1.25, fontWeight: 'bold'}}>10.86 / 11</Text>
+            <Text style={{fontSize: 16, color: '#1A2230', lineHeight: 1.45}}>with the full report, against 8.57 for one-shot</Text>
+            </Box>
+            <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+            <Text style={{fontSize: 30, color: '#1E4FA8', lineHeight: 1.25, fontWeight: 'bold'}}>10.57 / 11</Text>
+            <Text style={{fontSize: 16, color: '#1A2230', lineHeight: 1.45}}>without the stack trace, against 8.14</Text>
+            </Box>
+            <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+            <Text style={{fontSize: 30, color: '#1E4FA8', lineHeight: 1.25, fontWeight: 'bold'}}>134 / 134</Text>
+            <Text style={{fontSize: 16, color: '#1A2230', lineHeight: 1.45}}>citations resolve to stored evidence</Text>
+            </Box>
+            <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+            <Text style={{fontSize: 30, color: '#1E4FA8', lineHeight: 1.25, fontWeight: 'bold'}}>15 ×</Text>
+            <Text style={{fontSize: 16, color: '#1A2230', lineHeight: 1.45}}>the tokens of a one-shot answer, 22 seconds per case</Text>
+            </Box>
+        </Box>
+        <Box style={{flexDirection: 'row', gap: 20, height: '276px'}}>
+                    <Box style={{gap: 14, flex: 1}}>
+                        <Text style={{fontSize: 23, color: '#0E3F8C', lineHeight: 1.45, fontWeight: 'bold'}}>What we conclude</Text>
+                        <Text style={{fontSize: 18, color: '#1A2230', lineHeight: 1.42}}>• With the same model, an investigation before the diagnosis improves every dimension we can compare.</Text>
+                        <Text style={{fontSize: 18, color: '#1A2230', lineHeight: 1.42}}>• Grounding is cheap to enforce: numbered evidence and a citation check remove every invented reference.</Text>
+                        <Text style={{fontSize: 18, color: '#1A2230', lineHeight: 1.42}}>• The agent is not always right; its recorded investigation shows a reader when it is not.</Text>
+                    </Box>
+            
+                    <Box style={{gap: 14, flex: 1}}>
+                        <Text style={{fontSize: 23, color: '#0E3F8C', lineHeight: 1.45, fontWeight: 'bold'}}>What TraceLens is</Text>
+                        <Text style={{fontSize: 18, color: '#1A2230', lineHeight: 1.42}}>• A LangGraph state machine with seven nodes, six sandboxed tools and fixed budgets.</Text>
+                        <Text style={{fontSize: 18, color: '#1A2230', lineHeight: 1.42}}>• A reproducible harness for 14 BugsInPy bugs, with one environment per bug.</Text>
+                        <Text style={{fontSize: 18, color: '#1A2230', lineHeight: 1.42}}>• A Streamlit viewer that replays every investigation and can start a new one.</Text>
+                    </Box>
+            
+        </Box>
+        <Box style={{padding: '0 24px', background: '#0E3F8C', borderRadius: 8, flexDirection: 'row', alignItems: 'center'}}>
+            <Text style={{fontSize: 18, color: '#FFFFFF', lineHeight: 1.4}}>Project page, source code, all traces and the blind human-rating sheet are in the repository.</Text>
+        </Box>
+    </Box>
+    <Box style={{height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
+        <Text style={{fontSize: 14, color: '#4A5568', lineHeight: 1.45}}>TraceLens · IERG 5050</Text>
+        <Text style={{fontSize: 14, color: '#1E4FA8', lineHeight: 1.45}}>15</Text>
+    </Box>
+</Slide>

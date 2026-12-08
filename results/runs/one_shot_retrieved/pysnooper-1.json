@@ -1,0 +1,88 @@
+{
+ "case_id": "pysnooper-1",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "pysnooper/tracer.py",
+   "function": "",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The tracer writes its log output to the file without specifying UTF-8 encoding, so on Windows the default locale encoding (e.g. cp1252/gbk) is used. The non-ASCII variable value '失败' is therefore encoded in a non-UTF-8 codec, producing bytes like 0xb0 that are invalid UTF-8. When the test reopens the file with encoding='utf-8', decoding fails with UnicodeDecodeError at the position of the Chinese characters.",
+  "evidence": [
+   {
+    "evidence_id": "E1",
+    "claim": "The repository contains pysnooper/tracer.py, the module responsible for writing snoop output, and tests/test_chinese.py, the failing test."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact line in tracer.py where the file is opened is not shown in the retrieved evidence; the diagnosis is inferred from the symptom (non-UTF-8 bytes in the log) and the known behavior of Python's default open() encoding on Windows.",
+   "alternatives": [
+    "The log file may be opened in binary mode or with an explicit non-UTF-8 encoding in tracer.py.",
+    "The encoding issue could originate in a helper in utils.py rather than tracer.py."
+   ],
+   "unverified": [
+    "The precise open() call and its encoding argument in tracer.py were not observed.",
+    "Whether the reference fix adds encoding='utf-8' to the file open call."
+   ]
+  },
+  "confidence": 0.8
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".gitignore\n.pytest_cache/.gitignore\n.pytest_cache/CACHEDIR.TAG\n.pytest_cache/README.md\n.pytest_cache/v/cache/lastfailed\n.pytest_cache/v/cache/nodeids\n.pytest_cache/v/cache/stepwise\n.travis.yml\nAUTHORS\nLICENSE\nmake_release.sh\nMANIFEST.in\nmisc/generate_authors.py\nmisc/IDE files/PySnooper.wpr\npysnooper/__init__.py\npysnooper/pycompat.py\npysnooper/tracer.py\npysnooper/utils.py\npysnooper/variables.py\nREADME.md\nrequirements.in\nrequirements.txt\nsetup.py\ntests/__init__.py\ntests/samples/__init__.py\ntests/samples/exception.py\ntests/samples/indentation.py\ntests/samples/recursion.py\ntests/test_chinese.py\ntests/test_pysnooper.py\ntests/utils.py\ntox.ini",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 1,
+  "valid_citations": 1,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1496,
+  "completion_tokens": 340,
+  "total_tokens": 1836,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1496,
+    "completion_tokens": 340,
+    "latency_s": 1.88,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 1.9,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "1 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 1.9,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:25",
+ "bug_report": "# Failing test report: PySnooper bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest -q -s tests/test_chinese.py::test_chinese` -> FAILED (exit code 1, 1.98s)\n\n## Failing test source\n\n```python\n# tests\\test_chinese.py:24\ndef test_chinese():\n    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:\n        path = folder / 'foo.log'\n        @pysnooper.snoop(path)\n        def foo():\n            a = 1\n            x = '失败'\n            return 7\n\n        foo()\n        with path.open(encoding='utf-8') as file:\n            output = file.read()\n        assert_output(\n            output,\n            (\n                CallEntry(),\n                LineEntry(),\n                VariableEntry('a'),\n                LineEntry(u\"x = '失败'\"),\n                VariableEntry(u'x', (u\"'失败'\" if pycompat.PY3 else None)),\n                LineEntry(),\n                ReturnEntry(),\n                ReturnValueEntry('7')\n            ),\n        )\n```\n\n## Output of `pytest -q -s tests/test_chinese.py::test_chinese`\n\n```\nF\n================================== FAILURES ===================================\n________________________________ test_chinese _________________________________\n\n    def test_chinese():\n        with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:\n            path = folder / 'foo.log'\n            @pysnooper.snoop(path)\n            def foo():\n                a = 1\n                x = '失败'\n                return 7\n    \n            foo()\n            with path.open(encoding='utf-8') as file:\n>               output = file.read()\n\ntests\\test_chinese.py:35: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <encodings.utf_8.IncrementalDecoder object at 0x000001C49E4C2520>\ninput = b\"19:42:55.582717 call        28         def foo():\\r\\n19:42:55.586715 line        29             a = 1\\r\\nNew var:......52 line        31             return 7\\r\\n19:42:55.599852 return      31             return 7\\r\\nReturn value:.. 7\\r\\n\"\nfinal = True\n\n    def decode(self, input, final=False):\n        # decode input (taking the buffer into account)\n        data = self.buffer + input\n>       (result, consumed) = self._buffer_decode(data, self.errors, final)\nE       UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb0 in position 174: invalid start byte\n\nC:\\Users\\HUAWEI\\AppData\\Roaming\\uv\\python\\cpython-3.8-windows-x86_64-none\\lib\\codecs.py:322: UnicodeDecodeError\n============================== warnings summary ===============================\npysnooper\\variables.py:3\npysnooper\\variables.py:3\n  D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\pysnooper-1\\pysnooper\\variables.py:3: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working\n    from collections import Mapping, Sequence\n\n-- Docs: https://docs.pytest.org/en/latest/warnings.html\n=========================== short test summary info ===========================\nFAILED tests/test_chinese.py::test_chinese - UnicodeDecodeError: 'utf-8' code...\n1 failed, 2 warnings in 0.51s\n```\n",
+ "attempts": 1
+}

@@ -1,0 +1,86 @@
+{
+ "case_id": "youtube-dl-1",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "match_str",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The test asserts several cases where match_str must return False, but one of them returns True, producing 'AssertionError: True is not false'. The most likely culprit is the handling of the '!is_live' / 'is_live' truthiness cases or the '<?' / '>?' optional-comparison operators: the test expects match_str('!is_live', {'is_live': None}) and match_str('!is_live', {}) to be True while match_str('is_live', {'is_live': None}) and match_str('is_live', {}) must be False. If match_str treats a missing/None value as truthy (or fails to negate correctly for None/missing), one of the assertFalse cases returns True. Alternatively, the '<?' operator (dislike_count <? 50) may be mishandled so that a missing key is treated as satisfying the comparison, making the 'like_count > 100 & dislike_count <? 50 & description' case with no dislike_count return True instead of False. Either way, match_str's evaluation of absent/None fields or the optional comparison operator is inverted relative to the expected semantics.",
+  "evidence": [
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test contains many assertFalse cases, including match_str('is_live', {'is_live': None}), match_str('is_live', {}), match_str('!is_live', {'is_live': True}), and the '<?' optional-comparison cases; any of these returning True yields 'True is not false'."
+   },
+   {
+    "evidence_id": "report:output",
+    "claim": "The failure is 'AssertionError: True is not false', confirming a case expected to be False returned True (not a ValueError or exception)."
+   },
+   {
+    "evidence_id": "report:commands",
+    "claim": "Only test_match_str fails, isolating the bug to match_str in youtube_dl/utils.py."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The report gives no stack frame or line number within match_str, so the exact failing assertion and the precise branch (None handling vs. '<?' operator vs. negation) cannot be pinned down.",
+   "alternatives": [
+    "The '<?' optional comparison operator is implemented so a missing key passes the comparison, making the dislike_count-absent case return True.",
+    "Negation '!' is applied incorrectly for None/missing values, so '!is_live' with is_live=True or 'is_live' with None returns the wrong boolean.",
+    "The 'x>?0' optional numeric comparison returns False when it should be True, but that would produce 'False is not true', which does not match the observed message."
+   ],
+   "unverified": [
+    "The actual implementation of match_str in youtube_dl/utils.py was not inspected.",
+    "Which specific assertion in test_match_str failed first.",
+    "Whether the failure is in the '<?' operator, the '!' negation, or None/missing-key truthiness handling."
+   ]
+  },
+  "confidence": 0.55
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1324,
+  "completion_tokens": 678,
+  "total_tokens": 2002,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1324,
+    "completion_tokens": 678,
+    "latency_s": 3.74,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 3.7,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:41:03",
+ "bug_report": "# Failing test report: youtube-dl bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_match_str` -> FAILED (exit code 1, 3.0s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:1045\n    def test_match_str(self):\n        self.assertRaises(ValueError, match_str, 'xy>foobar', {})\n        self.assertFalse(match_str('xy', {'x': 1200}))\n        self.assertTrue(match_str('!xy', {'x': 1200}))\n        self.assertTrue(match_str('x', {'x': 1200}))\n        self.assertFalse(match_str('!x', {'x': 1200}))\n        self.assertTrue(match_str('x', {'x': 0}))\n        self.assertFalse(match_str('x>0', {'x': 0}))\n        self.assertFalse(match_str('x>0', {}))\n        self.assertTrue(match_str('x>?0', {}))\n        self.assertTrue(match_str('x>1K', {'x': 1200}))\n        self.assertFalse(match_str('x>2K', {'x': 1200}))\n        self.assertTrue(match_str('x>=1200 & x < 1300', {'x': 1200}))\n        self.assertFalse(match_str('x>=1100 & x < 1200', {'x': 1200}))\n        self.assertFalse(match_str('y=a212', {'y': 'foobar42'}))\n        self.assertTrue(match_str('y=foobar42', {'y': 'foobar42'}))\n        self.assertFalse(match_str('y!=foobar42', {'y': 'foobar42'}))\n        self.assertTrue(match_str('y!=foobar2', {'y': 'foobar42'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 90, 'description': 'foo'}))\n        self.assertTrue(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'description': 'foo'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'dislike_count': 60, 'description': 'foo'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'dislike_count': 10}))\n        self.assertTrue(match_str('is_live', {'is_live': True}))\n        self.assertFalse(match_str('is_live', {'is_live': False}))\n        self.assertFalse(match_str('is_live', {'is_live': None}))\n        self.assertFalse(match_str('is_live', {}))\n        self.assertFalse(match_str('!is_live', {'is_live': True}))\n        self.assertTrue(match_str('!is_live', {'is_live': False}))\n        self.assertTrue(match_str('!is_live', {'is_live': None}))\n        self.assertTrue(match_str('!is_live', {}))\n        self.assertTrue(match_str('title', {'title': 'abc'}))\n        self.assertTrue(match_str('title', {'title': ''}))\n        self.assertFalse(match_str('!title', {'title': 'abc'}))\n        self.assertFalse(match_str('!title', {'title': ''}))\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_match_str`\n\n```\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (failures=1)\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

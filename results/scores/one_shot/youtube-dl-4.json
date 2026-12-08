@@ -1,0 +1,41 @@
+{
+ "case_id": "youtube-dl-4",
+ "workflow": "one_shot",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "youtube_dl/jsinterp.py",
+  "candidate_function": "interpret_expression",
+  "candidate_range": [
+   188,
+   211
+  ],
+  "gold_files": [
+   "youtube_dl/jsinterp.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Diagnosis correctly identifies that zero-argument calls like x() are not matched by the call pattern and fall through to the unsupported-expression raise, causing the nested z()->y()->x() chain to fail.",
+ "evidence_relevance": 3,
+ "evidence_reason": "The traceback and test source cited from the report directly show the unsupported expression x() and the zero-argument function definition, supporting the mechanism, despite the 'no such evidence item exists' annotation.",
+ "uncertainty": 2,
+ "uncertainty_reason": "It names the unknown exact regex/parsing condition and lists plausible alternatives such as regex requiring at least one argument and mis-tokenization.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2079,
+ "prompt_tokens": 1538,
+ "completion_tokens": 541,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.0
+}

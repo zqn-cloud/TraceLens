@@ -1,0 +1,43 @@
+{
+ "case_id": "youtube-dl-7",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "js_to_json",
+  "candidate_range": [
+   1698,
+   1720
+  ],
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "js_to_json"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis correctly identifies the faulty operation: the double-quote branch in fix_kv returns tokens unchanged, so escaped single quotes inside double-quoted strings are never unescaped. It also gives the causal chain from regex matching the whole token to the short-circuit preserving \\' and causing the failing assertion.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited items exist and directly support the fault location and mechanism: the code definition shows the early return, the executed snippets confirm the token is matched whole and returned unchanged, and the traceback shows the exact mismatched escape expected by the test.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names what remains unknown (the exact intended fix, whether regex or branch modification, and handling of other escapes) and lists plausible alternatives such as regex capture failure or incorrect test expectation.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 20510,
+ "prompt_tokens": 17802,
+ "completion_tokens": 2708,
+ "tool_calls": 2,
+ "test_runs": 0,
+ "duration_s": 16.0
+}

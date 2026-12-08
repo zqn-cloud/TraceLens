@@ -1,0 +1,43 @@
+{
+ "case_id": "tqdm-1",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "tqdm/contrib/__init__.py",
+  "candidate_function": "tenumerate",
+  "candidate_range": [
+   41,
+   41
+  ],
+  "gold_files": [
+   "tqdm/contrib/__init__.py"
+  ],
+  "gold_functions": [
+   "tenumerate"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation (tenumerate passing start positionally to tqdm_class, where it is interpreted as desc) and traces the causal chain: desc becomes an int, format_meter's prefix[-2:] on an int raises TypeError, and the aborted iteration leaves a tqdm instance, triggering the posttest OSError.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited items exist and directly support the fault location or mechanism: E3 shows the buggy call, E12 confirms tqdm's second positional parameter is desc and reproduces the TypeError, E8 reproduces the start=42 failure, E7 shows the format_meter prefix failure, E2 is the failing test, and E5 explains the posttest OSError.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names specific unverified details (exact desc-to-prefix mapping, whether the leaked instance is the failing one, the reference fix) and provides plausible alternatives such as format_meter coercion or an independent leak, rather than only hedging generically.",
+ "groundedness": 1.0,
+ "total_citations": 6,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 3,
+ "llm_calls": 7,
+ "total_tokens": 39400,
+ "prompt_tokens": 34965,
+ "completion_tokens": 4435,
+ "tool_calls": 6,
+ "test_runs": 1,
+ "duration_s": 24.0
+}

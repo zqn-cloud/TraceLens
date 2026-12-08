@@ -1,0 +1,43 @@
+{
+ "case_id": "pysnooper-3",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "pysnooper/pysnooper.py",
+  "candidate_function": "get_write_function",
+  "candidate_range": [
+   24,
+   27
+  ],
+  "gold_files": [
+   "pysnooper/pysnooper.py"
+  ],
+  "gold_functions": [
+   "get_write_function"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation: the file-output branch's write() closure references an undefined name output_path instead of the enclosing output parameter. It also traces the causal chain: when the tracer first calls write(), the NameError is raised, so the decorated function fails before returning.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited evidence directly supports the fault location and mechanism: inspect_file shows get_write_function's parameter is output while the branch uses output_path; search_code confirms output_path appears only there; run_tests reproduces the NameError; symbol definitions for snoop and trace connect the file-output path to the failing write call.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names unresolved questions such as whether the correct fix is to rename the parameter or use output, and lists plausible alternatives including a refactor mismatch or a missing resolved-path variable.",
+ "groundedness": 1.0,
+ "total_citations": 5,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 6,
+ "total_tokens": 18936,
+ "prompt_tokens": 15764,
+ "completion_tokens": 3172,
+ "tool_calls": 3,
+ "test_runs": 1,
+ "duration_s": 19.9
+}

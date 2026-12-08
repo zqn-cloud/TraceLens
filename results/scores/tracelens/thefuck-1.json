@@ -1,0 +1,43 @@
+{
+ "case_id": "thefuck-1",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "thefuck/rules/pip_unknown_command.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": [
+   15,
+   16
+  ],
+  "gold_files": [
+   "thefuck/rules/pip_unknown_command.py"
+  ],
+  "gold_functions": [
+   "match"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty regex operation ([a-z]+ only matching lowercase letters) and explains the causal chain: the '+' in 'un+install' prevents a match, re.findall returns an empty list, and indexing [0] raises IndexError. It also notes why the other case passes.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited evidence directly supports the diagnosis: the file inspection shows the narrow regex, the test run shows the IndexError at line 15, the test source shows the 'un+install' parameter, and the Command definition confirms output is stored verbatim.",
+ "uncertainty": 2,
+ "uncertainty_reason": "It explicitly names what remains unverified (whether the second regex also needs widening and whether fixing the first regex alone suffices) and gives plausible alternatives such as the suggested-command regex being too narrow.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 19671,
+ "prompt_tokens": 16955,
+ "completion_tokens": 2716,
+ "tool_calls": 3,
+ "test_runs": 1,
+ "duration_s": 15.9
+}

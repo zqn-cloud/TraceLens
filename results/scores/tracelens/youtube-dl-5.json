@@ -1,0 +1,43 @@
+{
+ "case_id": "youtube-dl-5",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "unified_timestamp",
+  "candidate_range": [
+   1116,
+   1118
+  ],
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "unified_timestamp"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis precisely identifies the faulty operation (calling .timetuple() on the tuple returned by email.utils.parsedate_tz) and gives a clear causal chain: no strptime format matches for 'May 16, 2016 11:15 PM', so the fallback path runs, parsedate_tz returns a plain tuple, and .timetuple() raises AttributeError, producing the observed test error.",
+ "evidence_relevance": 2,
+ "evidence_reason": "Several cited probes directly support the mechanism (E8 shows parsedate_tz returns a tuple with no timetuple, E9 shows no date_format matches, E10 shows the PM adjustment is lost). However, E3's shown content does not display the cited line 1118 fallback and appears unrelated, and E4 is truncated before the fallback, so not every cited item directly supports the stated fault location.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names what remains unknown, such as whether the reference fix changes the fallback behavior or adds a matching date format, and lists plausible alternatives including the missing date format and lost PM/timezone adjustments.",
+ "groundedness": 1.0,
+ "total_citations": 6,
+ "invalid_citations": [],
+ "total": 10,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 29638,
+ "prompt_tokens": 26612,
+ "completion_tokens": 3026,
+ "tool_calls": 3,
+ "test_runs": 0,
+ "duration_s": 19.8
+}

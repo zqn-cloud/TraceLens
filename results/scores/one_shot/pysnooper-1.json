@@ -1,0 +1,41 @@
+{
+ "case_id": "pysnooper-1",
+ "workflow": "one_shot",
+ "report_mode": "full",
+ "location": {
+  "score": 0,
+  "file_match": false,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "pysnooper/pysnooper.py",
+  "candidate_function": "snoop",
+  "candidate_range": null,
+  "gold_files": [
+   "pysnooper/pycompat.py",
+   "pysnooper/tracer.py"
+  ],
+  "gold_functions": [
+   "get_source_from_frame"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "States the faulty operation (opening/log-writing without an explicit UTF-8 encoding) and gives a clear causal chain: non-ASCII data is written using the Windows locale encoding, then the test reads the file as UTF-8, producing the UnicodeDecodeError. The exact location is imprecise (the fix is in FileWriter.write, not directly in snoop), but the operation and chain are correct.",
+ "evidence_relevance": 0,
+ "evidence_reason": "All three cited evidence items are marked 'no such evidence item exists'; none are actual report items, so no cited evidence exists to support the diagnosis.",
+ "uncertainty": 2,
+ "uncertainty_reason": "Names unresolved details such as the exact source line and locale encoding, and offers plausible alternatives including that the encoding issue may be in a helper/write call rather than the open() call itself.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 5,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1748,
+ "prompt_tokens": 1279,
+ "completion_tokens": 469,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.5
+}

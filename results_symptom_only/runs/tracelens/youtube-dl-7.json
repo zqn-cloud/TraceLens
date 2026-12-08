@@ -1,0 +1,658 @@
+{
+ "case_id": "youtube-dl-7",
+ "workflow": "tracelens",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "js_to_json.fix_kv",
+   "line_range": "1703-1704"
+  },
+  "failure_mechanism": "The outer regex in js_to_json does match the double-quoted input string (including its \\' escapes), so fix_kv is invoked on it, but fix_kv immediately returns any value starting with a double quote unchanged (lines 1703-1704). Consequently the JS-style \\' escapes inside the double-quoted string are never normalized to bare apostrophes, and js_to_json returns the input verbatim, producing the observed mismatch where the expected output has unescaped apostrophes.",
+  "evidence": [
+   {
+    "evidence_id": "E2",
+    "claim": "fix_kv returns v unchanged when v.startswith('\"') at lines 1703-1704, before any escape-rewriting logic runs."
+   },
+   {
+    "evidence_id": "E5",
+    "claim": "A direct probe shows the outer regex matches the entire double-quoted input as one token and js_to_json returns it unchanged, confirming fix_kv is called but performs no unescaping."
+   },
+   {
+    "evidence_id": "E6",
+    "claim": "The failing test output shows js_to_json returning the input with \\' escapes intact instead of the expected bare apostrophes."
+   },
+   {
+    "evidence_id": "E3",
+    "claim": "The test at line 498-499 expects js_to_json to convert the double-quoted string with \\' escapes into one with bare apostrophes."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The evidence strongly localizes the fault to the early return for double-quoted strings in fix_kv, but the exact intended fix (whether to unescape \\' only, or all JS escapes, inside double-quoted strings) is not verified.",
+   "alternatives": [
+    "The escape-substitution table (lines 1707-1711) is also incomplete for double-quote contexts, so even removing the early return might not fully fix all cases.",
+    "The outer regex's handling of \\' inside double-quoted strings could interact with other escape sequences (e.g. \\u0027) in ways not yet tested."
+   ],
+   "unverified": [
+    "Whether removing the early return alone makes the full test pass, including the \\u0027 case at lines 501-503.",
+    "Whether other tests (e.g. test_js_to_json_edgecases) depend on the current early-return behavior."
+   ]
+  },
+  "confidence": 0.8
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".gitignore\n.travis.yml\nAUTHORS\nbin/youtube-dl\nCONTRIBUTING.md\ndevscripts/bash-completion.in\ndevscripts/bash-completion.py\ndevscripts/buildserver.py\ndevscripts/check-porn.py\ndevscripts/fish-completion.in\ndevscripts/fish-completion.py\ndevscripts/generate_aes_testdata.py\ndevscripts/gh-pages/add-version.py\ndevscripts/gh-pages/generate-download.py\ndevscripts/gh-pages/sign-versions.py\ndevscripts/gh-pages/update-copyright.py\ndevscripts/gh-pages/update-feed.py\ndevscripts/gh-pages/update-sites.py\ndevscripts/make_contributing.py\ndevscripts/make_readme.py\ndevscripts/make_supportedsites.py\ndevscripts/posix-locale.sh\ndevscripts/prepare_manpage.py\ndevscripts/release.sh\ndevscripts/SizeOfImage.patch\ndevscripts/SizeOfImage_w.patch\ndevscripts/wine-py2exe.sh\ndevscripts/zsh-completion.in\ndevscripts/zsh-completion.py\ndocs/.gitignore\ndocs/conf.py\ndocs/index.rst\ndocs/Makefile\ndocs/module_guide.rst\ndocs/supportedsites.md\nLICENSE\nMakefile\nMANIFEST.in\nREADME.md\nsetup.cfg\nsetup.py\ntest/__init__.py\ntest/helper.py\ntest/parameters.json\ntest/swftests/.gitignore\ntest/swftests/ArrayAccess.as\ntest/swftests/ClassCall.as\ntest/swftests/ClassConstruction.as\ntest/swftests/ConstantInt.as\ntest/swftests/ConstArrayAccess.as\ntest/swftests/DictCall.as\ntest/swftests/EqualsOperator.as\ntest/swftests/LocalVars.as\ntest/swftests/MemberAssignment.as\ntest/swftests/NeOperator.as\ntest/swftests/PrivateCall.as\ntest/swftests/PrivateVoidCall.as\ntest/swftests/StaticAssignment.as\ntest/swftests/StaticRetrieval.as\ntest/swftests/StringBasics.as\ntest/swftests/StringCharCodeAt.as\ntest/swftests/StringConversion.as\ntest/test_aes.py\ntest/test_age_restriction.py\ntest/test_all_urls.py\ntest/test_cache.py\ntest/test_compat.py\ntest/test_download.py\ntest/test_execution.py\ntest/test_http.py\ntest/test_InfoExtractor.py\ntest/test_jsinterp.py\ntest/test_netrc.py\ntest/test_postprocessors.py\ntest/test_subtitles.py\ntest/test_swfinterp.py\ntest/test_unicode_literals.py\ntest/test_utils.py\ntest/test_write_annotations.py\ntest/test_youtube_lists.py\ntest/test_youtube_signature.py\ntest/test_YoutubeDL.py\ntest/testcert.pem\ntox.ini\nyoutube-dl.plugin.zsh\nyoutube_dl/__init__.py\nyoutube_dl/__main__.py\nyoutube_dl/aes.py\nyoutube_dl/cache.py\nyoutube_dl/compat.py\nyoutube_dl/downloader/__init__.py\nyoutube_dl/downloader/common.py\nyoutube_dl/downloader/dash.py\nyoutube_dl/downloader/external.py\nyoutube_dl/downloader/f4m.py\nyoutube_dl/downloader/fragment.py\nyoutube_dl/downloader/hls.py\nyoutube_dl/downloader/http.py\nyoutube_dl/downloader/rtmp.py\nyoutube_dl/downloader/rtsp.py\nyoutube_dl/extractor/__init__.py\nyoutube_dl/extractor/abc.py\nyoutube_dl/extractor/abc7news.py\nyoutube_dl/extractor/academicearth.py\nyoutube_dl/extractor/addanime.py\nyoutube_dl/extractor/adobetv.py\nyoutube_dl/extractor/adultswim.py\nyoutube_dl/extractor/aftenposten.py\nyoutube_dl/extractor/aftonbladet.py\nyoutube_dl/extractor/airmozilla.py\nyoutube_dl/extractor/aljazeera.py\nyoutube_dl/extractor/allocine.py\nyoutube_dl/extractor/alphaporno.py\nyoutube_dl/extractor/anitube.py\nyoutube_dl/extractor/anysex.py\nyoutube_dl/extractor/aol.py\nyoutube_dl/extractor/aparat.py\nyoutube_dl/extractor/appleconnect.py\nyoutube_dl/extractor/appletrailers.py\nyoutube_dl/extractor/archiveorg.py\nyoutube_dl/extractor/ard.py\nyoutube_dl/extractor/arte.py\nyoutube_dl/extractor/atresplayer.py\nyoutube_dl/extractor/atttechchannel.py\nyoutube_dl/extractor/audiomack.py\nyoutube_dl/extractor/azubu.py\nyoutube_dl/extractor/baidu.py\nyoutube_dl/extractor/bambuser.py\nyoutube_dl/extractor/bandcamp.py\nyoutube_dl/extractor/bbc.py\nyoutube_dl/extractor/beatportpro.py\nyoutube_dl/extractor/beeg.py\nyoutube_dl/extractor/behindkink.py\nyoutube_dl/extractor/bet.py\nyoutube_dl/extractor/bild.py\nyoutube_dl/extractor/bilibili.py\nyoutube_dl/extractor/blinkx.py\nyoutube_dl/extractor/bliptv.py\nyoutube_dl/extractor/bloomberg.py\nyoutube_dl/extractor/bpb.py\nyoutube_dl/extractor/br.py\nyoutube_dl/extractor/breakcom.py\nyoutube_dl/extractor/brightcove.py\nyoutube_dl/extractor/buzzfeed.py\nyoutube_dl/extractor/byutv.py\nyoutube_dl/extractor/c56.py\nyoutube_dl/extractor/camdemy.py\nyoutube_dl/extractor/canal13cl.py\nyoutube_dl/extractor/canalc2.py\nyoutube_dl/extractor/canalplus.py\nyoutube_dl/extractor/cbs.py\nyoutube_dl/extractor/cbsnews.py\nyoutube_dl/extractor/cbssports.py\nyoutube_dl/extractor/ccc.py\nyoutube_dl/extractor/ceskatelevize.py\nyoutube_dl/extractor/channel9.py\nyoutube_dl/extractor/chaturbate.py\nyoutube_dl/extractor/chilloutzone.py\nyoutube_dl/extractor/chirbit.py\nyoutube_dl/extractor/cinchcast.py\nyoutube_dl/extractor/cinemassacre.py\nyoutube_dl/extractor/clipfish.py\nyoutube_dl/extractor/cliphunter.py\nyoutube_dl/extractor/clipsyndicate.py\nyoutube_dl/extractor/cloudy.py\nyoutube_dl/extractor/clubic.py\nyoutube_dl/extractor/cmt.py\nyoutube_dl/extractor/cnet.py\nyoutube_dl/extractor/cnn.py\nyoutube_dl/extractor/collegehumor.py\nyoutube_dl/extractor/collegerama.py\nyoutube_dl/extractor/comcarcoff.py\nyoutube_dl/extractor/comedycentral.py\nyoutube_dl/extractor/common.py\nyoutube_dl/extractor/commonmistakes.py\nyoutube_dl/extractor/conde",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "symbol_definition",
+   "description": "Definition of js_to_json",
+   "content": " 1698  def js_to_json(code):\n 1699      def fix_kv(m):\n 1700          v = m.group(0)\n 1701          if v in ('true', 'false', 'null'):\n 1702              return v\n 1703          if v.startswith('\"'):\n 1704              return v\n 1705          if v.startswith(\"'\"):\n 1706              v = v[1:-1]\n 1707              v = re.sub(r\"\\\\\\\\|\\\\'|\\\"\", lambda m: {\n 1708                  '\\\\\\\\': '\\\\\\\\',\n 1709                  \"\\\\'\": \"'\",\n 1710                  '\"': '\\\\\"',\n 1711              }[m.group(0)], v)\n 1712          return '\"%s\"' % v\n 1713  \n 1714      res = re.sub(r'''(?x)\n 1715          \"(?:[^\"\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^\"\\\\]*\"|\n 1716          '(?:[^'\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^'\\\\]*'|\n 1717          [a-zA-Z_][.a-zA-Z_0-9]*\n 1718          ''', fix_kv, code)\n 1719      res = re.sub(r',(\\s*[\\]}])', lambda m: m.group(1), res)\n 1720      return res\n 1721  \n 1722  \n 1723  def qualities(quality_ids):\n 1724      \"\"\" Get a numeric quality value out of a list of possible values \"\"\"\n 1725      def q(qid):\n 1726          try:\n 1727              return quality_ids.index(qid)\n 1728          except ValueError:\n 1729              return -1\n 1730      return q\n 1731  \n 1732  \n 1733  DEFAULT_OUTTMPL = '%(title)s-%(id)s.%(ext)s'\n 1734  \n 1735  \n 1736  def limit_length(s, length):\n 1737      \"\"\" Add ellipses to overly long strings \"\"\"\n 1738      if s is None:\n 1739          return None\n 1740      ELLIPSES = '...'\n 1741      if len(s) > length:\n 1742          return s[:length - len(ELLIPSES)] + ELLIPSES\n 1743      return s\n 1744  \n 1745  \n 1746  def version_tuple(v):\n 1747      return tuple(int(e) for e in re.split(r'[-.]', v))\n 1748  \n 1749  \n 1750  def is_outdated_version(version, limit, assume_new=True):\n 1751      if not version:\n 1752          return not assume_new\n 1753      try:\n 1754          return version_tuple(version) < version_tuple(limit)\n 1755      except ValueError:\n 1756          return not assume_new\n 1757  \n 1758  \n 1759  def ytdl_is_updateable():\n 1760      \"\"\" Returns if youtube-dl can be updated with -U \"\"\"\n 1761      from zipimport import zipimporter\n 1762  \n 1763      return isinstance(globals().get('__loader__'), zipimporter) or hasattr(sys, 'frozen')\n 1764  \n 1765  \n 1766  def args_to_str(args):\n 1767      # Get a short string representation for a subprocess command\n 1768      return ' '.join(shlex_quote(a) for a in args)\n 1769  \n 1770  \n 1771  def mimetype2ext(mt):\n 1772      _, _, res = mt.rpartition('/')\n 1773  \n 1774      return {\n 1775          'x-ms-wmv': 'wmv',\n 1776          'x-mp4-fragmented': 'mp4',\n 1777          'ttml+xml': 'ttml',\n 1778      }.get(res, res)\n... (2504 lines total, showing 1698-1778)",
+   "ref": "youtube_dl/utils.py:1698-1778"
+  },
+  {
+   "id": "E3",
+   "kind": "symbol_definition",
+   "description": "Definition of test_js_to_json_realworld",
+   "content": "  482      def test_js_to_json_realworld(self):\n  483          inp = '''{\n  484              'clip':{'provider':'pseudo'}\n  485          }'''\n  486          self.assertEqual(js_to_json(inp), '''{\n  487              \"clip\":{\"provider\":\"pseudo\"}\n  488          }''')\n  489          json.loads(js_to_json(inp))\n  490  \n  491          inp = '''{\n  492              'playlist':[{'controls':{'all':null}}]\n  493          }'''\n  494          self.assertEqual(js_to_json(inp), '''{\n  495              \"playlist\":[{\"controls\":{\"all\":null}}]\n  496          }''')\n  497  \n  498          inp = '''\"The CW\\\\'s \\\\'Crazy Ex-Girlfriend\\\\'\"'''\n  499          self.assertEqual(js_to_json(inp), '''\"The CW's 'Crazy Ex-Girlfriend'\"''')\n  500  \n  501          inp = '\"SAND Number: SAND 2013-7800P\\\\nPresenter: Tom Russo\\\\nHabanero Software Training - Xyce Software\\\\nXyce, Sandia\\\\u0027s\"'\n  502          json_code = js_to_json(inp)\n  503          self.assertEqual(json.loads(json_code), json.loads(inp))\n  504  \n  505      def test_js_to_json_edgecases(self):\n  506          on = js_to_json(\"{abc_def:'1\\\\'\\\\\\\\2\\\\\\\\\\\\'3\\\"4'}\")\n  507          self.assertEqual(json.loads(on), {\"abc_def\": \"1'\\\\2\\\\'3\\\"4\"})\n  508  \n  509          on = js_to_json('{\"abc\": true}')\n  510          self.assertEqual(json.loads(on), {'abc': True})\n  511  \n  512          # Ignore JavaScript code as well\n  513          on = js_to_json('''{\n  514              \"x\": 1,\n  515              y: \"a\",\n  516              z: some.code\n  517          }''')\n  518          d = json.loads(on)\n  519          self.assertEqual(d['x'], 1)\n  520          self.assertEqual(d['y'], 'a')\n  521  \n  522          on = js_to_json('[\"abc\", \"def\",]')\n  523          self.assertEqual(json.loads(on), ['abc', 'def'])\n  524  \n  525          on = js_to_json('{\"abc\": \"def\",}')\n  526          self.assertEqual(json.loads(on), {'abc': 'def'})\n  527  \n  528      def test_clean_html(self):\n  529          self.assertEqual(clean_html('a:\\nb'), 'a: b')\n  530          self.assertEqual(clean_html('a:\\n   \"b\"'), 'a:    \"b\"')\n  531  \n  532      def test_intlist_to_bytes(self):\n  533          self.assertEqual(\n  534              intlist_to_bytes([0, 1, 127, 128, 255]),\n  535              b'\\x00\\x01\\x7f\\x80\\xff')\n  536  \n  537      def test_args_to_str(self):\n  538          self.assertEqual(\n  539              args_to_str(['foo', 'ba/r', '-baz', '2 be', '']),\n  540              'foo ba/r -baz \\'2 be\\' \\'\\''\n  541          )\n  542  \n  543      def test_parse_filesize(self):\n  544          self.assertEqual(parse_filesize(None), None)\n  545          self.assertEqual(parse_filesize(''), None)\n  546          self.assertEqual(parse_filesize('91 B'), 91)\n  547          self.assertEqual(parse_filesize('foobar'), None)\n  548          self.assertEqual(parse_filesize('2 MiB'), 2097152)\n  549          self.assertEqual(parse_filesize('5 GB'), 5000000000)\n  550          self.assertEqual(parse_filesize('1.2Tb'), 1200000000000)\n  551          self.assertEqual(parse_filesize('1,24 KB'), 1240)\n  552  \n  553      def test_version_tuple(self):\n  554          self.assertEqual(version_tuple('1'), (1,))\n  555          self.assertEqual(version_tuple('10.23.344'), (10, 23, 344))\n  556          self.assertEqual(version_tuple('10.1-6'), (10, 1, 6))  # avconv style\n  557  \n  558      def test_detect_exe_version(self):\n  559          self.assertEqual(detect_exe_version('''ffmpeg version 1.2.1\n  560  built on May 27 2013 08:37:26 with gcc 4.7 (Debian 4.7.3-4)\n  561  configuration: --prefix=/usr --extra-'''), '1.2.1')\n  562          self.assertEqual(detect_exe_version('''ffmpeg version N-63176-g1fb4685\n... (730 lines total, showing 482-562)",
+   "ref": "test/test_utils.py:482-562"
+  },
+  {
+   "id": "E4",
+   "kind": "symbol_definition",
+   "description": "Definition of TestUtil",
+   "content": "   73  class TestUtil(unittest.TestCase):\n   74      def test_timeconvert(self):\n   75          self.assertTrue(timeconvert('') is None)\n   76          self.assertTrue(timeconvert('bougrg') is None)\n   77  \n   78      def test_sanitize_filename(self):\n   79          self.assertEqual(sanitize_filename('abc'), 'abc')\n   80          self.assertEqual(sanitize_filename('abc_d-e'), 'abc_d-e')\n   81  \n   82          self.assertEqual(sanitize_filename('123'), '123')\n   83  \n   84          self.assertEqual('abc_de', sanitize_filename('abc/de'))\n   85          self.assertFalse('/' in sanitize_filename('abc/de///'))\n   86  \n   87          self.assertEqual('abc_de', sanitize_filename('abc/<>\\\\*|de'))\n   88          self.assertEqual('xxx', sanitize_filename('xxx/<>\\\\*|'))\n   89          self.assertEqual('yes no', sanitize_filename('yes? no'))\n   90          self.assertEqual('this - that', sanitize_filename('this: that'))\n   91  \n   92          self.assertEqual(sanitize_filename('AT&T'), 'AT&T')\n   93          aumlaut = 'ä'\n   94          self.assertEqual(sanitize_filename(aumlaut), aumlaut)\n   95          tests = '\\u043a\\u0438\\u0440\\u0438\\u043b\\u043b\\u0438\\u0446\\u0430'\n   96          self.assertEqual(sanitize_filename(tests), tests)\n   97  \n   98          self.assertEqual(\n   99              sanitize_filename('New World record at 0:12:34'),\n  100              'New World record at 0_12_34')\n  101  \n  102          self.assertEqual(sanitize_filename('--gasdgf'), '_-gasdgf')\n  103          self.assertEqual(sanitize_filename('--gasdgf', is_id=True), '--gasdgf')\n  104          self.assertEqual(sanitize_filename('.gasdgf'), 'gasdgf')\n  105          self.assertEqual(sanitize_filename('.gasdgf', is_id=True), '.gasdgf')\n  106  \n  107          forbidden = '\"\\0\\\\/'\n  108          for fc in forbidden:\n  109              for fbc in forbidden:\n  110                  self.assertTrue(fbc not in sanitize_filename(fc))\n  111  \n  112      def test_sanitize_filename_restricted(self):\n  113          self.assertEqual(sanitize_filename('abc', restricted=True), 'abc')\n  114          self.assertEqual(sanitize_filename('abc_d-e', restricted=True), 'abc_d-e')\n  115  \n  116          self.assertEqual(sanitize_filename('123', restricted=True), '123')\n  117  \n  118          self.assertEqual('abc_de', sanitize_filename('abc/de', restricted=True))\n  119          self.assertFalse('/' in sanitize_filename('abc/de///', restricted=True))\n  120  \n  121          self.assertEqual('abc_de', sanitize_filename('abc/<>\\\\*|de', restricted=True))\n  122          self.assertEqual('xxx', sanitize_filename('xxx/<>\\\\*|', restricted=True))\n  123          self.assertEqual('yes_no', sanitize_filename('yes? no', restricted=True))\n  124          self.assertEqual('this_-_that', sanitize_filename('this: that', restricted=True))\n  125  \n  126          tests = 'a\\xe4b\\u4e2d\\u56fd\\u7684c'\n  127          self.assertEqual(sanitize_filename(tests, restricted=True), 'a_b_c')\n  128          self.assertTrue(sanitize_filename('\\xf6', restricted=True) != '')  # No empty filename\n  129  \n  130          forbidden = '\"\\0\\\\/&!: \\'\\t\\n()[]{}$;`^,#'\n  131          for fc in forbidden:\n  132              for fbc in forbidden:\n  133                  self.assertTrue(fbc not in sanitize_filename(fc, restricted=True))\n  134  \n  135          # Handle a common case more neatly\n  136          self.assertEqual(sanitize_filename('\\u5927\\u58f0\\u5e26 - Song', restricted=True), 'Song')\n  137          self.assertEqual(sanitize_filename('\\u603b\\u7edf: Speech', restricted=True), 'Speech')\n  138          # .. but make sure the file name is never empty\n  139          self.assertTrue(sanitize_filename('-', restricted=True) != '')\n  140          self.assertTrue(sanitize_filename(':', restricted=True) != '')\n  141  \n  142      def test_sanitize_ids(self):\n  143          self.assertEqual(sanitize_filename('_n_cd26wFpw', is_id=True), '_n_cd26wFpw')\n  144          self.assertEqual(sanitize_filename('_BD_eEpuzXw', is_id=True), '_BD_eEpuzXw')\n  145          self.assertEqual(sanitize_filename('N0Y__7-UOdI', is_id=True), 'N0Y__7-UOdI')\n  146  \n  147      def test_sanitize_path(self):\n  148          if sys.platform != 'win32':\n  149              return\n  150  \n  151          self.assertEqual(sanitize_path('abc'), 'abc')\n  152          self.assertEqual(sanitize_path('abc/def'), 'abc\\\\def')\n  153          self.assertEqual(sanitize_path('abc\\\\def'), 'abc\\\\def')\n... (730 lines total, showing 73-153)",
+   "ref": "test/test_utils.py:73-153"
+  },
+  {
+   "id": "E5",
+   "kind": "tool:run_python",
+   "description": "run_python({\"code\": \"import re\\nfrom youtube_dl.utils import js_to_json\\ninp = '''\\\"The CW\\\\\\\\'s \\\\\\\\'Crazy Ex-Girlfriend\\\\\\\\'\\\"'''\\nprint(repr(inp))\\nout = js_to_json(inp)\\nprint(repr(out))\\n# also test the regex match directly\\npat = r'''(?x)\\n    \\\"(?:[^\\\"\\\\\\\\]*(?:\\\\\\\\\\\\\\\\|\\\\\\\\['\\\"nu]))*[^\\\"\\\\\\\\]*\\\"|\\n    '(?:[^'\\\\\\\\]*(?:\\\\\\\\\\\\\\\\|\\\\\\\\['\\\"nu]))*[^'\\\\\\\\]*'|\\n    [a-zA-Z_][.a-zA-Z_0-9]*\\n    '''\\nprint([m.group(0) for m in re.finditer(pat, inp)])\"}) -> ok",
+   "content": "'\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'\n'\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'\n['\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"']\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\youtube_dl\\extractor\\douyutv.py:69: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+   "ref": ""
+  },
+  {
+   "id": "E6",
+   "kind": "tool:run_tests",
+   "description": "run_tests({}) -> failed",
+   "content": "$ python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld\nexit_code=1 duration=1.42s\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\youtube_dl\\extractor\\douyutv.py:69: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_js_to_json_realworld (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\test\\test_utils.py\", line 499, in test_js_to_json_realworld\n    self.assertEqual(js_to_json(inp), '''\"The CW's 'Crazy Ex-Girlfriend'\"''')\nAssertionError: '\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"' != '\"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"'\n- \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"\n?        -   -                    -\n+ \"The CW's 'Crazy Ex-Girlfriend'\"\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+   "ref": "python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld"
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "The regex in js_to_json's outer re.sub does not match the double-quoted string containing \\' escapes, so fix_kv is never applied to it and the backslash-escaped apostrophes pass through unchanged.",
+   "mechanism": "The alternation for double-quoted strings is \"(?:[^\"\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^\"\\\\]*\". The inner escape class only permits \\\\, \\', \\\", \\n, \\u after a backslash. In the input \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\" the sequence is backslash-backslash-quote (a literal backslash followed by an apostrophe in the actual string). The pattern's [^\"\\\\]* stops at the backslash, then (?:\\\\\\\\|\\\\['\"nu]) must consume either two backslashes or backslash+quote. Here it consumes the two backslashes, leaving the apostrophe to be matched by [^\"\\\\]* — which is fine — but the overall match may still succeed. If it does match, fix_kv returns v unchanged because v.startswith('\"') is true, so no unescaping of \\' occurs. Either way (no match or match-with-early-return), the \\' sequences are never converted to bare apostrophes, producing the observed output with backslashes intact.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "js_to_json"
+   },
+   "confidence": 0.55,
+   "check": "Run a probe: import re and js_to_json from youtube_dl.utils, then print(repr(js_to_json('\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'))) and separately apply the outer regex to the input to see whether fix_kv is invoked and what it returns. Also test the regex match object's group(0) to confirm whether the whole string is captured.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E5"
+   ],
+   "reasoning": "E5's direct regex probe shows finditer matches the entire double-quoted string, so the outer re.sub does match and fix_kv is invoked. H1's predicted behaviour (no match, output unchanged) is contradicted; output is unchanged but for a different reason."
+  },
+  {
+   "id": "H2",
+   "statement": "fix_kv's early return for values starting with a double quote (line 1703-1704) is the structural fault: it skips all unescaping for double-quoted strings, so JS-style \\' escapes inside double-quoted strings are never normalized to JSON-valid bare apostrophes.",
+   "mechanism": "fix_kv returns v unchanged whenever v.startswith('\"'). The test input is a double-quoted string containing \\' escapes. Because the function short-circuits, the substitution table that maps \"\\'\" to \"'\" (lines 1707-1711) is only ever applied to single-quoted strings. Thus the escaped apostrophes survive into the output, and the assertion comparing against \"The CW's 'Crazy Ex-Girlfriend'\" fails exactly as reported.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "js_to_json.fix_kv"
+   },
+   "confidence": 0.5,
+   "check": "Probe fix_kv indirectly: call js_to_json on a double-quoted string with \\' and on a single-quoted string with \\' and compare outputs. If the single-quoted case unescapes but the double-quoted case does not, the early-return branch is confirmed as the mechanism.",
+   "status": "supported",
+   "evidence_for": [
+    "E5",
+    "E6"
+   ],
+   "evidence_against": [],
+   "reasoning": "E5 shows the regex matches the whole double-quoted string yet js_to_json returns it unchanged with backslashes intact. E6 confirms the same failure. This is exactly H2's prediction: the string is matched but fix_kv's early return for double-quoted values skips unescaping, so \\' is never normalized."
+  },
+  {
+   "id": "H3",
+   "statement": "The escape-handling substitution table in fix_kv is incomplete/incorrect for the double-quote context: it maps \"\\'\" to \"'\" only for single-quoted strings, and there is no code path that rewrites \\' to ' inside already-double-quoted strings, so the output retains backslashes.",
+   "mechanism": "The lambda dict at lines 1707-1711 handles '\\\\', \"\\'\", and '\"' but is only reached after stripping single quotes (v = v[1:-1]). For a double-quoted input the function returns before this block. Consequently the only transformation applied to double-quoted strings is none, and the literal characters backslash-apostrophe remain, which json.loads would reject or which simply differs from the expected bare apostrophe, matching the AssertionError diff showing '-' markers under each backslash.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "js_to_json.fix_kv"
+   },
+   "confidence": 0.35,
+   "check": "Inspect the diff in the failure output: the '-' line contains backslashes before each apostrophe while the '+' line does not, confirming the substitution never ran. Cross-check by calling js_to_json on a single-quoted equivalent and observing that it does unescape.",
+   "status": "revised",
+   "evidence_for": [
+    "E5",
+    "E6"
+   ],
+   "evidence_against": [],
+   "reasoning": "H3 correctly identifies that no code path rewrites \\' inside double-quoted strings, but attributes it to an incomplete substitution table. The direct evidence (E5) shows the string is matched and returned unchanged, consistent with the early-return mechanism rather than a table gap. The mechanism is better described as the early return in fix_kv for double-quoted values.",
+   "revised_statement": "fix_kv returns double-quoted values unchanged via an early return, so no unescaping of \\' occurs inside double-quoted strings; the substitution table is never reached for these values."
+  },
+  {
+   "id": "H4",
+   "statement": "The test input's escaping level is misread: the test string contains double backslashes (\\\\') which represent a literal backslash followed by an apostrophe, and js_to_json is expected to collapse \\\\' to ', but the current implementation only collapses \\' (single backslash + quote) in single-quoted strings, so the double-backslash form is mishandled.",
+   "mechanism": "In the test source, inp = '''\"The CW\\\\'s ...''' means the runtime string is \"The CW\\'s ...\" (one backslash before the apostrophe). The regex alternation for double-quoted strings allows \\\\ (two chars) or \\['\"nu]; a backslash followed by an apostrophe is not in the allowed set for the double-quoted branch, so the match may terminate early or the escape is left untouched. The expected behavior requires converting \\' to ' inside double-quoted strings, which the current code does not do, yielding the observed leftover backslashes.",
+   "fault_location": {
+    "file": "youtube_dl/utils.py",
+    "function": "js_to_json"
+   },
+   "confidence": 0.3,
+   "check": "Print the repr of the test input string to confirm the exact number of backslashes, then run the outer regex against it and inspect match spans to see where matching stops relative to the \\' sequences.",
+   "status": "contradicted",
+   "evidence_for": [],
+   "evidence_against": [
+    "E5",
+    "E6"
+   ],
+   "reasoning": "E5's repr shows the input contains single backslash + apostrophe (\\'), not double backslash. The test source uses \\' in a Python string, which is a single backslash followed by apostrophe. H4's premise about double-backslash escaping is wrong."
+  }
+ ],
+ "hypothesis_log": [
+  {
+   "round": 0,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The regex in js_to_json's outer re.sub does not match the double-quoted string containing \\' escapes, so fix_kv is never applied to it and the backslash-escaped apostrophes pass through unchanged.",
+     "mechanism": "The alternation for double-quoted strings is \"(?:[^\"\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^\"\\\\]*\". The inner escape class only permits \\\\, \\', \\\", \\n, \\u after a backslash. In the input \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\" the sequence is backslash-backslash-quote (a literal backslash followed by an apostrophe in the actual string). The pattern's [^\"\\\\]* stops at the backslash, then (?:\\\\\\\\|\\\\['\"nu]) must consume either two backslashes or backslash+quote. Here it consumes the two backslashes, leaving the apostrophe to be matched by [^\"\\\\]* — which is fine — but the overall match may still succeed. If it does match, fix_kv returns v unchanged because v.startswith('\"') is true, so no unescaping of \\' occurs. Either way (no match or match-with-early-return), the \\' sequences are never converted to bare apostrophes, producing the observed output with backslashes intact.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json"
+     },
+     "confidence": 0.55,
+     "check": "Run a probe: import re and js_to_json from youtube_dl.utils, then print(repr(js_to_json('\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'))) and separately apply the outer regex to the input to see whether fix_kv is invoked and what it returns. Also test the regex match object's group(0) to confirm whether the whole string is captured.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "fix_kv's early return for values starting with a double quote (line 1703-1704) is the structural fault: it skips all unescaping for double-quoted strings, so JS-style \\' escapes inside double-quoted strings are never normalized to JSON-valid bare apostrophes.",
+     "mechanism": "fix_kv returns v unchanged whenever v.startswith('\"'). The test input is a double-quoted string containing \\' escapes. Because the function short-circuits, the substitution table that maps \"\\'\" to \"'\" (lines 1707-1711) is only ever applied to single-quoted strings. Thus the escaped apostrophes survive into the output, and the assertion comparing against \"The CW's 'Crazy Ex-Girlfriend'\" fails exactly as reported.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json.fix_kv"
+     },
+     "confidence": 0.5,
+     "check": "Probe fix_kv indirectly: call js_to_json on a double-quoted string with \\' and on a single-quoted string with \\' and compare outputs. If the single-quoted case unescapes but the double-quoted case does not, the early-return branch is confirmed as the mechanism.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The escape-handling substitution table in fix_kv is incomplete/incorrect for the double-quote context: it maps \"\\'\" to \"'\" only for single-quoted strings, and there is no code path that rewrites \\' to ' inside already-double-quoted strings, so the output retains backslashes.",
+     "mechanism": "The lambda dict at lines 1707-1711 handles '\\\\', \"\\'\", and '\"' but is only reached after stripping single quotes (v = v[1:-1]). For a double-quoted input the function returns before this block. Consequently the only transformation applied to double-quoted strings is none, and the literal characters backslash-apostrophe remain, which json.loads would reject or which simply differs from the expected bare apostrophe, matching the AssertionError diff showing '-' markers under each backslash.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json.fix_kv"
+     },
+     "confidence": 0.35,
+     "check": "Inspect the diff in the failure output: the '-' line contains backslashes before each apostrophe while the '+' line does not, confirming the substitution never ran. Cross-check by calling js_to_json on a single-quoted equivalent and observing that it does unescape.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test input's escaping level is misread: the test string contains double backslashes (\\\\') which represent a literal backslash followed by an apostrophe, and js_to_json is expected to collapse \\\\' to ', but the current implementation only collapses \\' (single backslash + quote) in single-quoted strings, so the double-backslash form is mishandled.",
+     "mechanism": "In the test source, inp = '''\"The CW\\\\'s ...''' means the runtime string is \"The CW\\'s ...\" (one backslash before the apostrophe). The regex alternation for double-quoted strings allows \\\\ (two chars) or \\['\"nu]; a backslash followed by an apostrophe is not in the allowed set for the double-quoted branch, so the match may terminate early or the escape is left untouched. The expected behavior requires converting \\' to ' inside double-quoted strings, which the current code does not do, yielding the observed leftover backslashes.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json"
+     },
+     "confidence": 0.3,
+     "check": "Print the repr of the test input string to confirm the exact number of backslashes, then run the outer regex against it and inspect match spans to see where matching stops relative to the \\' sequences.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The regex in js_to_json's outer re.sub does not match the double-quoted string containing \\' escapes, so fix_kv is never applied to it and the backslash-escaped apostrophes pass through unchanged.",
+     "mechanism": "The alternation for double-quoted strings is \"(?:[^\"\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^\"\\\\]*\". The inner escape class only permits \\\\, \\', \\\", \\n, \\u after a backslash. In the input \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\" the sequence is backslash-backslash-quote (a literal backslash followed by an apostrophe in the actual string). The pattern's [^\"\\\\]* stops at the backslash, then (?:\\\\\\\\|\\\\['\"nu]) must consume either two backslashes or backslash+quote. Here it consumes the two backslashes, leaving the apostrophe to be matched by [^\"\\\\]* — which is fine — but the overall match may still succeed. If it does match, fix_kv returns v unchanged because v.startswith('\"') is true, so no unescaping of \\' occurs. Either way (no match or match-with-early-return), the \\' sequences are never converted to bare apostrophes, producing the observed output with backslashes intact.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json"
+     },
+     "confidence": 0.55,
+     "check": "Run a probe: import re and js_to_json from youtube_dl.utils, then print(repr(js_to_json('\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'))) and separately apply the outer regex to the input to see whether fix_kv is invoked and what it returns. Also test the regex match object's group(0) to confirm whether the whole string is captured.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E5"
+     ],
+     "reasoning": "E5's direct regex probe shows finditer matches the entire double-quoted string, so the outer re.sub does match and fix_kv is invoked. H1's predicted behaviour (no match, output unchanged) is contradicted; output is unchanged but for a different reason."
+    },
+    {
+     "id": "H2",
+     "statement": "fix_kv's early return for values starting with a double quote (line 1703-1704) is the structural fault: it skips all unescaping for double-quoted strings, so JS-style \\' escapes inside double-quoted strings are never normalized to JSON-valid bare apostrophes.",
+     "mechanism": "fix_kv returns v unchanged whenever v.startswith('\"'). The test input is a double-quoted string containing \\' escapes. Because the function short-circuits, the substitution table that maps \"\\'\" to \"'\" (lines 1707-1711) is only ever applied to single-quoted strings. Thus the escaped apostrophes survive into the output, and the assertion comparing against \"The CW's 'Crazy Ex-Girlfriend'\" fails exactly as reported.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json.fix_kv"
+     },
+     "confidence": 0.5,
+     "check": "Probe fix_kv indirectly: call js_to_json on a double-quoted string with \\' and on a single-quoted string with \\' and compare outputs. If the single-quoted case unescapes but the double-quoted case does not, the early-return branch is confirmed as the mechanism.",
+     "status": "supported",
+     "evidence_for": [
+      "E5",
+      "E6"
+     ],
+     "evidence_against": [],
+     "reasoning": "E5 shows the regex matches the whole double-quoted string yet js_to_json returns it unchanged with backslashes intact. E6 confirms the same failure. This is exactly H2's prediction: the string is matched but fix_kv's early return for double-quoted values skips unescaping, so \\' is never normalized."
+    },
+    {
+     "id": "H3",
+     "statement": "The escape-handling substitution table in fix_kv is incomplete/incorrect for the double-quote context: it maps \"\\'\" to \"'\" only for single-quoted strings, and there is no code path that rewrites \\' to ' inside already-double-quoted strings, so the output retains backslashes.",
+     "mechanism": "The lambda dict at lines 1707-1711 handles '\\\\', \"\\'\", and '\"' but is only reached after stripping single quotes (v = v[1:-1]). For a double-quoted input the function returns before this block. Consequently the only transformation applied to double-quoted strings is none, and the literal characters backslash-apostrophe remain, which json.loads would reject or which simply differs from the expected bare apostrophe, matching the AssertionError diff showing '-' markers under each backslash.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json.fix_kv"
+     },
+     "confidence": 0.35,
+     "check": "Inspect the diff in the failure output: the '-' line contains backslashes before each apostrophe while the '+' line does not, confirming the substitution never ran. Cross-check by calling js_to_json on a single-quoted equivalent and observing that it does unescape.",
+     "status": "revised",
+     "evidence_for": [
+      "E5",
+      "E6"
+     ],
+     "evidence_against": [],
+     "reasoning": "H3 correctly identifies that no code path rewrites \\' inside double-quoted strings, but attributes it to an incomplete substitution table. The direct evidence (E5) shows the string is matched and returned unchanged, consistent with the early-return mechanism rather than a table gap. The mechanism is better described as the early return in fix_kv for double-quoted values.",
+     "revised_statement": "fix_kv returns double-quoted values unchanged via an early return, so no unescaping of \\' occurs inside double-quoted strings; the substitution table is never reached for these values."
+    },
+    {
+     "id": "H4",
+     "statement": "The test input's escaping level is misread: the test string contains double backslashes (\\\\') which represent a literal backslash followed by an apostrophe, and js_to_json is expected to collapse \\\\' to ', but the current implementation only collapses \\' (single backslash + quote) in single-quoted strings, so the double-backslash form is mishandled.",
+     "mechanism": "In the test source, inp = '''\"The CW\\\\'s ...''' means the runtime string is \"The CW\\'s ...\" (one backslash before the apostrophe). The regex alternation for double-quoted strings allows \\\\ (two chars) or \\['\"nu]; a backslash followed by an apostrophe is not in the allowed set for the double-quoted branch, so the match may terminate early or the escape is left untouched. The expected behavior requires converting \\' to ' inside double-quoted strings, which the current code does not do, yielding the observed leftover backslashes.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json"
+     },
+     "confidence": 0.3,
+     "check": "Print the repr of the test input string to confirm the exact number of backslashes, then run the outer regex against it and inspect match spans to see where matching stops relative to the \\' sequences.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E5",
+      "E6"
+     ],
+     "reasoning": "E5's repr shows the input contains single backslash + apostrophe (\\'), not double backslash. The test source uses \\' in a Python string, which is a single backslash followed by apostrophe. H4's premise about double-backslash escaping is wrong."
+    }
+   ],
+   "next_step": "No further probing needed: H2 is directly supported by E5/E6 (regex matches, fix_kv early-returns for double-quoted values leaving \\' unescaped), and H1/H4 are contradicted while H3 is subsumed by H2's mechanism."
+  }
+ ],
+ "tool_calls": [
+  {
+   "tool": "run_python",
+   "args": {
+    "code": "import re\nfrom youtube_dl.utils import js_to_json\ninp = '''\"The CW\\\\'s \\\\'Crazy Ex-Girlfriend\\\\'\"'''\nprint(repr(inp))\nout = js_to_json(inp)\nprint(repr(out))\n# also test the regex match directly\npat = r'''(?x)\n    \"(?:[^\"\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^\"\\\\]*\"|\n    '(?:[^'\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^'\\\\]*'|\n    [a-zA-Z_][.a-zA-Z_0-9]*\n    '''\nprint([m.group(0) for m in re.finditer(pat, inp)])"
+   },
+   "ok": true,
+   "output": "'\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'\n'\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'\n['\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"']\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\youtube_dl\\extractor\\douyutv.py:69: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+   "duration_s": 1.402,
+   "ref": "",
+   "rationale": "Directly probe whether the outer regex matches the double-quoted string and what js_to_json returns, distinguishing H1 (regex fails to match) from H2/H3 (match occurs but fix_kv early-returns).",
+   "prediction": "If H1 true, finditer yields no match for the string and output equals input unchanged. If H2/H3 true, the regex matches the whole string but output retains backslashes due to fix_kv early return.",
+   "hypothesis_id": "H1",
+   "round": 1
+  },
+  {
+   "tool": "run_tests",
+   "args": {},
+   "ok": false,
+   "output": "$ python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld\nexit_code=1 duration=1.42s\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\youtube_dl\\extractor\\douyutv.py:69: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_js_to_json_realworld (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\test\\test_utils.py\", line 499, in test_js_to_json_realworld\n    self.assertEqual(js_to_json(inp), '''\"The CW's 'Crazy Ex-Girlfriend'\"''')\nAssertionError: '\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"' != '\"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"'\n- \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"\n?        -   -                    -\n+ \"The CW's 'Crazy Ex-Girlfriend'\"\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+   "duration_s": 1.423,
+   "ref": "python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld",
+   "rationale": "Re-run the registered failing test to confirm the exact failure and traceback, grounding the diagnosis in observed output.",
+   "prediction": "AssertionError showing output retains \\' escapes, confirming the string is matched but not unescaped (supports H2/H3 over H1).",
+   "hypothesis_id": "H2",
+   "round": 1
+  }
+ ],
+ "audit": {
+  "attempts": 1,
+  "invalid_citations": [],
+  "dropped": [],
+  "total_citations": 4,
+  "valid_citations": 4,
+  "groundedness": 1.0,
+  "limits": {
+   "max_rounds": 6,
+   "max_tool_calls": 20,
+   "max_actions_per_round": 3,
+   "max_hypotheses": 4
+  }
+ },
+ "usage": {
+  "llm_calls": 5,
+  "prompt_tokens": 22004,
+  "completion_tokens": 3022,
+  "total_tokens": 25026,
+  "records": [
+   {
+    "node": "analyze_issue",
+    "model": "deepseek-flash",
+    "prompt_tokens": 825,
+    "completion_tokens": 245,
+    "latency_s": 1.12,
+    "ok": true
+   },
+   {
+    "node": "generate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 6006,
+    "completion_tokens": 1297,
+    "latency_s": 6.55,
+    "ok": true
+   },
+   {
+    "node": "plan_investigation",
+    "model": "deepseek-flash",
+    "prompt_tokens": 5957,
+    "completion_tokens": 389,
+    "latency_s": 1.98,
+    "ok": true
+   },
+   {
+    "node": "evaluate_hypotheses",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2319,
+    "completion_tokens": 563,
+    "latency_s": 2.95,
+    "ok": true
+   },
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 6897,
+    "completion_tokens": 528,
+    "latency_s": 3.23,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 6,
+  "max_tool_calls": 20,
+  "max_actions_per_round": 3,
+  "max_hypotheses": 4
+ },
+ "stop_reason": "agent converged on a supported hypothesis",
+ "duration_s": 19.2,
+ "steps": [
+  {
+   "node": "analyze_issue",
+   "t": 1.16,
+   "summary": "2 symptoms, symbols: js_to_json, test_js_to_json_realworld, TestUtil",
+   "analysis": {
+    "symptoms": [
+     "test_js_to_json_realworld fails with AssertionError: '\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"' != '\"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"'",
+     "js_to_json leaves backslash-escaped single quotes (\\') in the output instead of unescaping them to plain apostrophes."
+    ],
+    "expected_behavior": "js_to_json should convert the JS-style input \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\" into valid JSON \"The CW's 'Crazy Ex-Girlfriend'\", i.e. escaped single quotes inside a double-quoted string should be unescaped to bare apostrophes, and the result must be parseable by json.loads.",
+    "implicated_symbols": [
+     "js_to_json",
+     "test_js_to_json_realworld",
+     "TestUtil"
+    ],
+    "suspected_areas": [
+     "youtube_dl/utils.py",
+     "test/test_utils.py"
+    ],
+    "repro_command": "python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld"
+   }
+  },
+  {
+   "node": "retrieve_evidence",
+   "t": 1.69,
+   "summary": "4 evidence items retrieved",
+   "evidence_ids": [
+    "E1",
+    "E2",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "node": "generate_hypotheses",
+   "t": 8.24,
+   "summary": "4 hypotheses: youtube_dl/utils.py::js_to_json; youtube_dl/utils.py::js_to_json.fix_kv; youtube_dl/utils.py::js_to_json.fix_kv; youtube_dl/utils.py::js_to_json",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The regex in js_to_json's outer re.sub does not match the double-quoted string containing \\' escapes, so fix_kv is never applied to it and the backslash-escaped apostrophes pass through unchanged.",
+     "mechanism": "The alternation for double-quoted strings is \"(?:[^\"\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^\"\\\\]*\". The inner escape class only permits \\\\, \\', \\\", \\n, \\u after a backslash. In the input \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\" the sequence is backslash-backslash-quote (a literal backslash followed by an apostrophe in the actual string). The pattern's [^\"\\\\]* stops at the backslash, then (?:\\\\\\\\|\\\\['\"nu]) must consume either two backslashes or backslash+quote. Here it consumes the two backslashes, leaving the apostrophe to be matched by [^\"\\\\]* — which is fine — but the overall match may still succeed. If it does match, fix_kv returns v unchanged because v.startswith('\"') is true, so no unescaping of \\' occurs. Either way (no match or match-with-early-return), the \\' sequences are never converted to bare apostrophes, producing the observed output with backslashes intact.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json"
+     },
+     "confidence": 0.55,
+     "check": "Run a probe: import re and js_to_json from youtube_dl.utils, then print(repr(js_to_json('\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'))) and separately apply the outer regex to the input to see whether fix_kv is invoked and what it returns. Also test the regex match object's group(0) to confirm whether the whole string is captured.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H2",
+     "statement": "fix_kv's early return for values starting with a double quote (line 1703-1704) is the structural fault: it skips all unescaping for double-quoted strings, so JS-style \\' escapes inside double-quoted strings are never normalized to JSON-valid bare apostrophes.",
+     "mechanism": "fix_kv returns v unchanged whenever v.startswith('\"'). The test input is a double-quoted string containing \\' escapes. Because the function short-circuits, the substitution table that maps \"\\'\" to \"'\" (lines 1707-1711) is only ever applied to single-quoted strings. Thus the escaped apostrophes survive into the output, and the assertion comparing against \"The CW's 'Crazy Ex-Girlfriend'\" fails exactly as reported.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json.fix_kv"
+     },
+     "confidence": 0.5,
+     "check": "Probe fix_kv indirectly: call js_to_json on a double-quoted string with \\' and on a single-quoted string with \\' and compare outputs. If the single-quoted case unescapes but the double-quoted case does not, the early-return branch is confirmed as the mechanism.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H3",
+     "statement": "The escape-handling substitution table in fix_kv is incomplete/incorrect for the double-quote context: it maps \"\\'\" to \"'\" only for single-quoted strings, and there is no code path that rewrites \\' to ' inside already-double-quoted strings, so the output retains backslashes.",
+     "mechanism": "The lambda dict at lines 1707-1711 handles '\\\\', \"\\'\", and '\"' but is only reached after stripping single quotes (v = v[1:-1]). For a double-quoted input the function returns before this block. Consequently the only transformation applied to double-quoted strings is none, and the literal characters backslash-apostrophe remain, which json.loads would reject or which simply differs from the expected bare apostrophe, matching the AssertionError diff showing '-' markers under each backslash.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json.fix_kv"
+     },
+     "confidence": 0.35,
+     "check": "Inspect the diff in the failure output: the '-' line contains backslashes before each apostrophe while the '+' line does not, confirming the substitution never ran. Cross-check by calling js_to_json on a single-quoted equivalent and observing that it does unescape.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    },
+    {
+     "id": "H4",
+     "statement": "The test input's escaping level is misread: the test string contains double backslashes (\\\\') which represent a literal backslash followed by an apostrophe, and js_to_json is expected to collapse \\\\' to ', but the current implementation only collapses \\' (single backslash + quote) in single-quoted strings, so the double-backslash form is mishandled.",
+     "mechanism": "In the test source, inp = '''\"The CW\\\\'s ...''' means the runtime string is \"The CW\\'s ...\" (one backslash before the apostrophe). The regex alternation for double-quoted strings allows \\\\ (two chars) or \\['\"nu]; a backslash followed by an apostrophe is not in the allowed set for the double-quoted branch, so the match may terminate early or the escape is left untouched. The expected behavior requires converting \\' to ' inside double-quoted strings, which the current code does not do, yielding the observed leftover backslashes.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json"
+     },
+     "confidence": 0.3,
+     "check": "Print the repr of the test input string to confirm the exact number of backslashes, then run the outer regex against it and inspect match spans to see where matching stops relative to the \\' sequences.",
+     "status": "untested",
+     "evidence_for": [],
+     "evidence_against": []
+    }
+   ]
+  },
+  {
+   "node": "execute_tools",
+   "t": 13.05,
+   "summary": "round 1: run_python(ok), run_tests(fail)",
+   "tool_calls": [
+    {
+     "tool": "run_python",
+     "args": {
+      "code": "import re\nfrom youtube_dl.utils import js_to_json\ninp = '''\"The CW\\\\'s \\\\'Crazy Ex-Girlfriend\\\\'\"'''\nprint(repr(inp))\nout = js_to_json(inp)\nprint(repr(out))\n# also test the regex match directly\npat = r'''(?x)\n    \"(?:[^\"\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^\"\\\\]*\"|\n    '(?:[^'\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^'\\\\]*'|\n    [a-zA-Z_][.a-zA-Z_0-9]*\n    '''\nprint([m.group(0) for m in re.finditer(pat, inp)])"
+     },
+     "ok": true,
+     "output": "'\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'\n'\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'\n['\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"']\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\youtube_dl\\extractor\\douyutv.py:69: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:",
+     "duration_s": 1.402,
+     "ref": "",
+     "rationale": "Directly probe whether the outer regex matches the double-quoted string and what js_to_json returns, distinguishing H1 (regex fails to match) from H2/H3 (match occurs but fix_kv early-returns).",
+     "prediction": "If H1 true, finditer yields no match for the string and output equals input unchanged. If H2/H3 true, the regex matches the whole string but output retains backslashes due to fix_kv early return.",
+     "hypothesis_id": "H1",
+     "round": 1
+    },
+    {
+     "tool": "run_tests",
+     "args": {},
+     "ok": false,
+     "output": "$ python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld\nexit_code=1 duration=1.42s\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\youtube_dl\\extractor\\douyutv.py:69: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_js_to_json_realworld (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\test\\test_utils.py\", line 499, in test_js_to_json_realworld\n    self.assertEqual(js_to_json(inp), '''\"The CW's 'Crazy Ex-Girlfriend'\"''')\nAssertionError: '\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"' != '\"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"'\n- \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"\n?        -   -                    -\n+ \"The CW's 'Crazy Ex-Girlfriend'\"\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+     "duration_s": 1.423,
+     "ref": "python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld",
+     "rationale": "Re-run the registered failing test to confirm the exact failure and traceback, grounding the diagnosis in observed output.",
+     "prediction": "AssertionError showing output retains \\' escapes, confirming the string is matched but not unescaped (supports H2/H3 over H1).",
+     "hypothesis_id": "H2",
+     "round": 1
+    }
+   ]
+  },
+  {
+   "node": "evaluate_hypotheses",
+   "t": 16.0,
+   "summary": "round 1: H1=contradicted, H2=supported, H3=revised, H4=contradicted — done",
+   "hypotheses": [
+    {
+     "id": "H1",
+     "statement": "The regex in js_to_json's outer re.sub does not match the double-quoted string containing \\' escapes, so fix_kv is never applied to it and the backslash-escaped apostrophes pass through unchanged.",
+     "mechanism": "The alternation for double-quoted strings is \"(?:[^\"\\\\]*(?:\\\\\\\\|\\\\['\"nu]))*[^\"\\\\]*\". The inner escape class only permits \\\\, \\', \\\", \\n, \\u after a backslash. In the input \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\" the sequence is backslash-backslash-quote (a literal backslash followed by an apostrophe in the actual string). The pattern's [^\"\\\\]* stops at the backslash, then (?:\\\\\\\\|\\\\['\"nu]) must consume either two backslashes or backslash+quote. Here it consumes the two backslashes, leaving the apostrophe to be matched by [^\"\\\\]* — which is fine — but the overall match may still succeed. If it does match, fix_kv returns v unchanged because v.startswith('\"') is true, so no unescaping of \\' occurs. Either way (no match or match-with-early-return), the \\' sequences are never converted to bare apostrophes, producing the observed output with backslashes intact.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json"
+     },
+     "confidence": 0.55,
+     "check": "Run a probe: import re and js_to_json from youtube_dl.utils, then print(repr(js_to_json('\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"'))) and separately apply the outer regex to the input to see whether fix_kv is invoked and what it returns. Also test the regex match object's group(0) to confirm whether the whole string is captured.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E5"
+     ],
+     "reasoning": "E5's direct regex probe shows finditer matches the entire double-quoted string, so the outer re.sub does match and fix_kv is invoked. H1's predicted behaviour (no match, output unchanged) is contradicted; output is unchanged but for a different reason."
+    },
+    {
+     "id": "H2",
+     "statement": "fix_kv's early return for values starting with a double quote (line 1703-1704) is the structural fault: it skips all unescaping for double-quoted strings, so JS-style \\' escapes inside double-quoted strings are never normalized to JSON-valid bare apostrophes.",
+     "mechanism": "fix_kv returns v unchanged whenever v.startswith('\"'). The test input is a double-quoted string containing \\' escapes. Because the function short-circuits, the substitution table that maps \"\\'\" to \"'\" (lines 1707-1711) is only ever applied to single-quoted strings. Thus the escaped apostrophes survive into the output, and the assertion comparing against \"The CW's 'Crazy Ex-Girlfriend'\" fails exactly as reported.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json.fix_kv"
+     },
+     "confidence": 0.5,
+     "check": "Probe fix_kv indirectly: call js_to_json on a double-quoted string with \\' and on a single-quoted string with \\' and compare outputs. If the single-quoted case unescapes but the double-quoted case does not, the early-return branch is confirmed as the mechanism.",
+     "status": "supported",
+     "evidence_for": [
+      "E5",
+      "E6"
+     ],
+     "evidence_against": [],
+     "reasoning": "E5 shows the regex matches the whole double-quoted string yet js_to_json returns it unchanged with backslashes intact. E6 confirms the same failure. This is exactly H2's prediction: the string is matched but fix_kv's early return for double-quoted values skips unescaping, so \\' is never normalized."
+    },
+    {
+     "id": "H3",
+     "statement": "The escape-handling substitution table in fix_kv is incomplete/incorrect for the double-quote context: it maps \"\\'\" to \"'\" only for single-quoted strings, and there is no code path that rewrites \\' to ' inside already-double-quoted strings, so the output retains backslashes.",
+     "mechanism": "The lambda dict at lines 1707-1711 handles '\\\\', \"\\'\", and '\"' but is only reached after stripping single quotes (v = v[1:-1]). For a double-quoted input the function returns before this block. Consequently the only transformation applied to double-quoted strings is none, and the literal characters backslash-apostrophe remain, which json.loads would reject or which simply differs from the expected bare apostrophe, matching the AssertionError diff showing '-' markers under each backslash.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json.fix_kv"
+     },
+     "confidence": 0.35,
+     "check": "Inspect the diff in the failure output: the '-' line contains backslashes before each apostrophe while the '+' line does not, confirming the substitution never ran. Cross-check by calling js_to_json on a single-quoted equivalent and observing that it does unescape.",
+     "status": "revised",
+     "evidence_for": [
+      "E5",
+      "E6"
+     ],
+     "evidence_against": [],
+     "reasoning": "H3 correctly identifies that no code path rewrites \\' inside double-quoted strings, but attributes it to an incomplete substitution table. The direct evidence (E5) shows the string is matched and returned unchanged, consistent with the early-return mechanism rather than a table gap. The mechanism is better described as the early return in fix_kv for double-quoted values.",
+     "revised_statement": "fix_kv returns double-quoted values unchanged via an early return, so no unescaping of \\' occurs inside double-quoted strings; the substitution table is never reached for these values."
+    },
+    {
+     "id": "H4",
+     "statement": "The test input's escaping level is misread: the test string contains double backslashes (\\\\') which represent a literal backslash followed by an apostrophe, and js_to_json is expected to collapse \\\\' to ', but the current implementation only collapses \\' (single backslash + quote) in single-quoted strings, so the double-backslash form is mishandled.",
+     "mechanism": "In the test source, inp = '''\"The CW\\\\'s ...''' means the runtime string is \"The CW\\'s ...\" (one backslash before the apostrophe). The regex alternation for double-quoted strings allows \\\\ (two chars) or \\['\"nu]; a backslash followed by an apostrophe is not in the allowed set for the double-quoted branch, so the match may terminate early or the escape is left untouched. The expected behavior requires converting \\' to ' inside double-quoted strings, which the current code does not do, yielding the observed leftover backslashes.",
+     "fault_location": {
+      "file": "youtube_dl/utils.py",
+      "function": "js_to_json"
+     },
+     "confidence": 0.3,
+     "check": "Print the repr of the test input string to confirm the exact number of backslashes, then run the outer regex against it and inspect match spans to see where matching stops relative to the \\' sequences.",
+     "status": "contradicted",
+     "evidence_for": [],
+     "evidence_against": [
+      "E5",
+      "E6"
+     ],
+     "reasoning": "E5's repr shows the input contains single backslash + apostrophe (\\'), not double backslash. The test source uses \\' in a Python string, which is a single backslash followed by apostrophe. H4's premise about double-backslash escaping is wrong."
+    }
+   ]
+  },
+  {
+   "node": "write_report",
+   "t": 19.23,
+   "summary": "youtube_dl/utils.py::js_to_json.fix_kv (confidence 0.8)",
+   "report": {
+    "fault_location": {
+     "file": "youtube_dl/utils.py",
+     "function": "js_to_json.fix_kv",
+     "line_range": "1703-1704"
+    },
+    "failure_mechanism": "The outer regex in js_to_json does match the double-quoted input string (including its \\' escapes), so fix_kv is invoked on it, but fix_kv immediately returns any value starting with a double quote unchanged (lines 1703-1704). Consequently the JS-style \\' escapes inside the double-quoted string are never normalized to bare apostrophes, and js_to_json returns the input verbatim, producing the observed mismatch where the expected output has unescaped apostrophes.",
+    "evidence": [
+     {
+      "evidence_id": "E2",
+      "claim": "fix_kv returns v unchanged when v.startswith('\"') at lines 1703-1704, before any escape-rewriting logic runs."
+     },
+     {
+      "evidence_id": "E5",
+      "claim": "A direct probe shows the outer regex matches the entire double-quoted input as one token and js_to_json returns it unchanged, confirming fix_kv is called but performs no unescaping."
+     },
+     {
+      "evidence_id": "E6",
+      "claim": "The failing test output shows js_to_json returning the input with \\' escapes intact instead of the expected bare apostrophes."
+     },
+     {
+      "evidence_id": "E3",
+      "claim": "The test at line 498-499 expects js_to_json to convert the double-quoted string with \\' escapes into one with bare apostrophes."
+     }
+    ],
+    "uncertainty": {
+     "summary": "The evidence strongly localizes the fault to the early return for double-quoted strings in fix_kv, but the exact intended fix (whether to unescape \\' only, or all JS escapes, inside double-quoted strings) is not verified.",
+     "alternatives": [
+      "The escape-substitution table (lines 1707-1711) is also incomplete for double-quote contexts, so even removing the early return might not fully fix all cases.",
+      "The outer regex's handling of \\' inside double-quoted strings could interact with other escape sequences (e.g. \\u0027) in ways not yet tested."
+     ],
+     "unverified": [
+      "Whether removing the early return alone makes the full test pass, including the \\u0027 case at lines 501-503.",
+      "Whether other tests (e.g. test_js_to_json_edgecases) depend on the current early-return behavior."
+     ]
+    },
+    "confidence": 0.8
+   }
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:46:28",
+ "bug_report": "# Failing test report: youtube-dl bug #7\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld` -> FAILED (exit code 1, 2.16s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:482\n    def test_js_to_json_realworld(self):\n        inp = '''{\n            'clip':{'provider':'pseudo'}\n        }'''\n        self.assertEqual(js_to_json(inp), '''{\n            \"clip\":{\"provider\":\"pseudo\"}\n        }''')\n        json.loads(js_to_json(inp))\n\n        inp = '''{\n            'playlist':[{'controls':{'all':null}}]\n        }'''\n        self.assertEqual(js_to_json(inp), '''{\n            \"playlist\":[{\"controls\":{\"all\":null}}]\n        }''')\n\n        inp = '''\"The CW\\\\'s \\\\'Crazy Ex-Girlfriend\\\\'\"'''\n        self.assertEqual(js_to_json(inp), '''\"The CW's 'Crazy Ex-Girlfriend'\"''')\n\n        inp = '\"SAND Number: SAND 2013-7800P\\\\nPresenter: Tom Russo\\\\nHabanero Software Training - Xyce Software\\\\nXyce, Sandia\\\\u0027s\"'\n        json_code = js_to_json(inp)\n        self.assertEqual(json.loads(json_code), json.loads(inp))\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld`\n\n```\n  if error_code is not 0:\n======================================================================\nFAIL: test_js_to_json_realworld (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nAssertionError: '\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"' != '\"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"'\n- \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"\n?        -   -                    -\n+ \"The CW's 'Crazy Ex-Girlfriend'\"\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

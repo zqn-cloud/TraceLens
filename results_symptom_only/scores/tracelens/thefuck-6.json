@@ -1,0 +1,41 @@
+{
+ "case_id": "thefuck-6",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "thefuck/rules/git_branch_exists.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": [
+   16,
+   17
+  ],
+  "gold_files": [
+   "thefuck/rules/git_branch_exists.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty regex extraction in get_new_command and correctly explains the causal chain: the '[^']*' pattern stops at the apostrophe in 'let's-push-this', causing the trailing literal not to match, so findall returns an empty list and [0] raises IndexError.",
+ "evidence_relevance": 2,
+ "evidence_reason": "E8, E6, and E7 directly support the fault location and mechanism by showing the failing output, the current regex, and the apostrophe-containing test case. E3 about Command.script_parts is not directly related to the regex failure, so not every cited item directly supports the diagnosis.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names remaining unknowns such as the exact intended apostrophe escaping behavior and whether the fix belongs in the regex or shell escaping, and it lists plausible alternatives including a broader regex and shell-escaping.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 10,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 22193,
+ "prompt_tokens": 19639,
+ "completion_tokens": 2554,
+ "tool_calls": 3,
+ "test_runs": 1,
+ "duration_s": 15.0
+}

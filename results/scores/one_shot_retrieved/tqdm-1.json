@@ -1,0 +1,43 @@
+{
+ "case_id": "tqdm-1",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "full",
+ "location": {
+  "score": 0,
+  "file_match": false,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "tqdm/std.py",
+  "candidate_function": "format_meter",
+  "candidate_range": [
+   423,
+   423
+  ],
+  "gold_files": [
+   "tqdm/contrib/__init__.py"
+  ],
+  "gold_functions": [
+   "tenumerate"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis correctly states the faulty operation: tenumerate passes the second positional argument 42 as start to tqdm_class, but tqdm_class interprets it as prefix/desc. It then traces the causal chain: format_meter tries prefix[-2:] on an int, raises TypeError during tqdm __init__/display, and the unclosed tqdm instance triggers the teardown OSError. This matches the reference fix changing how start is forwarded.",
+ "evidence_relevance": 2,
+ "evidence_reason": "E2 is directly relevant: it shows the failing call tenumerate(a, 42, file=our_file) and the expected enumerate(a, 42) behavior, which supports the stated forwarding fault. E1 only lists repository files and merely confirms contrib/__init__.py and std.py exist; it is only indirectly related to the actual faulty operation.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names unresolved details such as the exact tqdm constructor signature and how tenumerate forwards start versus prefix, and it lists plausible alternatives including incorrect keyword forwarding and format_meter coercing non-string prefixes.",
+ "groundedness": 1.0,
+ "total_citations": 2,
+ "invalid_citations": [],
+ "total": 7,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 4522,
+ "prompt_tokens": 4096,
+ "completion_tokens": 426,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.6
+}

@@ -1,0 +1,36 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+    <Box style={{ height: '84px', justifyContent: 'flex-end', paddingBottom: 8 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C' }}>System architecture</Text>
+    </Box>
+    <Box style={{ height: '1px', background: '#D6DCE5' }} />
+    <Box style={{ height: '576px', paddingTop: 20, paddingBottom: 16, gap: 20 }}>
+        <Box style={{ height: '196px', flexDirection: 'row', gap: 20 }}>
+        <Box style={{ flex: 1, padding: '18px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>Agent core</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.42 }}>A LangGraph StateGraph with seven nodes and one typed state: analysis, evidence, hypotheses, pending actions, tool history and usage. A conditional edge decides whether to loop or to report.</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '18px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>Tool layer</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.42 }}>A Workspace bound to one case. File tools resolve every path inside the case snapshot and refuse anything outside it. Execution tools start a subprocess in the case's own environment, with a timeout and an output cap.</Text>
+        </Box>
+        </Box>
+        <Box style={{ height: '196px', flexDirection: 'row', gap: 20 }}>
+        <Box style={{ flex: 1, padding: '18px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>Model layer</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.42 }}>An OpenAI-compatible chat client with JSON output and parsing retries. Each call records its tokens against the node that made it. All three workflows use the same model at temperature 0, so only the workflow differs.</Text>
+        </Box>
+        <Box style={{ flex: 1, padding: '18px 22px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8 }}>
+            <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>Harness and viewer</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.42 }}>Builds one environment per bug, runs every workflow on every case into a JSON trace, scores the traces with the rubric, computes intervals and paired tests, and replays investigations in a Streamlit viewer.</Text>
+        </Box>
+        </Box>
+        <Box style={{ flex: 1, padding: '0 24px', background: '#0E3F8C', borderRadius: 8, flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ fontSize: 20, color: '#FFFFFF', lineHeight: 1.4 }}>The model proposes; the tools dispose. Code only runs inside the tool layer, on a fixed set of six tools, and every result enters the evidence store with an ID.</Text>
+        </Box>
+    </Box>
+    <Box style={{ height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#4A5568' }}>TraceLens · IERG 5050</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8' }}>6</Text>
+    </Box>
+</Slide>

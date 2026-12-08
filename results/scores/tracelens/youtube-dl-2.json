@@ -1,0 +1,41 @@
+{
+ "case_id": "youtube-dl-2",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "youtube_dl/extractor/common.py",
+  "candidate_function": "_parse_mpd_formats",
+  "candidate_range": [
+   2010,
+   2019
+  ],
+  "gold_files": [
+   "youtube_dl/extractor/common.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty dedup logic in _parse_mpd_formats (matching only format_id and updating in place) and traces the causal chain: duplicate id 318597 for audio and video causes the audio format to be merged into the video format, so only 6 formats are produced instead of 7.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited evidence directly supports the fault: E10/E12 show duplicate Representation ids in the MPD, E13 shows the matching/update code, E9/E14 demonstrate the missing audio format and 6 output formats, and E7/E3 show the test expectation of 7 formats and the length assertion failure.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis states what remains unknown (exact intended fix, whether urls_only is affected) and names plausible alternatives such as earlier audio dropping due to MIME/codec handling or float-duration parsing, even if it notes they are contradicted.",
+ "groundedness": 1.0,
+ "total_citations": 7,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 4,
+ "llm_calls": 10,
+ "total_tokens": 100700,
+ "prompt_tokens": 94207,
+ "completion_tokens": 6493,
+ "tool_calls": 7,
+ "test_runs": 0,
+ "duration_s": 39.9
+}

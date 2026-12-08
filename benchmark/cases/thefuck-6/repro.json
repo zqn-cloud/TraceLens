@@ -1,0 +1,26 @@
+{
+  "case_id": "thefuck-6",
+  "buggy_results": [
+    {
+      "cmd": "pytest tests/rules/test_git_branch_exists.py::test_get_new_command",
+      "returncode": 1,
+      "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-6, inifile:\nplugins: mock-3.1.0\ncollected 3 items\n\ntests\\rules\\test_git_branch_exists.py ..F                                [100%]\n\n================================== FAILURES ===================================\n_ test_get_new_command[git checkout -b \"let's-push-this\"-let's-push-this-let\\\\'s-push-this] _\n\noutput = \"fatal: A branch named 'let's-push-this' already exists.\"\nnew_command = [\"git branch -d let\\\\'s-push-this && git branch let\\\\'s-push-this\", \"git branch -d let\\\\'s-push-this && git checkout -...s-push-this\", \"git branch -D let\\\\'s-push-this && git checkout -b let\\\\'s-push-this\", \"git checkout let\\\\'s-push-this\"]\nscript = 'git checkout -b \"let\\'s-push-this\"'\nsrc_branch_name = \"let's-push-this\", branch_name = \"let\\\\'s-push-this\"\n\n    @pytest.mark.parametrize('script, src_branch_name, branch_name', [\n        ('git branch foo', 'foo', 'foo'),\n        ('git checkout bar', 'bar', 'bar'),\n        ('git checkout -b \"let\\'s-push-this\"', \"let's-push-this\", \"let\\\\'s-push-this\")])\n    def test_get_new_command(output, new_command, script, src_branch_name, branch_name):\n>       assert get_new_command(Command(script, output)) == new_command\n\ntests\\rules\\test_git_branch_exists.py:41: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n<decorator-gen-6>:2: in get_new_command\n    ???\nthefuck\\specific\\git.py:32: in git_support\n    return fn(command)\n<decorator-gen-5>:2: in get_new_command\n    ???\nthefuck\\utils.py:136: in eager\n    return list(fn(*args, **kwargs))\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncommand = Command(script=git checkout -b \"let's-push-this\", output=fatal: A branch named 'let's-push-this' already exists.)\n\n    @git_support\n    @eager\n    def get_new_command(command):\n>       branch_name = re.findall(\n            r\"fatal: A branch named '([^']*)' already exists.\", command.output)[0]\nE       IndexError: list index out of range\n\nthefuck\\rules\\git_branch_exists.py:16: IndexError\n===================== 1 failed, 2 passed in 0.29 seconds ======================\n",
+      "stderr": "",
+      "duration_s": 2.59,
+      "timed_out": false,
+      "passed": false
+    }
+  ],
+  "fixed_results": [
+    {
+      "cmd": "pytest tests/rules/test_git_branch_exists.py::test_get_new_command",
+      "returncode": 0,
+      "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-6-fixed, inifile:\nplugins: mock-3.1.0\ncollected 3 items\n\ntests\\rules\\test_git_branch_exists.py ...                                [100%]\n\n========================== 3 passed in 0.10 seconds ===========================\n",
+      "stderr": "",
+      "duration_s": 2.22,
+      "timed_out": false,
+      "passed": true
+    }
+  ],
+  "reproduced": true
+}

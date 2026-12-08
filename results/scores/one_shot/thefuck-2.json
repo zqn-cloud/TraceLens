@@ -1,0 +1,40 @@
+{
+ "case_id": "thefuck-2",
+ "workflow": "one_shot",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "thefuck/utils.py",
+  "candidate_function": "get_all_executables",
+  "candidate_range": null,
+  "gold_files": [
+   "thefuck/utils.py"
+  ],
+  "gold_functions": [
+   "get_all_executables"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Correctly identifies the faulty operation: get_all_executables() splits PATH on ':' instead of the platform/pathsep separator. It explains the causal chain: Windows-style 'C:\\foo;C:\\bar' gets split at the drive-letter colon, producing calls like call('C') and call('\\foo;C') instead of call('C:\\foo'), which matches the observed failure.",
+ "evidence_relevance": 3,
+ "evidence_reason": "The cited test source, traceback, and output directly support the stated mechanism: the parametrized ';' case fails, and the actual Path call list shows splitting on ':' rather than ';'.",
+ "uncertainty": 2,
+ "uncertainty_reason": "Names remaining unknowns such as the exact implementation line and whether os.pathsep is hardcoded or incorrectly patched, and offers plausible alternatives including fixture failure or use of another separator.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2291,
+ "prompt_tokens": 1745,
+ "completion_tokens": 546,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.4
+}

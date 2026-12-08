@@ -1,0 +1,56 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+    <Box style={{ height: '84px', justifyContent: 'flex-end', paddingBottom: 8 }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C' }}>Evidence IDs and the citation audit</Text>
+    </Box>
+    <Box style={{ height: '1px', background: '#D6DCE5' }} />
+    <Box style={{ height: '576px', flexDirection: 'row', gap: 40, paddingTop: 24, paddingBottom: 16 }}>
+        <Box style={{ flex: 1, gap: 18 }}>
+            <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.5 }}>A claim is only as good as the observation behind it. TraceLens separates the two: the tool layer produces observations and stores them, and the model can only refer to them by ID.</Text>
+            <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.5 }}>The final report asks for a citation for every factual claim. A check outside the model then looks each ID up. Unknown IDs are reported back and the report is requested again; anything still unknown is removed before the diagnosis is returned.</Text>
+            <Box style={{ padding: '18px 22px', background: '#E8EFF8', borderRadius: 8, gap: 8 }}>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>Groundedness</Text>
+                <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.45 }}>Citations that resolve to a stored item, divided by all citations made. TraceLens made 134 citations in our experiments; all 134 resolved. The one-shot baselines also cite, but have no store.</Text>
+            </Box>
+        </Box>
+        <Box style={{ flex: 1, gap: 10, padding: '20px 24px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>Evidence collected on youtube-dl bug 1</Text>
+            <Box style={{ flexDirection: 'row', gap: 12, padding: '10px 14px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, alignItems: 'center' }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8', width: 44 }}>E1</Text>
+                <Box style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 15, color: '#4A5568' }}>repo_map</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230' }}>Source files in the repository snapshot</Text>
+                </Box>
+            </Box>
+            <Box style={{ flexDirection: 'row', gap: 12, padding: '10px 14px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, alignItems: 'center' }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8', width: 44 }}>E5</Text>
+                <Box style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 15, color: '#4A5568' }}>tool:run_tests</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230' }}>test_utils.py:1076 AssertionError: True is not false</Text>
+                </Box>
+            </Box>
+            <Box style={{ flexDirection: 'row', gap: 12, padding: '10px 14px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, alignItems: 'center' }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8', width: 44 }}>E7</Text>
+                <Box style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 15, color: '#4A5568' }}>tool:run_python</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230' }}>match_str('is_live', False) -> True; None -> False</Text>
+                </Box>
+            </Box>
+            <Box style={{ flexDirection: 'row', gap: 12, padding: '10px 14px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, alignItems: 'center' }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8', width: 44 }}>E10</Text>
+                <Box style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 15, color: '#4A5568' }}>tool:inspect_file</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230' }}>utils.py lines 2576-2588: UNARY_OPERATORS table</Text>
+                </Box>
+            </Box>
+            <Box style={{ marginTop: 8, padding: '12px 16px', background: '#EFF7F1', border: '1px solid #A9D8B6', borderRadius: 6, gap: 4 }}>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.4 }}>Report citation: "The unary operator table defines '' as v is not None [E10]"</Text>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A7F37' }}>Audit: 5 of 5 citations valid, groundedness 100%</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#4A5568' }}>TraceLens · IERG 5050</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8' }}>5</Text>
+    </Box>
+</Slide>

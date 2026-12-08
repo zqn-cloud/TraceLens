@@ -1,0 +1,84 @@
+{
+ "case_id": "tqdm-1",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "tqdm/contrib/__init__.py",
+   "function": "tenumerate",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The test calls tenumerate(a, 42, file=our_file), passing the start value 42 as the second positional argument. The tenumerate implementation apparently treats that second positional argument as the tqdm class/iterable wrapper rather than forwarding it as the `start` argument to enumerate, so the integer 42 ends up being subscripted (e.g. 42[...] or 42.__getitem__) inside the wrapper, raising TypeError: 'int' object is not subscriptable. Because the exception is raised after a tqdm instance was created, that instance is never closed, leaving one live tqdm instance and triggering the posttest EnvironmentError.",
+  "evidence": [
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test passes 42 as the second positional argument to tenumerate, expecting it to behave like enumerate(a, 42), i.e. as the start value."
+   },
+   {
+    "evidence_id": "report:traceback",
+    "claim": "The failure is TypeError: 'int' object is not subscriptable, indicating the integer 42 is being indexed/subscripted somewhere in the call path."
+   },
+   {
+    "evidence_id": "report:traceback",
+    "claim": "A secondary OSError reports 1 tqdm instance still in existence POST-test, consistent with an exception raised after a tqdm object was constructed but before it was closed."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact line in tenumerate that subscripts the argument is not visible; the diagnosis is inferred from the argument position and the TypeError message.",
+   "alternatives": [
+    "tenumerate may pass the second positional argument as the tqdm class (tqdm=tqdm) and then index it, rather than as start.",
+    "The subscripting may occur in a helper (e.g. tqdm's __init__ or an iterable wrapper) rather than directly in tenumerate."
+   ],
+   "unverified": [
+    "The actual signature and body of tenumerate in tqdm/contrib/__init__.py.",
+    "Whether the reference fix changes the parameter name/order to accept `start`."
+   ]
+  },
+  "confidence": 0.75
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1165,
+  "completion_tokens": 489,
+  "total_tokens": 1654,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1165,
+    "completion_tokens": 489,
+    "latency_s": 2.3,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.3,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:40:56",
+ "bug_report": "# Failing test report: tqdm bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `python -m pytest tqdm/tests/tests_contrib.py::test_enumerate` -> FAILED (exit code 1, 2.72s)\n\n## Failing test source\n\n```python\n# tqdm\\tests\\tests_contrib.py:16\ndef test_enumerate():\n    \"\"\"Test contrib.tenumerate\"\"\"\n    with closing(StringIO()) as our_file:\n        a = range(9)\n        assert list(tenumerate(a, file=our_file)) == list(enumerate(a))\n        assert list(tenumerate(a, 42, file=our_file)) == list(enumerate(a, 42))\n```\n\n## Output of `python -m pytest tqdm/tests/tests_contrib.py::test_enumerate`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\tqdm-1\ncollected 1 item\n\ntqdm\\tests\\tests_contrib.py FE                                           [100%]\n\n=================================== ERRORS ====================================\n\n    def posttest():\n        if getattr(tqdm, \"_instances\", False):\n            n = len(tqdm._instances)\n            if n:\n                tqdm._instances.clear()\n>               raise EnvironmentError(\n                    \"{0} `tqdm` instances still in existence POST-test\".format(n))\nE               OSError: 1 `tqdm` instances still in existence POST-test\n\n    E           TypeError: 'int' object is not subscriptable\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\venvs\\tqdm-1\\lib\\site-packages\\nose\\config.py:142\n  D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\venvs\\tqdm-1\\lib\\site-packages\\nose\\config.py:142: DeprecationWarning: invalid escape sequence \\.\n    \"\"\"nose configuration.\n\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\venvs\\tqdm-1\\lib\\site-packages\\nose\\importer.py:12\n  D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\venvs\\tqdm-1\\lib\\site-packages\\nose\\importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses\n    from imp import find_module, load_module, acquire_lock, release_lock\n\n-- Docs: https://docs.pytest.org/en/latest/warnings.html\n=========================== short test summary info ===========================\nFAILED tqdm/tests/tests_contrib.py::test_enumerate - TypeError: 'int' object ...\nERROR tqdm/tests/tests_contrib.py::test_enumerate - OSError: 1 `tqdm` instanc...\n=================== 1 failed, 2 warnings, 1 error in 1.12s ====================\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

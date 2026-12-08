@@ -1,0 +1,83 @@
+{
+ "case_id": "youtube-dl-7",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "js_to_json",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "js_to_json is supposed to convert JavaScript-style single-quoted strings into JSON double-quoted strings, unescaping the inner escaped single quotes (\\' -> '). For the input \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\", the function instead leaves the backslash-escaped single quotes intact, producing \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\" rather than \"The CW's 'Crazy Ex-Girlfriend'\". The string-replacement logic that handles single-quoted literals fails to strip the backslash before the embedded single quotes, so the escaped quotes survive into the output and the assertion fails.",
+  "evidence": [
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test expects js_to_json to turn \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\" into \"The CW's 'Crazy Ex-Girlfriend'\", i.e. escaped single quotes must be unescaped."
+   },
+   {
+    "evidence_id": "report:traceback",
+    "claim": "The actual output is '\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"', showing the backslashes before the single quotes were not removed."
+   },
+   {
+    "evidence_id": "report:traceback",
+    "claim": "The diff marks the extra backslashes as the only difference, confirming the failure is specifically failure to unescape \\' inside single-quoted strings."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact code path and line numbers in js_to_json are not visible; only the observable behavior is known.",
+   "alternatives": [
+    "The single-quote handling branch may be missing entirely, so single-quoted strings are not processed at all.",
+    "The regex/replacement may handle the outer quotes but not the inner escaped quotes."
+   ],
+   "unverified": [
+    "Whether other parts of js_to_json (null handling, double-quoted strings) still work, since the test aborts at the third assertion.",
+    "The precise implementation of js_to_json in this snapshot."
+   ]
+  },
+  "confidence": 0.85
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1056,
+  "completion_tokens": 478,
+  "total_tokens": 1534,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1056,
+    "completion_tokens": 478,
+    "latency_s": 2.46,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.5,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:23",
+ "bug_report": "# Failing test report: youtube-dl bug #7\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld` -> FAILED (exit code 1, 2.16s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:482\n    def test_js_to_json_realworld(self):\n        inp = '''{\n            'clip':{'provider':'pseudo'}\n        }'''\n        self.assertEqual(js_to_json(inp), '''{\n            \"clip\":{\"provider\":\"pseudo\"}\n        }''')\n        json.loads(js_to_json(inp))\n\n        inp = '''{\n            'playlist':[{'controls':{'all':null}}]\n        }'''\n        self.assertEqual(js_to_json(inp), '''{\n            \"playlist\":[{\"controls\":{\"all\":null}}]\n        }''')\n\n        inp = '''\"The CW\\\\'s \\\\'Crazy Ex-Girlfriend\\\\'\"'''\n        self.assertEqual(js_to_json(inp), '''\"The CW's 'Crazy Ex-Girlfriend'\"''')\n\n        inp = '\"SAND Number: SAND 2013-7800P\\\\nPresenter: Tom Russo\\\\nHabanero Software Training - Xyce Software\\\\nXyce, Sandia\\\\u0027s\"'\n        json_code = js_to_json(inp)\n        self.assertEqual(json.loads(json_code), json.loads(inp))\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld`\n\n```\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\youtube_dl\\extractor\\douyutv.py:69: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_js_to_json_realworld (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-7\\test\\test_utils.py\", line 499, in test_js_to_json_realworld\n    self.assertEqual(js_to_json(inp), '''\"The CW's 'Crazy Ex-Girlfriend'\"''')\nAssertionError: '\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"' != '\"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"'\n- \"The CW\\'s \\'Crazy Ex-Girlfriend\\'\"\n?        -   -                    -\n+ \"The CW's 'Crazy Ex-Girlfriend'\"\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n```\n",
+ "attempts": 1
+}

@@ -1,0 +1,2633 @@
+﻿item_id,case_id,bug_report,diagnosis_location,diagnosis_mechanism,diagnosis_confidence,diagnosis_evidence,diagnosis_uncertainty,location_correct_0_3,mechanism_correct_0_3,claims_supported_0_3,overall_useful_1_5,would_trust_1_5,comment
+item_01,pysnooper-1,"# Failing test report: PySnooper bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest -q -s tests/test_chinese.py::test_chinese` -> FAILED (exit code 1, 1.98s)
+
+## Failing test source
+
+```python
+# tests\test_chinese.py:24
+def test_chinese():
+    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:
+        path = folder / 'foo.log'
+        @pysnooper.snoop(path)
+        def foo():
+            a = 1
+            x = '失败'
+            return 7
+
+        foo()
+        with path.open(encoding='utf-8') as file:
+            output = file.read()
+        assert_output(
+            output,
+            (
+                CallEntry(),
+                LineEntry(),
+                VariableEntry('a'),
+                LineEntry(u""x = '失败'""),
+                VariableEntry(u'x', (u""'失败'"" if pycompat.PY3 else None)),
+                LineEntry(),
+                ReturnEntry(),
+                ReturnValueEntry('7')
+            ),
+        )
+```
+
+## Output of `pytest -q -s tests/test_chinese.py::test_chinese`
+
+```
+F
+    E       UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb0 in position 174: invalid start byte
+pysnooper\variables.py:3
+pysnooper\variables.py:3
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\pysnooper-1\pysnooper\variables.py:3: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+    from collections import Mapping, Sequence
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_chinese.py::test_chinese - UnicodeDecodeError: 'utf-8' code...
+1 failed, 2 warnings in 0.51s
+```",pysnooper/tracer.py :: ? (lines unknown),"The test writes snoop output containing the non-ASCII string '失败' to a log file, then reopens it with encoding='utf-8'. The UnicodeDecodeError (byte 0xb0 at position 174) indicates the file was written using a non-UTF-8 encoding (likely the platform default, e.g. GBK/cp936 on the Windows host), so the Chinese characters were encoded in a legacy codec and cannot be decoded as UTF-8. The tracer's file-writing path presumably opens the output file without specifying encoding='utf-8', causing the mismatch between write and read encodings.",0.6,"[E1] The repository contains pysnooper/tracer.py, the module that implements the snoop decorator and writes trace output to the target file; it is the likely location of the file-open call.
+[E1] tests/test_chinese.py exists and is the failing test; it exercises writing Chinese text to a log file and reading it back as UTF-8.","The exact file-open call and its encoding argument were not shown; the diagnosis that tracer.py opens the output file without encoding='utf-8' is inferred from the symptom and repo layout, not observed directly. Not verified: The actual open() call and encoding argument in pysnooper/tracer.py.; Whether the failure is environment-specific (Windows default codec) versus a code defect.; Whether utils.py or variables.py also participate in writing the log.. Alternatives: The output file is opened with an explicit non-UTF-8 encoding somewhere in tracer.py or utils.py.; The test's temp folder or path handling causes a different file to be read than written.; The write path uses a binary mode with a platform-default encoding conversion..",,,,,,
+item_02,thefuck-6,"# Failing test report: thefuck bug #6
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/rules/test_git_branch_exists.py::test_get_new_command` -> FAILED (exit code 1, 2.59s)
+
+## Failing test source
+
+```python
+# tests\rules\test_git_branch_exists.py:40
+def test_get_new_command(output, new_command, script, src_branch_name, branch_name):
+    assert get_new_command(Command(script, output)) == new_command
+```
+
+## Output of `pytest tests/rules/test_git_branch_exists.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-6, inifile:
+plugins: mock-3.1.0
+collected 3 items
+
+tests\rules\test_git_branch_exists.py ..F                                [100%]
+
+    E       IndexError: list index out of range
+```",thefuck/rules/git_branch_exists.py :: get_new_command (lines unknown),"The rule's get_new_command indexes into a list (likely the parsed branch names or the split command parts) without checking that the list is non-empty. For the third parametrized case, the parsing yields an empty list, so the index access raises IndexError: list index out of range instead of returning the expected new command. The two earlier cases pass because their inputs produce non-empty parsed lists.",0.6,"[report:traceback] The failure is an IndexError: list index out of range raised inside get_new_command, indicating an unchecked list index access.
+[report:test_source] The test calls get_new_command(Command(script, output)) and compares to new_command, so the rule must derive the new command from the script/output; the third parametrization triggers the empty-list path.
+[report:commands] Only the third of three parametrized cases fails (..F), showing the bug is input-dependent rather than a universal crash.",The exact line and which list is indexed cannot be confirmed without the rule source; the report only shows the exception type and the failing test. Not verified: The contents of thefuck/rules/git_branch_exists.py; The specific parametrized values for the failing case; Whether the reference fix adds a length/None guard or changes the parsing regex. Alternatives: The IndexError may come from splitting the script on whitespace and indexing a part that is absent for the third script.; The rule may parse branch names from output via a regex and index the match groups when the regex does not match..,,,,,,
+item_03,youtube-dl-1,"# Failing test report: youtube-dl bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_match_str` -> FAILED (exit code 1, 3.0s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:1045
+    def test_match_str(self):
+        self.assertRaises(ValueError, match_str, 'xy>foobar', {})
+        self.assertFalse(match_str('xy', {'x': 1200}))
+        self.assertTrue(match_str('!xy', {'x': 1200}))
+        self.assertTrue(match_str('x', {'x': 1200}))
+        self.assertFalse(match_str('!x', {'x': 1200}))
+        self.assertTrue(match_str('x', {'x': 0}))
+        self.assertFalse(match_str('x>0', {'x': 0}))
+        self.assertFalse(match_str('x>0', {}))
+        self.assertTrue(match_str('x>?0', {}))
+        self.assertTrue(match_str('x>1K', {'x': 1200}))
+        self.assertFalse(match_str('x>2K', {'x': 1200}))
+        self.assertTrue(match_str('x>=1200 & x < 1300', {'x': 1200}))
+        self.assertFalse(match_str('x>=1100 & x < 1200', {'x': 1200}))
+        self.assertFalse(match_str('y=a212', {'y': 'foobar42'}))
+        self.assertTrue(match_str('y=foobar42', {'y': 'foobar42'}))
+        self.assertFalse(match_str('y!=foobar42', {'y': 'foobar42'}))
+        self.assertTrue(match_str('y!=foobar2', {'y': 'foobar42'}))
+        self.assertFalse(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 90, 'description': 'foo'}))
+        self.assertTrue(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 190, 'description': 'foo'}))
+        self.assertFalse(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 190, 'dislike_count': 60, 'description': 'foo'}))
+        self.assertFalse(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 190, 'dislike_count': 10}))
+        self.assertTrue(match_str('is_live', {'is_live': True}))
+        self.assertFalse(match_str('is_live', {'is_live': False}))
+        self.assertFalse(match_str('is_live', {'is_live': None}))
+        self.assertFalse(match_str('is_live', {}))
+        self.assertFalse(match_str('!is_live', {'is_live': True}))
+        self.assertTrue(match_str('!is_live', {'is_live': False}))
+        self.assertTrue(match_str('!is_live', {'is_live': None}))
+        self.assertTrue(match_str('!is_live', {}))
+        self.assertTrue(match_str('title', {'title': 'abc'}))
+        self.assertTrue(match_str('title', {'title': ''}))
+        self.assertFalse(match_str('!title', {'title': 'abc'}))
+        self.assertFalse(match_str('!title', {'title': ''}))
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_match_str`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_match_str (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)
+```",youtube_dl/utils.py :: match_str (lines unknown),"The test asserts that match_str('!is_live', {'is_live': None}) and match_str('!is_live', {}) return True, and that match_str('is_live', {'is_live': None}) returns False. The failure 'True is not false' indicates that a negated/absent-key case is being evaluated as truthy when it should be falsy (or vice versa). In the buggy snapshot, match_str's handling of the '!' negation combined with missing/None values (and possibly the '<?' operator) is inconsistent: a bare key with a None or missing value is treated as present/truthy, so the negated form returns False instead of True. The fix in the reference version makes missing/None values evaluate as false for the positive key and true for the negated key.",0.45,"[E1] The repository contains youtube_dl/utils.py (implied by the source tree) and test/test_utils.py, so match_str lives in youtube_dl/utils.py and is exercised by test/test_utils.py.","No stack frame or line number was captured, and the exact failing assertion within test_match_str is not identified; the diagnosis is inferred from the assertion pattern and the 'True is not false' message. Not verified: The actual source of match_str in youtube_dl/utils.py was not retrieved, so the precise faulty branch is unconfirmed.; Which specific assertion in test_match_str failed was not captured.; Whether the bug is in negation handling, None handling, or the '<?' operator was not verified by execution.. Alternatives: The failure could be in the '<?' operator handling (dislike_count <? 50) rather than the is_live/None negation cases.; The failure could be in the 'x>?0' optional-comparison case returning True when it should be False.; The failure could be in the '!title' with empty-string case, where empty string is treated as truthy..",,,,,,
+item_04,youtube-dl-7,"# Failing test report: youtube-dl bug #7
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld` -> FAILED (exit code 1, 2.16s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:482
+    def test_js_to_json_realworld(self):
+        inp = '''{
+            'clip':{'provider':'pseudo'}
+        }'''
+        self.assertEqual(js_to_json(inp), '''{
+            ""clip"":{""provider"":""pseudo""}
+        }''')
+        json.loads(js_to_json(inp))
+
+        inp = '''{
+            'playlist':[{'controls':{'all':null}}]
+        }'''
+        self.assertEqual(js_to_json(inp), '''{
+            ""playlist"":[{""controls"":{""all"":null}}]
+        }''')
+
+        inp = '''""The CW\\'s \\'Crazy Ex-Girlfriend\\'""'''
+        self.assertEqual(js_to_json(inp), '''""The CW's 'Crazy Ex-Girlfriend'""''')
+
+        inp = '""SAND Number: SAND 2013-7800P\\nPresenter: Tom Russo\\nHabanero Software Training - Xyce Software\\nXyce, Sandia\\u0027s""'
+        json_code = js_to_json(inp)
+        self.assertEqual(json.loads(json_code), json.loads(inp))
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_js_to_json_realworld (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AssertionError: '""The CW\\\'s \\\'Crazy Ex-Girlfriend\\\'""' != '""The CW\'s \'Crazy Ex-Girlfriend\'""'
+- ""The CW\'s \'Crazy Ex-Girlfriend\'""
+?        -   -                    -
++ ""The CW's 'Crazy Ex-Girlfriend'""
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+```",youtube_dl/utils.py :: js_to_json.fix_kv (lines 1703-1704),"The outer regex in js_to_json does match the double-quoted input string (including its \' escapes), so fix_kv is invoked on it, but fix_kv immediately returns any value starting with a double quote unchanged (lines 1703-1704). Consequently the JS-style \' escapes inside the double-quoted string are never normalized to bare apostrophes, and js_to_json returns the input verbatim, producing the observed mismatch where the expected output has unescaped apostrophes.",0.8,"[E2] fix_kv returns v unchanged when v.startswith('""') at lines 1703-1704, before any escape-rewriting logic runs.
+[E5] A direct probe shows the outer regex matches the entire double-quoted input as one token and js_to_json returns it unchanged, confirming fix_kv is called but performs no unescaping.
+[E6] The failing test output shows js_to_json returning the input with \' escapes intact instead of the expected bare apostrophes.
+[E3] The test at line 498-499 expects js_to_json to convert the double-quoted string with \' escapes into one with bare apostrophes.","The evidence strongly localizes the fault to the early return for double-quoted strings in fix_kv, but the exact intended fix (whether to unescape \' only, or all JS escapes, inside double-quoted strings) is not verified. Not verified: Whether removing the early return alone makes the full test pass, including the \u0027 case at lines 501-503.; Whether other tests (e.g. test_js_to_json_edgecases) depend on the current early-return behavior.. Alternatives: The escape-substitution table (lines 1707-1711) is also incomplete for double-quote contexts, so even removing the early return might not fully fix all cases.; The outer regex's handling of \' inside double-quoted strings could interact with other escape sequences (e.g. \u0027) in ways not yet tested..",,,,,,
+item_05,youtube-dl-5,"# Failing test report: youtube-dl bug #5
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps` -> FAILED (exit code 1, 2.43s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:293
+    def test_unified_timestamps(self):
+        self.assertEqual(unified_timestamp('December 21, 2010'), 1292889600)
+        self.assertEqual(unified_timestamp('8/7/2009'), 1247011200)
+        self.assertEqual(unified_timestamp('Dec 14, 2012'), 1355443200)
+        self.assertEqual(unified_timestamp('2012/10/11 01:56:38 +0000'), 1349920598)
+        self.assertEqual(unified_timestamp('1968 12 10'), -33436800)
+        self.assertEqual(unified_timestamp('1968-12-10'), -33436800)
+        self.assertEqual(unified_timestamp('28/01/2014 21:00:00 +0100'), 1390939200)
+        self.assertEqual(
+            unified_timestamp('11/26/2014 11:30:00 AM PST', day_first=False),
+            1417001400)
+        self.assertEqual(
+            unified_timestamp('2/2/2015 6:47:40 PM', day_first=False),
+            1422902860)
+        self.assertEqual(unified_timestamp('Feb 14th 2016 5:45PM'), 1455471900)
+        self.assertEqual(unified_timestamp('25-09-2014'), 1411603200)
+        self.assertEqual(unified_timestamp('27.02.2016 17:30'), 1456594200)
+        self.assertEqual(unified_timestamp('UNKNOWN DATE FORMAT'), None)
+        self.assertEqual(unified_timestamp('May 16, 2016 11:15 PM'), 1463440500)
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps`
+
+```
+  if error_code is not 0:
+======================================================================
+ERROR: test_unified_timestamps (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AttributeError: 'tuple' object has no attribute 'timetuple'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+FAILED (errors=1)
+```",youtube_dl/utils.py :: unified_timestamp (lines 1116-1118),"In unified_timestamp, the email.utils.parsedate_tz(date_str) result is stored in a variable named timetuple, which is actually a plain tuple of parsed date components (or None), not a struct_time. The code then calls timetuple.timetuple() on it, which raises AttributeError: 'tuple' object has no attribute 'timetuple'. The correct call would be calendar.timegm(timetuple) directly, since parsedate_tz already returns a UTC-normalized tuple; the erroneous .timetuple() call is what produces the observed error for inputs like 'May 16, 2016 11:15 PM'.",0.9,"[E4] The traceback shows the failure at youtube_dl/utils.py line 1118 in unified_timestamp, on the call calendar.timegm(timetuple.timetuple()), raising AttributeError: 'tuple' object has no attribute 'timetuple'.
+[E3] Lines 1116-1118 show timetuple = email.utils.parsedate_tz(date_str) followed by return calendar.timegm(timetuple.timetuple()), confirming the parsedate_tz result is treated as an object with a timetuple method.
+[E2] unified_timestamp is defined at youtube_dl/utils.py:1098, confirming the fault location's function and file.","The traceback and source lines pin the failing call precisely, but I have not seen the full body of unified_timestamp (lines 1098-1115) to confirm whether other branches also mishandle parsedate_tz results, nor whether the reference fix changed only this line. Not verified: The exact contents of unified_timestamp lines 1098-1115 were not observed.; Whether the reference fixed version uses calendar.timegm(timetuple) without .timetuple().; Whether any other test inputs in test_unified_timestamps fail for additional reasons.. Alternatives: The bug could be a broader misuse of parsedate_tz across multiple branches of unified_timestamp, not just line 1118.; A different date-parsing helper (e.g. the one at lines 1088-1091) could also be involved, though the traceback points only to line 1118..",,,,,,
+item_06,thefuck-1,"# Failing test report: thefuck bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command` -> FAILED (exit code 1, 1.94s)
+
+## Failing test source
+
+```python
+# tests\rules\test_pip_unknown_command.py:35
+def test_get_new_command(script, new_cmd, pip_unknown_cmd):
+    assert get_new_command(Command(script,
+                                   pip_unknown_cmd)) == new_cmd
+```
+
+## Output of `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-1
+plugins: mock-3.1.0
+collected 2 items
+
+tests\rules\test_pip_unknown_command.py F.                               [100%]
+
+    E       IndexError: list index out of range
+FAILED tests/rules/test_pip_unknown_command.py::test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck]
+========================= 1 failed, 1 passed in 0.31s =========================
+```",thefuck/rules/pip_unknown_command.py :: get_new_command (lines unknown),"The rule parses the pip error output to extract the unknown subcommand and the list of available subcommands, then builds a replacement command. For the failing parametrization ('pip un+install thefuck' with output 'un+install-uninstall-pip uninstall thefuck'), the parsing logic likely splits the error message on whitespace or a delimiter and indexes into the resulting list without checking its length, so when the expected token/segment is absent (or the split yields fewer elements than assumed), an IndexError is raised. The test expects the corrected command 'pip uninstall thefuck', but the rule crashes before returning it.",0.55,"[E1] The repository contains the rule module thefuck/rules/pip_unknown_command.py and its test tests/rules/test_pip_unknown_command.py, confirming the location of the code under test.","The actual source of pip_unknown_command.py was not provided, so the exact line performing the out-of-range index access and the precise parsing strategy are inferred from the failure message and test parametrization rather than observed. Not verified: The exact line number and expression raising IndexError in pip_unknown_command.py; Whether the rule uses regex groups or string splitting to extract the subcommand; Whether the reference fix changes parsing logic or adds a bounds check. Alternatives: The IndexError may originate in a shared helper (e.g., a command-parsing utility) called by get_new_command rather than in the rule itself.; The rule may be matching the wrong regex group, producing an empty list that is then indexed.; The failure could stem from the test fixture's Command construction rather than the rule logic..",,,,,,
+item_07,youtube-dl-3,"# Failing test report: youtube-dl bug #3
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_unescape_html` -> FAILED (exit code 1, 3.8s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:276
+    def test_unescape_html(self):
+        self.assertEqual(unescapeHTML('%20;'), '%20;')
+        self.assertEqual(unescapeHTML('&#x2F;'), '/')
+        self.assertEqual(unescapeHTML('&#47;'), '/')
+        self.assertEqual(unescapeHTML('&eacute;'), 'é')
+        self.assertEqual(unescapeHTML('&#2013266066;'), '&#2013266066;')
+        self.assertEqual(unescapeHTML('&a&quot;'), '&a""')
+        # HTML5 entities
+        self.assertEqual(unescapeHTML('&period;&apos;'), '.\'')
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_unescape_html`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_unescape_html (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AssertionError: '&a&quot;' != '&a""'
+- &a&quot;
++ &a""
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+```",youtube_dl/utils.py :: unescapeHTML (lines unknown),"unescapeHTML is expected to decode HTML entities only when they form a complete, valid entity, leaving malformed or partial sequences untouched. The test asserts that '&a&quot;' becomes '&a""' — i.e., the trailing '&quot;' is decoded while the leading '&a' is preserved. The observed output '&a&quot;' shows the function failed to decode the '&quot;' entity in this context, likely because the entity-matching regex or replacement logic requires the entity to start at the beginning of the string or fails to handle an ampersand-prefixed partial sequence, so the valid '&quot;' substring is never matched/replaced.",0.55,"[report:test_source] The test expects unescapeHTML('&a&quot;') == '&a""', establishing that a valid entity embedded after a stray '&a' must still be decoded.
+[report:output] The actual result is '&a&quot;' (unchanged), showing the '&quot;' entity was not decoded in this input.
+[report:test_source] Other assertions (e.g. '&#x2F;' -> '/', '&#47;' -> '/', '&eacute;' -> 'é', '&period;&apos;' -> '.\'') indicate the function generally handles numeric and named entities, so the defect is specific to entity matching when preceded by a non-entity ampersand sequence.","Without the source of unescapeHTML, the exact faulty construct (regex pattern, replacement loop, or early-return guard) cannot be pinpointed; only the behavioral symptom is observed. Not verified: The actual implementation of unescapeHTML in youtube_dl/utils.py; Whether the failure is in regex construction or in the replacement callback; Whether other test assertions in the same test also fail (only the first failure is reported). Alternatives: The entity regex may be anchored or use a greedy match that consumes '&a&quot;' as one malformed token and skips replacement.; The function may only replace entities found at string start or after whitespace, missing mid-string entities.; A prior replacement pass may have altered the string such that the subsequent '&quot;' match no longer applies..",,,,,,
+item_08,pysnooper-3,"# Failing test report: PySnooper bug #3
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest -q -s tests/test_pysnooper.py::test_file_output` -> FAILED (exit code 1, 1.72s)
+
+## Failing test source
+
+```python
+# tests\test_pysnooper.py:174
+def test_file_output():
+
+    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:
+        path = folder / 'foo.log'
+        @pysnooper.snoop(str(path))
+        def my_function(foo):
+            x = 7
+            y = 8
+            return y + x
+        result = my_function('baba')
+        assert result == 15
+        output = path.open().read()
+        assert_output(
+            output,
+            (
+                VariableEntry('foo', value_regex=""u?'baba'""),
+                CallEntry(),
+                LineEntry('x = 7'),
+                VariableEntry('x', '7'),
+                LineEntry('y = 8'),
+                VariableEntry('y', '8'),
+                LineEntry('return y + x'),
+                ReturnEntry('return y + x'),
+            )
+        )
+```
+
+## Output of `pytest -q -s tests/test_pysnooper.py::test_file_output`
+
+```
+F
+    E       NameError: name 'output_path' is not defined
+FAILED tests/test_pysnooper.py::test_file_output - NameError: name 'output_pa...
+1 failed in 0.45s
+```",pysnooper/pysnooper.py :: snoop (lines unknown),"The test calls pysnooper.snoop(str(path)) with a positional argument intended as the output file path. The NameError 'output_path' is not defined indicates that inside the snoop decorator implementation a variable named output_path is referenced but never assigned (or was renamed/removed during a refactor), so the decorator raises NameError at decoration time before my_function is ever called. This is a regression in the library code, not the test, since the test source itself contains no reference to output_path.",0.6,"[E1] The repository contains pysnooper/pysnooper.py, the module where the snoop decorator is defined and where the undefined output_path reference most plausibly lives.","No stack trace or source of pysnooper.py was provided, so the exact line and function containing the undefined output_path reference cannot be confirmed; the test file itself was shown and does not reference output_path, pointing to library code. Not verified: The exact location of the output_path reference in the library source; Whether the snoop signature still accepts a positional output path argument; Whether the failure occurs at decoration time or during function execution. Alternatives: The undefined output_path reference may be in pysnooper/tracer.py or pysnooper/utils.py rather than pysnooper.py, if snoop delegates file handling there.; The NameError could originate from a helper imported into the test module indirectly, though the shown test source has no such reference..",,,,,,
+item_09,youtube-dl-4,"# Failing test report: youtube-dl bug #4
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call` -> FAILED (exit code 1, 3.08s)
+
+## Failing test source
+
+```python
+# test\test_jsinterp.py:107
+    def test_call(self):
+        jsi = JSInterpreter('''
+        function x() { return 2; }
+        function y(a) { return x() + a; }
+        function z() { return y(3); }
+        ''')
+        self.assertEqual(jsi.call_function('z'), 5)
+```
+
+## Output of `python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call`
+
+```
+  if error_code is not 0:
+  if error_code is not 0:
+======================================================================
+ERROR: test_call (test.test_jsinterp.TestJSInterpreter)
+----------------------------------------------------------------------
+youtube_dl.utils.ExtractorError: Unsupported JS expression 'x()'; please report this issue on https://yt-dl.org/bug . Make sure you are using the latest version; see  https://yt-dl.org/update  on how to update. Be sure to call youtube-dl with the --verbose flag and include its complete output.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (errors=1)
+```",youtube_dl/jsinterp.py :: JSInterpreter._parse_expression (lines unknown),"The JS interpreter's expression parser does not recognize a function call of the form `name()` (a call with an empty argument list) as a valid expression. When evaluating `function y(a) { return x() + a; }`, the parser encounters the token `x()` and raises ExtractorError('Unsupported JS expression ...') instead of parsing it as a Call node. Because the call to `x()` is never evaluated, `y(3)` cannot return 5 and `z()` fails, producing the observed error. The fix would be to extend the expression grammar to accept zero-argument calls (e.g. `x()`), likely by allowing an empty argument list in the call-parsing branch.",0.75,"[report:test_source] The test defines `function y(a) { return x() + a; }` and expects `z()` to return 5, so the interpreter must evaluate a zero-argument call `x()`.
+[report:output] The failure is an ExtractorError stating ""Unsupported JS expression 'x()'"", showing the parser rejects the zero-argument call expression rather than evaluating it.
+[report:commands] Only test_call fails, indicating the defect is specific to parsing/evaluating the `x()` call form rather than general function-call handling (since `y(3)` and `z()` are presumably parsed).","The exact file, function, and line of the parser are not given; the diagnosis is inferred from the error message and test source. It is also unclear whether the parser fails on all zero-arg calls or only in this context. Not verified: The precise code path and line number that raises 'Unsupported JS expression'.; Whether calls with arguments (e.g. `y(3)`) parse successfully in the same snapshot.; Whether the reference fix adds empty-argument support to the call grammar or changes tokenization.. Alternatives: The parser may tokenize `x()` correctly but the call-evaluation branch may mishandle an empty argument list, raising the same error from a different location.; The error could originate from a general expression-splitting routine that treats `x()` as an unsupported operator form rather than from a dedicated call parser..",,,,,,
+item_10,tqdm-3,"# Failing test report: tqdm bug #3
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m pytest tqdm/tests/tests_tqdm.py::test_bool` -> FAILED (exit code 1, 2.4s)
+
+## Failing test source
+
+```python
+# tqdm\tests\tests_tqdm.py:1711
+def test_bool():
+    """"""Test boolean cast""""""
+
+    def internal(our_file, disable):
+        with trange(10, file=our_file, disable=disable) as t:
+            assert t
+        with trange(0, file=our_file, disable=disable) as t:
+            assert not t
+
+        def get_bool_for_tqdm(*args, **kwargs):
+            kwargs['file'] = our_file
+            kwargs['disable'] = disable
+            with tqdm(*args, **kwargs) as t:
+                return bool(t)
+
+        assert get_bool_for_tqdm(total=10)
+        assert not get_bool_for_tqdm(total=0)
+        assert not get_bool_for_tqdm([])
+        assert get_bool_for_tqdm([0])
+        assert get_bool_for_tqdm((x for x in []))
+        assert get_bool_for_tqdm((x for x in [1,2,3]))
+        try:
+            get_bool_for_tqdm()
+        except TypeError:
+            pass
+        else:
+            raise TypeError(
+                ""Expected tqdm() with neither total nor iterable to fail"")
+
+    # test with and without disable
+    with closing(StringIO()) as our_file:
+        internal(our_file, False)
+        internal(our_file, True)
+```
+
+## Output of `python -m pytest tqdm/tests/tests_tqdm.py::test_bool`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\tqdm-3
+collected 1 item
+
+tqdm\tests\tests_tqdm.py F                                               [100%]
+
+    E           TypeError: 'NoneType' object cannot be interpreted as an integer
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\config.py:142
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\config.py:142: DeprecationWarning: invalid escape sequence \.
+    """"""nose configuration.
+
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\importer.py:12
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ===========================
+FAILED tqdm/tests/tests_tqdm.py::test_bool - TypeError: 'NoneType' object can...
+======================== 1 failed, 2 warnings in 1.27s ========================
+```",tqdm/_tqdm.py :: __len__ (lines 950-954),"tqdm defines no __bool__, so bool(t) falls back to __len__. For a generator iterable (no shape, no __len__), __len__ returns getattr(self, 'total', None), which is None because total cannot be inferred from a generator. Python then requires __len__ to return an integer and raises ""'NoneType' object cannot be interpreted as an integer"" during bool(t), instead of returning a truthy/falsy value. The test expects bool(t) to be True for a non-empty generator and False for an empty one, so the None return breaks the assertion at line 1730.",0.9,"[E7] The traceback shows the failure occurs at `return bool(t)` inside get_bool_for_tqdm for the generator `(x for x in [])`, raising TypeError: 'NoneType' object cannot be interpreted as an integer.
+[E10] A direct probe confirms t.total is None for a generator iterable, that the class has __len__ but no __bool__, and that bool(t) raises the same NoneType TypeError.
+[E11] The __len__ implementation returns getattr(self, 'total', None) when the iterable has neither shape nor __len__, which is None for generators.
+[E8] A search of tqdm/*.py finds only __len__ (line 950) and no __bool__/__nonzero__ definition, confirming bool() dispatches to __len__.
+[E6] find_symbol for __bool__ returns no definitions, corroborating that no explicit boolean method exists.
+[E2] The test expects bool(t) to be True for a non-empty generator and False for an empty one, which requires __len__ to return an integer rather than None.","The evidence strongly pins the crash to __len__ returning None for generator iterables, but the exact intended fix (e.g. returning 0/1 based on total or iterable emptiness) is not observed. Not verified: Whether the reference fixed version modifies __len__ or adds __bool__.; Whether the non-empty generator assertion at line 1731 also fails after the empty-generator case is fixed.. Alternatives: __len__ could be intended to return 0 when total is None, making empty generators falsy but also making non-empty generators falsy (would still fail the non-empty assertion).; A separate __bool__ method could be added that checks total or iterable emptiness, rather than modifying __len__..",,,,,,
+item_11,youtube-dl-2,"# Failing test report: youtube-dl bug #2
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats` -> FAILED (exit code 1, 3.84s)
+
+## Failing test source
+
+```python
+# test\test_InfoExtractor.py:492
+    def test_parse_mpd_formats(self):
+        _TEST_CASES = [
+            (
+                # https://github.com/rg3/youtube-dl/issues/13919
+                # Also tests duplicate representation ids, see
+                # https://github.com/rg3/youtube-dl/issues/15111
+                'float_duration',
+                'http://unknown/manifest.mpd',
+                [{
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'm4a',
+                    'format_id': '318597',
+                    'format_note': 'DASH audio',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'none',
+                    'tbr': 61.587,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '318597',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.42001f',
+                    'tbr': 318.597,
+                    'width': 340,
+                    'height': 192,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '638590',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.42001f',
+                    'tbr': 638.59,
+                    'width': 512,
+                    'height': 288,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '1022565',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.4d001f',
+                    'tbr': 1022.565,
+                    'width': 688,
+                    'height': 384,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '2046506',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.4d001f',
+                    'tbr': 2046.506,
+                    'width': 1024,
+                    'height': 576,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '3998017',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.640029',
+                    'tbr': 3998.017,
+                    'width': 1280,
+                    'height': 720,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '5997485',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.640032',
+                    'tbr': 5997.485,
+                    'width': 1920,
+                    'height': 1080,
+                }]
+            ), (
+                # https://github.com/rg3/youtube-dl/pull/14844
+                'urls_only',
+                'http://unknown/manifest.mpd',
+                [{
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_144p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 200,
+                    'width': 256,
+                    'height': 144,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_240p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 400,
+                    'width': 424,
+                    'height': 240,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_360p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 800,
+                    'width': 640,
+                    'height': 360,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_480p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 1200,
+                    'width': 856,
+                    'height': 480,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_576p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 1600,
+                    'width': 1024,
+                    'height': 576,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_720p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 2400,
+                    'width': 1280,
+                    'height': 720,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_1080p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 4400,
+                    'width': 1920,
+                    'height': 1080,
+                }]
+            )
+        ]
+
+        for mpd_file, mpd_url, expected_formats in _TEST_CASES:
+            with io.open('./test/testdata/mpd/%s.mpd' % mpd_file,
+                         mode='r', encoding='utf-8') as f:
+                formats = self.ie._parse_mpd_formats(
+                    compat_etree_fromstring(f.read().encode('utf-8')),
+                    mpd_url=mpd_url)
+                self.ie._sort_formats(formats)
+                expect_value(self, formats, expected_formats, None)
+```
+
+## Output of `python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.107s
+
+FAILED (failures=1)
+```",youtube_dl/extractor/common.py :: _parse_mpd_formats (lines 1842-1885),"The parser iterates every Representation in every AdaptationSet, but the audio AdaptationSet's Representation (id 318597) is not emitted as a format, so only the 6 video representations survive. The probe shows the audio AdaptationSet is present with 1 representation and the video set with 6, yet _parse_mpd_formats returns exactly the 6 video formats, meaning the audio representation is dropped during per-representation processing (e.g. a guard/exception path or content-type handling) rather than being deduplicated by id. This yields 6 formats instead of the expected 7, producing the '7 != 6' length assertion.",0.55,"[E7] The float_duration.mpd fixture contains an audio AdaptationSet with one Representation id 318597 and a video AdaptationSet with six Representations, so 7 formats are expected.
+[E14] Parsing the fixture confirms the audio AdaptationSet (1 rep) and video AdaptationSet (6 reps) are both present in the XML tree, so the input is not missing the audio set.
+[E12] Calling _parse_mpd_formats on the fixture returns count 6, all DASH video, with no DASH audio entry, showing the audio representation is dropped during parsing.
+[E11] The per-representation loop builds formats for content_type in ('video','audio') and derives mime_type from representation_attrib['mimeType'], which is where the audio representation would be handled or skipped.
+[E8] The outer loops iterate all Periods and all AdaptationSets, so the audio AdaptationSet is reached; the loss occurs inside the representation handling.
+[E6] The failing test output is 'AssertionError: 7 != 6', matching a missing audio format.
+[E3] The test expects 7 formats including a DASH audio entry with format_id 318597, confirming the audio format is required.",The exact code path that discards the audio representation is not directly observed; the probe only shows the audio format is absent from the output while the XML contains it. Not verified: The precise line where the audio representation is dropped was not observed via a trace or instrumented probe.; Whether an exception is raised and caught for the audio representation was not checked.. Alternatives: The audio representation is skipped because a required attribute lookup or numeric conversion raises and is silently swallowed.; The audio representation is filtered out by a content-type or codec check specific to audio.; The audio format is produced but later removed/merged before being appended to the returned list..,,,,,,
+item_12,youtube-dl-3,"# Failing test report: youtube-dl bug #3
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_unescape_html` -> FAILED (exit code 1, 3.8s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:276
+    def test_unescape_html(self):
+        self.assertEqual(unescapeHTML('%20;'), '%20;')
+        self.assertEqual(unescapeHTML('&#x2F;'), '/')
+        self.assertEqual(unescapeHTML('&#47;'), '/')
+        self.assertEqual(unescapeHTML('&eacute;'), 'é')
+        self.assertEqual(unescapeHTML('&#2013266066;'), '&#2013266066;')
+        self.assertEqual(unescapeHTML('&a&quot;'), '&a""')
+        # HTML5 entities
+        self.assertEqual(unescapeHTML('&period;&apos;'), '.\'')
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_unescape_html`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_unescape_html (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AssertionError: '&a&quot;' != '&a""'
+- &a&quot;
++ &a""
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+```",youtube_dl/utils.py :: unescapeHTML (lines unknown),"The test expects unescapeHTML('&a&quot;') to yield '&a""', i.e. the function should decode the HTML entity &quot; even when it is preceded by a non-entity ampersand sequence ('&a'). The observed output '&a&quot;' shows the function left the entity undecoded. This is consistent with an implementation that, upon encountering an '&' that does not begin a recognized entity, skips ahead past the next '&' (or otherwise consumes the following entity), so the subsequent '&quot;' is never processed. The fix would be to advance only one character after a failed entity match so that later entities are still decoded.",0.55,"[E1] The repository contains youtube_dl/utils.py (implied by the source tree) and test/test_utils.py, the location of the failing test.","The actual body of unescapeHTML was not provided, so the precise faulty line and the exact skipping logic are inferred from the failure message alone. Not verified: The exact implementation of unescapeHTML in youtube_dl/utils.py; Whether the HTML5 entity test line (&period;&apos;) also fails, since the run stopped at the first assertion failure; Whether the failure is due to entity-skipping logic versus a missing entity mapping. Alternatives: The function may use a regex that requires entities to be preceded by a non-'&' character or start-of-string, causing '&quot;' after '&a' to be missed.; The function may only decode a fixed set of entities and not include 'quot' in that set, though other tests suggest entity decoding generally works..",,,,,,
+item_13,youtube-dl-1,"# Failing test report: youtube-dl bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_match_str` -> FAILED (exit code 1, 3.0s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:1045
+    def test_match_str(self):
+        self.assertRaises(ValueError, match_str, 'xy>foobar', {})
+        self.assertFalse(match_str('xy', {'x': 1200}))
+        self.assertTrue(match_str('!xy', {'x': 1200}))
+        self.assertTrue(match_str('x', {'x': 1200}))
+        self.assertFalse(match_str('!x', {'x': 1200}))
+        self.assertTrue(match_str('x', {'x': 0}))
+        self.assertFalse(match_str('x>0', {'x': 0}))
+        self.assertFalse(match_str('x>0', {}))
+        self.assertTrue(match_str('x>?0', {}))
+        self.assertTrue(match_str('x>1K', {'x': 1200}))
+        self.assertFalse(match_str('x>2K', {'x': 1200}))
+        self.assertTrue(match_str('x>=1200 & x < 1300', {'x': 1200}))
+        self.assertFalse(match_str('x>=1100 & x < 1200', {'x': 1200}))
+        self.assertFalse(match_str('y=a212', {'y': 'foobar42'}))
+        self.assertTrue(match_str('y=foobar42', {'y': 'foobar42'}))
+        self.assertFalse(match_str('y!=foobar42', {'y': 'foobar42'}))
+        self.assertTrue(match_str('y!=foobar2', {'y': 'foobar42'}))
+        self.assertFalse(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 90, 'description': 'foo'}))
+        self.assertTrue(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 190, 'description': 'foo'}))
+        self.assertFalse(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 190, 'dislike_count': 60, 'description': 'foo'}))
+        self.assertFalse(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 190, 'dislike_count': 10}))
+        self.assertTrue(match_str('is_live', {'is_live': True}))
+        self.assertFalse(match_str('is_live', {'is_live': False}))
+        self.assertFalse(match_str('is_live', {'is_live': None}))
+        self.assertFalse(match_str('is_live', {}))
+        self.assertFalse(match_str('!is_live', {'is_live': True}))
+        self.assertTrue(match_str('!is_live', {'is_live': False}))
+        self.assertTrue(match_str('!is_live', {'is_live': None}))
+        self.assertTrue(match_str('!is_live', {}))
+        self.assertTrue(match_str('title', {'title': 'abc'}))
+        self.assertTrue(match_str('title', {'title': ''}))
+        self.assertFalse(match_str('!title', {'title': 'abc'}))
+        self.assertFalse(match_str('!title', {'title': ''}))
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_match_str`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_match_str (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)
+```",youtube_dl/utils.py :: match_str (lines unknown),"The test asserts several cases where match_str must return False, but one of them returns True, producing 'AssertionError: True is not false'. The most likely culprit is the handling of the '!is_live' / 'is_live' truthiness cases or the '<?' / '>?' optional-comparison operators: the test expects match_str('!is_live', {'is_live': None}) and match_str('!is_live', {}) to be True while match_str('is_live', {'is_live': None}) and match_str('is_live', {}) must be False. If match_str treats a missing/None value as truthy (or fails to negate correctly for None/missing), one of the assertFalse cases returns True. Alternatively, the '<?' operator (dislike_count <? 50) may be mishandled so that a missing key is treated as satisfying the comparison, making the 'like_count > 100 & dislike_count <? 50 & description' case with no dislike_count return True instead of False. Either way, match_str's evaluation of absent/None fields or the optional comparison operator is inverted relative to the expected semantics.",0.55,"[report:test_source] The test contains many assertFalse cases, including match_str('is_live', {'is_live': None}), match_str('is_live', {}), match_str('!is_live', {'is_live': True}), and the '<?' optional-comparison cases; any of these returning True yields 'True is not false'.
+[report:output] The failure is 'AssertionError: True is not false', confirming a case expected to be False returned True (not a ValueError or exception).
+[report:commands] Only test_match_str fails, isolating the bug to match_str in youtube_dl/utils.py.","The report gives no stack frame or line number within match_str, so the exact failing assertion and the precise branch (None handling vs. '<?' operator vs. negation) cannot be pinned down. Not verified: The actual implementation of match_str in youtube_dl/utils.py was not inspected.; Which specific assertion in test_match_str failed first.; Whether the failure is in the '<?' operator, the '!' negation, or None/missing-key truthiness handling.. Alternatives: The '<?' optional comparison operator is implemented so a missing key passes the comparison, making the dislike_count-absent case return True.; Negation '!' is applied incorrectly for None/missing values, so '!is_live' with is_live=True or 'is_live' with None returns the wrong boolean.; The 'x>?0' optional numeric comparison returns False when it should be True, but that would produce 'False is not true', which does not match the observed message..",,,,,,
+item_14,pysnooper-1,"# Failing test report: PySnooper bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest -q -s tests/test_chinese.py::test_chinese` -> FAILED (exit code 1, 1.98s)
+
+## Failing test source
+
+```python
+# tests\test_chinese.py:24
+def test_chinese():
+    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:
+        path = folder / 'foo.log'
+        @pysnooper.snoop(path)
+        def foo():
+            a = 1
+            x = '失败'
+            return 7
+
+        foo()
+        with path.open(encoding='utf-8') as file:
+            output = file.read()
+        assert_output(
+            output,
+            (
+                CallEntry(),
+                LineEntry(),
+                VariableEntry('a'),
+                LineEntry(u""x = '失败'""),
+                VariableEntry(u'x', (u""'失败'"" if pycompat.PY3 else None)),
+                LineEntry(),
+                ReturnEntry(),
+                ReturnValueEntry('7')
+            ),
+        )
+```
+
+## Output of `pytest -q -s tests/test_chinese.py::test_chinese`
+
+```
+F
+    E       UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb0 in position 174: invalid start byte
+pysnooper\variables.py:3
+pysnooper\variables.py:3
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\pysnooper-1\pysnooper\variables.py:3: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+    from collections import Mapping, Sequence
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_chinese.py::test_chinese - UnicodeDecodeError: 'utf-8' code...
+1 failed, 2 warnings in 0.51s
+```",pysnooper/tracer.py :: ? (lines unknown),"The tracer writes the log file using the platform default encoding (or a non-UTF-8 encoding) rather than UTF-8, so when the test re-opens the log with encoding='utf-8' and reads it, the non-ASCII characters (e.g. '失败') were encoded in a different codec and produce invalid UTF-8 bytes, raising UnicodeDecodeError at position 174. The fix is to open the output file with encoding='utf-8' (or otherwise ensure UTF-8 output) so the written bytes match what the test decodes.",0.8,"[report:traceback] The failure is a UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb0 in position 174, occurring when the test reads the log file with encoding='utf-8', indicating the file was written in a non-UTF-8 encoding.
+[report:test_source] The test writes a non-ASCII string '失败' inside the snooped function and then opens the log with encoding='utf-8', so the log must be UTF-8 encoded for the test to pass.
+[report:commands] Only test_chinese fails, consistent with an encoding-specific defect rather than a general tracing failure.","The exact file/function that opens the log for writing is not shown; the diagnosis that the tracer opens the file without encoding='utf-8' is inferred from the symptom, not observed in source. Not verified: The precise line in pysnooper/tracer.py (or wherever the file is opened) that omits encoding='utf-8'.; Whether the reference fix simply adds encoding='utf-8' to the open() call.. Alternatives: The log file may be opened in binary mode and written with str.encode() using the default locale encoding.; The output stream may be wrapped by a custom writer that defaults to the locale encoding rather than UTF-8..",,,,,,
+item_15,thefuck-6,"# Failing test report: thefuck bug #6
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/rules/test_git_branch_exists.py::test_get_new_command` -> FAILED (exit code 1, 2.59s)
+
+## Failing test source
+
+```python
+# tests\rules\test_git_branch_exists.py:40
+def test_get_new_command(output, new_command, script, src_branch_name, branch_name):
+    assert get_new_command(Command(script, output)) == new_command
+```
+
+## Output of `pytest tests/rules/test_git_branch_exists.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-6, inifile:
+plugins: mock-3.1.0
+collected 3 items
+
+tests\rules\test_git_branch_exists.py ..F                                [100%]
+
+    E       IndexError: list index out of range
+```",thefuck/rules/git_branch_exists.py :: get_new_command (lines unknown),"The rule's get_new_command parses the git error output to extract the existing branch name and the attempted branch name, then builds a corrected command. On the failing parametrization the parsing yields fewer tokens than expected (e.g., a regex/split returns an empty list or missing group), so indexing into that list raises IndexError: list index out of range. The test asserts get_new_command(Command(script, output)) == new_command, and the exception propagates instead of returning the expected command.",0.55,"[E1] The repository contains the rule under test (tests/rules/test_git_branch_exists.py) and the corresponding rule module, confirming the failing test targets the git_branch_exists rule.","The actual rule source and test parametrization were not provided, so the exact parsing expression and which input triggers the empty list cannot be confirmed. Not verified: The exact line in git_branch_exists.py that indexes the list; Which parametrized (output, script) case fails; Whether the reference fix changed parsing logic or added a guard. Alternatives: The rule may split output on a delimiter that is absent in one test case, producing a single-element or empty list.; The rule may rely on a regex match that returns None or a group that is empty for a particular output format.; The failure could stem from a helper (e.g., a branch-name extraction utility) rather than get_new_command itself..",,,,,,
+item_16,youtube-dl-1,"# Failing test report: youtube-dl bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_match_str` -> FAILED (exit code 1, 3.0s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:1045
+    def test_match_str(self):
+        self.assertRaises(ValueError, match_str, 'xy>foobar', {})
+        self.assertFalse(match_str('xy', {'x': 1200}))
+        self.assertTrue(match_str('!xy', {'x': 1200}))
+        self.assertTrue(match_str('x', {'x': 1200}))
+        self.assertFalse(match_str('!x', {'x': 1200}))
+        self.assertTrue(match_str('x', {'x': 0}))
+        self.assertFalse(match_str('x>0', {'x': 0}))
+        self.assertFalse(match_str('x>0', {}))
+        self.assertTrue(match_str('x>?0', {}))
+        self.assertTrue(match_str('x>1K', {'x': 1200}))
+        self.assertFalse(match_str('x>2K', {'x': 1200}))
+        self.assertTrue(match_str('x>=1200 & x < 1300', {'x': 1200}))
+        self.assertFalse(match_str('x>=1100 & x < 1200', {'x': 1200}))
+        self.assertFalse(match_str('y=a212', {'y': 'foobar42'}))
+        self.assertTrue(match_str('y=foobar42', {'y': 'foobar42'}))
+        self.assertFalse(match_str('y!=foobar42', {'y': 'foobar42'}))
+        self.assertTrue(match_str('y!=foobar2', {'y': 'foobar42'}))
+        self.assertFalse(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 90, 'description': 'foo'}))
+        self.assertTrue(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 190, 'description': 'foo'}))
+        self.assertFalse(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 190, 'dislike_count': 60, 'description': 'foo'}))
+        self.assertFalse(match_str(
+            'like_count > 100 & dislike_count <? 50 & description',
+            {'like_count': 190, 'dislike_count': 10}))
+        self.assertTrue(match_str('is_live', {'is_live': True}))
+        self.assertFalse(match_str('is_live', {'is_live': False}))
+        self.assertFalse(match_str('is_live', {'is_live': None}))
+        self.assertFalse(match_str('is_live', {}))
+        self.assertFalse(match_str('!is_live', {'is_live': True}))
+        self.assertTrue(match_str('!is_live', {'is_live': False}))
+        self.assertTrue(match_str('!is_live', {'is_live': None}))
+        self.assertTrue(match_str('!is_live', {}))
+        self.assertTrue(match_str('title', {'title': 'abc'}))
+        self.assertTrue(match_str('title', {'title': ''}))
+        self.assertFalse(match_str('!title', {'title': 'abc'}))
+        self.assertFalse(match_str('!title', {'title': ''}))
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_match_str`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_match_str (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)
+```",youtube_dl/utils.py :: _match_one (lines unknown),"The bare-field truthiness branch of the filter matcher treats a present-but-falsy value (e.g. False, None, empty string) as passing, so 'is_live' with {'is_live': False} returns True instead of False. The probe confirms this: 'is_live' returns True for both True and False values, and 'title' returns True for an empty string, while negation ('!is_live') returns False for both True and False. This indicates the check is based on key presence or a non-truthiness comparison rather than the value's truthiness, producing the observed 'True is not false' failure at the 'is_live' False assertion.",0.7,"[E5] The failing assertion is match_str('is_live', {'is_live': False}) returning True, with the traceback pointing at test_utils.py line 1076.
+[E7] Probe shows 'is_live' returns True for both True and False values, 'title' returns True for an empty string, and '!is_live' returns False for both True and False, isolating the bare-field truthiness handling.
+[E6] match_str delegates each '&'-separated part to _match_one, so the fault lies in _match_one's per-field evaluation rather than in match_str itself.
+[E3] match_str is defined at youtube_dl/utils.py:2593, confirming the location of the filter logic.","The exact code of _match_one was not inspected, so the precise faulty expression (key-presence check vs. inverted/incorrect truthiness test) is inferred from behavior only. Not verified: The actual source lines of _match_one were not read.; Whether other assertions in test_match_str (numeric, string equality) also fail after the first failure, since unittest stops at the first failing assertion.; Whether the reference fix changed only the bare-field truthiness branch.. Alternatives: _match_one uses 'field in dct' (key presence) instead of dct.get(field) truthiness for bare field names.; _match_one compares the value against a string form (e.g. str(value)) causing False to be treated as non-empty/truthy.; The negation path is also affected, but the primary failing assertion is the non-negated 'is_live' False case..",,,,,,
+item_17,youtube-dl-5,"# Failing test report: youtube-dl bug #5
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps` -> FAILED (exit code 1, 2.43s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:293
+    def test_unified_timestamps(self):
+        self.assertEqual(unified_timestamp('December 21, 2010'), 1292889600)
+        self.assertEqual(unified_timestamp('8/7/2009'), 1247011200)
+        self.assertEqual(unified_timestamp('Dec 14, 2012'), 1355443200)
+        self.assertEqual(unified_timestamp('2012/10/11 01:56:38 +0000'), 1349920598)
+        self.assertEqual(unified_timestamp('1968 12 10'), -33436800)
+        self.assertEqual(unified_timestamp('1968-12-10'), -33436800)
+        self.assertEqual(unified_timestamp('28/01/2014 21:00:00 +0100'), 1390939200)
+        self.assertEqual(
+            unified_timestamp('11/26/2014 11:30:00 AM PST', day_first=False),
+            1417001400)
+        self.assertEqual(
+            unified_timestamp('2/2/2015 6:47:40 PM', day_first=False),
+            1422902860)
+        self.assertEqual(unified_timestamp('Feb 14th 2016 5:45PM'), 1455471900)
+        self.assertEqual(unified_timestamp('25-09-2014'), 1411603200)
+        self.assertEqual(unified_timestamp('27.02.2016 17:30'), 1456594200)
+        self.assertEqual(unified_timestamp('UNKNOWN DATE FORMAT'), None)
+        self.assertEqual(unified_timestamp('May 16, 2016 11:15 PM'), 1463440500)
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps`
+
+```
+  if error_code is not 0:
+======================================================================
+ERROR: test_unified_timestamps (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AttributeError: 'tuple' object has no attribute 'timetuple'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+FAILED (errors=1)
+```",youtube_dl/utils.py :: unified_timestamp (lines unknown),"unified_timestamp parses a date string and then calls .timetuple() on the parsed result to convert it to a timestamp. For at least one input in the test (likely a format handled by a fallback parser such as dateparser or a custom regex path), the parsing helper returns a tuple (e.g. a struct_time-like tuple or a (date, time) tuple) instead of a datetime object, so the subsequent .timetuple() call raises AttributeError: 'tuple' object has no attribute 'timetuple'. The test aborts on the first input that hits this code path, producing the single ERROR.",0.7,"[report:output] The failure is an AttributeError: 'tuple' object has no attribute 'timetuple', showing code calls .timetuple() on a tuple rather than a datetime.
+[report:test_source] The test exercises many date formats through unified_timestamp, including formats like '1968 12 10', '25-09-2014', '27.02.2016 17:30', and 'Feb 14th 2016 5:45PM', any of which could route through a parser returning a tuple.
+[report:commands] Only test_unified_timestamps fails, indicating the defect is localized to unified_timestamp's parsing/conversion path rather than general test infrastructure.","The exact input that triggers the tuple return and the precise parsing branch (regex vs. dateparser vs. custom helper) cannot be determined without the source or a traceback with line numbers. Not verified: Which specific test input first triggers the tuple return.; The exact line in unified_timestamp calling .timetuple().; Whether the reference fix wraps the parse result in a datetime or adds a type check.. Alternatives: A helper function used by unified_timestamp (e.g. a date parsing utility) was changed to return a tuple, and unified_timestamp was not updated to handle it.; The code unpacks a match/parse result into a tuple and then mistakenly calls .timetuple() on that tuple instead of on a datetime constructed from it.; A third-party parser (dateparser) returns a non-datetime object for one of the formats, and the code assumes datetime unconditionally..",,,,,,
+item_18,tqdm-3,"# Failing test report: tqdm bug #3
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m pytest tqdm/tests/tests_tqdm.py::test_bool` -> FAILED (exit code 1, 2.4s)
+
+## Failing test source
+
+```python
+# tqdm\tests\tests_tqdm.py:1711
+def test_bool():
+    """"""Test boolean cast""""""
+
+    def internal(our_file, disable):
+        with trange(10, file=our_file, disable=disable) as t:
+            assert t
+        with trange(0, file=our_file, disable=disable) as t:
+            assert not t
+
+        def get_bool_for_tqdm(*args, **kwargs):
+            kwargs['file'] = our_file
+            kwargs['disable'] = disable
+            with tqdm(*args, **kwargs) as t:
+                return bool(t)
+
+        assert get_bool_for_tqdm(total=10)
+        assert not get_bool_for_tqdm(total=0)
+        assert not get_bool_for_tqdm([])
+        assert get_bool_for_tqdm([0])
+        assert get_bool_for_tqdm((x for x in []))
+        assert get_bool_for_tqdm((x for x in [1,2,3]))
+        try:
+            get_bool_for_tqdm()
+        except TypeError:
+            pass
+        else:
+            raise TypeError(
+                ""Expected tqdm() with neither total nor iterable to fail"")
+
+    # test with and without disable
+    with closing(StringIO()) as our_file:
+        internal(our_file, False)
+        internal(our_file, True)
+```
+
+## Output of `python -m pytest tqdm/tests/tests_tqdm.py::test_bool`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\tqdm-3
+collected 1 item
+
+tqdm\tests\tests_tqdm.py F                                               [100%]
+
+    E           TypeError: 'NoneType' object cannot be interpreted as an integer
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\config.py:142
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\config.py:142: DeprecationWarning: invalid escape sequence \.
+    """"""nose configuration.
+
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\importer.py:12
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ===========================
+FAILED tqdm/tests/tests_tqdm.py::test_bool - TypeError: 'NoneType' object can...
+======================== 1 failed, 2 warnings in 1.27s ========================
+```",tqdm/_tqdm.py :: __init__ (lines unknown),"The test calls tqdm() with neither a total nor an iterable and expects a TypeError. The observed failure is ""TypeError: 'NoneType' object cannot be interpreted as an integer"", which indicates that when total is None and no iterable is supplied, the constructor proceeds to use total in an integer context (e.g. range(total) or a numeric comparison/arithmetic) instead of raising a clear TypeError about missing total/iterable. The None total flows into integer arithmetic, producing the NoneType TypeError. This may occur during construction or during the bool()/close path exercised by the test, but the root cause is the missing guard for total=None with no iterable.",0.55,"[E2] The test expects tqdm() with neither total nor iterable to raise TypeError (lines 1732-1738), and also exercises bool(t) for various totals/iterables (lines 1715-1731).
+[E1] The main implementation lives in tqdm/_tqdm.py, which is where the tqdm constructor and __bool__ would be defined.","No stack trace or source of tqdm/_tqdm.py was provided, so the exact line where None is used as an integer and whether the failure occurs in __init__, __bool__, or __len__ cannot be confirmed. Not verified: The actual contents of tqdm/_tqdm.py (constructor and __bool__/__len__ implementations).; Which specific call in test_bool raises the TypeError.; Whether the reference fix adds an explicit TypeError for missing total/iterable.. Alternatives: The TypeError arises in __bool__/__len__ when total is None rather than in __init__.; The failure occurs on the trange(0) case where total=0 is mishandled, though the message points to None rather than 0.; The disable=True path skips initialization and leaves total as None, causing the error only in the disabled branch..",,,,,,
+item_19,youtube-dl-4,"# Failing test report: youtube-dl bug #4
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call` -> FAILED (exit code 1, 3.08s)
+
+## Failing test source
+
+```python
+# test\test_jsinterp.py:107
+    def test_call(self):
+        jsi = JSInterpreter('''
+        function x() { return 2; }
+        function y(a) { return x() + a; }
+        function z() { return y(3); }
+        ''')
+        self.assertEqual(jsi.call_function('z'), 5)
+```
+
+## Output of `python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call`
+
+```
+  if error_code is not 0:
+  if error_code is not 0:
+======================================================================
+ERROR: test_call (test.test_jsinterp.TestJSInterpreter)
+----------------------------------------------------------------------
+youtube_dl.utils.ExtractorError: Unsupported JS expression 'x()'; please report this issue on https://yt-dl.org/bug . Make sure you are using the latest version; see  https://yt-dl.org/update  on how to update. Be sure to call youtube-dl with the --verbose flag and include its complete output.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (errors=1)
+```",youtube_dl/jsinterp.py :: JSInterpreter.interpret_expression (lines 184-211),"In interpret_expression, the binary-operator loop (lines 184-198) runs before the bare function-call branch (lines 200-209). For the expression 'x() + a', the '+' operator matches first, so the left operand 'x()' is recursively passed to interpret_statement/interpret_expression. At that point the call branch's regex requires the whole expression to be a call, but the operator loop has already been tried and the call regex at line 200 is only reached after the operator loop; however the recursive call on 'x()' does reach line 200 and matches, so the actual failure is that the operator loop splits 'x() + a' and the left side 'x()' is interpreted via interpret_statement, which strips nothing and calls interpret_expression on 'x()'. The traceback shows the failure occurs at line 211 on 'x()' after the operator split at line 188, indicating the call regex at line 200 did not match 'x()' — likely because the operator loop's regex for '+' matched greedily and the left side was passed as 'x()' but the call regex requires args pattern [a-zA-Z0-9_$,]+ which should match empty? Actually the regex requires at least one char in args, so 'x()' with empty args fails to match, falling through to the raise at line 211.",0.8,"[E8] The traceback shows the error is raised at jsinterp.py:211 on expression 'x()' after the '+' operator split at line 188, confirming the call branch at line 200 did not match the empty-argument call.
+[E6] The call regex at line 200-201 requires args to match [a-zA-Z0-9_$,]+ (one or more characters), so a zero-argument call like 'x()' cannot match and falls through to the raise at line 211.
+[E6] The operator loop at lines 184-198 runs before the call branch, so 'x() + a' is split on '+' and the left operand 'x()' is recursively interpreted, hitting the non-matching call regex.
+[E3] call_function delegates to build_function's resf, which calls interpret_statement per statement, so the nested call path goes through interpret_expression where the empty-arg call fails.","The exact reason the call regex fails on 'x()' is inferred from the regex pattern requiring one-or-more arg characters; the traceback confirms the raise site but not the regex mismatch directly. Not verified: Whether the reference fix changes the args regex to allow empty args or reorders the call branch before the operator loop.; Whether other zero-argument call tests also fail.. Alternatives: The operator loop's non-greedy match on '+' could split differently, but the traceback line 188 confirms the split occurred.; A missing branch for zero-argument calls specifically, rather than ordering, could be the root cause..",,,,,,
+item_20,thefuck-6,"# Failing test report: thefuck bug #6
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/rules/test_git_branch_exists.py::test_get_new_command` -> FAILED (exit code 1, 2.59s)
+
+## Failing test source
+
+```python
+# tests\rules\test_git_branch_exists.py:40
+def test_get_new_command(output, new_command, script, src_branch_name, branch_name):
+    assert get_new_command(Command(script, output)) == new_command
+```
+
+## Output of `pytest tests/rules/test_git_branch_exists.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-6, inifile:
+plugins: mock-3.1.0
+collected 3 items
+
+tests\rules\test_git_branch_exists.py ..F                                [100%]
+
+    E       IndexError: list index out of range
+```",thefuck/rules/git_branch_exists.py :: get_new_command (lines 16-17),"get_new_command extracts the branch name with re.findall(r""fatal: A branch named '([^']*)' already exists."", command.output)[0]. For the failing case the output is ""fatal: A branch named 'let's-push-this' already exists."", which contains an apostrophe inside the branch name; the pattern's [^']* stops at the first apostrophe, so the full literal (including the trailing "" already exists."") no longer matches and findall returns an empty list. Indexing [0] on that empty list raises IndexError, which is exactly the observed failure.",0.9,"[E8] The traceback shows the IndexError raised at the re.findall(...)[0] line in get_new_command for the case with output ""fatal: A branch named 'let's-push-this' already exists.""
+[E6] The rule's get_new_command uses the regex r""fatal: A branch named '([^']*)' already exists."" and indexes the findall result with [0].
+[E7] The failing parametrized case uses src_branch_name ""let's-push-this"" (containing an apostrophe) and expects the escaped branch name in the new commands.
+[E3] Command.script_parts falls back to [] only on split exceptions, which is not the code path exercised here since the failure is in the regex extraction from output.","The traceback pins the crash to the regex extraction, but the exact intended escaping behavior for apostrophes in branch names (and whether the fix belongs in the regex or in shell escaping) is not fully determined from the evidence. Not verified: Whether shell.and_/format would produce the expected escaped output even if the regex matched the apostrophe-containing name.; Whether other rules share the same [^']* pattern and would fail similarly.. Alternatives: The regex could be made to match apostrophes inside the branch name (e.g. a greedy or non-greedy pattern anchored on the trailing "" already exists.""), which would fix the empty-match issue.; The expected new_command values escape the apostrophe as \', suggesting the fix may also need shell-escaping of the extracted branch name, not just a broader regex..",,,,,,
+item_21,thefuck-2,"# Failing test report: thefuck bug #2
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/test_utils.py::test_get_all_executables_pathsep` -> FAILED (exit code 1, 2.4s)
+
+## Failing test source
+
+```python
+# tests\test_utils.py:91
+def test_get_all_executables_pathsep(path, pathsep):
+    with patch('thefuck.utils.Path') as Path_mock:
+        get_all_executables()
+        Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)
+```
+
+## Output of `pytest tests/test_utils.py::test_get_all_executables_pathsep`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-2
+plugins: mock-3.1.0
+collected 2 items
+
+tests\test_utils.py .F                                                   [100%]
+
+    E           AssertionError: 'Path' does not contain all of (call('C:\\\\foo'), call('C:\\\\bar'), call('C:\\\\baz'), call('C:\\\\foo\\\\bar')) in its call list, found [call('C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\foo;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\bar;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\baz;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\foo\\\\bar'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__()] instead
+FAILED tests/test_utils.py::test_get_all_executables_pathsep[C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar-;]
+========================= 1 failed, 1 passed in 0.47s =========================
+```",thefuck/utils.py :: get_all_executables (lines unknown),"get_all_executables() splits the PATH environment variable on the wrong separator. On Windows the test PATH is 'C:\\foo;C:\\bar;C:\\baz;C:\\foo\\bar' with ';' as the path separator, but the function splits on ':' (os.pathsep is not used, or a hardcoded ':' is used). Splitting on ':' breaks each 'C:\\foo' entry into 'C' and '\\foo', so Path is called with 'C', '\\foo;C', '\\bar;C', '\\baz;C', '\\foo\\bar' instead of the four expected full paths. The mock assertion therefore fails because the expected call('C:\\foo'), call('C:\\bar'), call('C:\\baz'), call('C:\\foo\\bar') are never made.",0.85,"[E1] The repository contains thefuck/utils.py (implied by the source tree) and tests/test_utils.py, the location of the failing test.","The actual source of thefuck/utils.py was not provided in the retrieved evidence, so the exact line and whether the bug is a hardcoded ':' or a misuse of os.pathsep could not be directly observed; the diagnosis is inferred from the mock call list in the failure output. Not verified: The exact implementation of get_all_executables in thefuck/utils.py; Whether os.pathsep is referenced anywhere in the function; Whether the reference fix changes the split separator to os.pathsep. Alternatives: The function may use os.pathsep but the test patches os.pathsep incorrectly, causing a mismatch.; The function may split on ':' via a regex or string literal rather than os.pathsep.; The function may iterate over PATH entries but strip drive letters incorrectly..",,,,,,
+item_22,thefuck-1,"# Failing test report: thefuck bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command` -> FAILED (exit code 1, 1.94s)
+
+## Failing test source
+
+```python
+# tests\rules\test_pip_unknown_command.py:35
+def test_get_new_command(script, new_cmd, pip_unknown_cmd):
+    assert get_new_command(Command(script,
+                                   pip_unknown_cmd)) == new_cmd
+```
+
+## Output of `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-1
+plugins: mock-3.1.0
+collected 2 items
+
+tests\rules\test_pip_unknown_command.py F.                               [100%]
+
+    E       IndexError: list index out of range
+FAILED tests/rules/test_pip_unknown_command.py::test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck]
+========================= 1 failed, 1 passed in 0.31s =========================
+```",thefuck/rules/pip_unknown_command.py :: get_new_command (lines 14-19),"get_new_command extracts the broken command with the regex r'ERROR: unknown command ""([a-z]+)""', whose character class [a-z]+ cannot match the '+' in 'un+install'. re.findall therefore returns an empty list, and indexing [0] raises IndexError. The second regex for the suggestion has the same [a-z]+ limitation, so even a guarded first lookup would fail to capture 'uninstall' correctly for such tokens.",0.95,"[E8] The traceback shows the IndexError raised at thefuck/rules/pip_unknown_command.py:15 on the line broken_cmd = re.findall(r'ERROR: unknown command ""([a-z]+)""', command.output)[0], with output 'ERROR: unknown command ""un+install"" - maybe you meant ""uninstall""'.
+[E6] The source of get_new_command uses [a-z]+ character classes in both regexes and indexes the findall results with [0] without any guard.
+[E7] The failing parametrization passes script 'pip un+install thefuck' with broken token 'un+install', confirming the '+' character is the input that the regex must handle.
+[E3] Command stores script and output verbatim, so the output string containing 'un+install' reaches the rule unchanged.","The traceback directly pins the IndexError to the first regex's [0] index on a non-matching token; the exact intended fix (broadening the character class vs. other parsing) is not observed. Not verified: Whether the reference fixed version broadens the regex character class or uses a different extraction approach.; Whether replace_argument correctly substitutes 'un+install' with 'uninstall' once the regexes are fixed.. Alternatives: The second regex (line 17) would also fail for '+' tokens, so a fix only to line 15 might still produce wrong results for the suggestion capture.; replace_argument behavior with the '+' token could introduce additional issues beyond the IndexError, but this was not exercised because the exception occurs first..",,,,,,
+item_23,youtube-dl-7,"# Failing test report: youtube-dl bug #7
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld` -> FAILED (exit code 1, 2.16s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:482
+    def test_js_to_json_realworld(self):
+        inp = '''{
+            'clip':{'provider':'pseudo'}
+        }'''
+        self.assertEqual(js_to_json(inp), '''{
+            ""clip"":{""provider"":""pseudo""}
+        }''')
+        json.loads(js_to_json(inp))
+
+        inp = '''{
+            'playlist':[{'controls':{'all':null}}]
+        }'''
+        self.assertEqual(js_to_json(inp), '''{
+            ""playlist"":[{""controls"":{""all"":null}}]
+        }''')
+
+        inp = '''""The CW\\'s \\'Crazy Ex-Girlfriend\\'""'''
+        self.assertEqual(js_to_json(inp), '''""The CW's 'Crazy Ex-Girlfriend'""''')
+
+        inp = '""SAND Number: SAND 2013-7800P\\nPresenter: Tom Russo\\nHabanero Software Training - Xyce Software\\nXyce, Sandia\\u0027s""'
+        json_code = js_to_json(inp)
+        self.assertEqual(json.loads(json_code), json.loads(inp))
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_js_to_json_realworld (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AssertionError: '""The CW\\\'s \\\'Crazy Ex-Girlfriend\\\'""' != '""The CW\'s \'Crazy Ex-Girlfriend\'""'
+- ""The CW\'s \'Crazy Ex-Girlfriend\'""
+?        -   -                    -
++ ""The CW's 'Crazy Ex-Girlfriend'""
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+```",youtube_dl/utils.py :: js_to_json (lines unknown),"The js_to_json function is supposed to convert JavaScript-style single-quoted strings into JSON double-quoted strings, unescaping embedded escaped single quotes (\') into plain single quotes ('). The observed output retains the backslash before each single quote (""The CW\'s \'Crazy Ex-Girlfriend\'""), meaning the string-unescaping step fails to strip the backslash preceding a single quote. This produces a JSON string whose content differs from the expected value, so the assertEqual fails.",0.6,"[E1] The repository contains youtube_dl/utils.py (implied by the source tree) and test/test_utils.py, the location of the failing test and the js_to_json implementation.","No stack frame or source of js_to_json was provided, so the exact faulty line and the precise regex/unescape logic cannot be confirmed; the diagnosis is inferred from the failure message showing retained backslashes before single quotes. Not verified: The actual content of js_to_json in youtube_dl/utils.py was not shown.; Whether the other assertions in the test (null handling, unicode escape) pass was not observed.; Whether the failure is in js_to_json or in a shared unescape helper.. Alternatives: The unescape step handles double-quote escapes but not single-quote escapes, leaving \' intact.; The regex that matches quoted strings fails to include the escaped-quote case, so the backslash is passed through verbatim.; The fix may reside in a helper (e.g. a replace/unescape routine) rather than directly in js_to_json..",,,,,,
+item_24,thefuck-10,"# Failing test report: thefuck bug #10
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/rules/test_man.py::test_get_new_command` -> FAILED (exit code 1, 2.45s)
+
+## Failing test source
+
+```python
+# tests\rules\test_man.py:34
+def test_get_new_command(command, new_command):
+    assert get_new_command(command) == new_command
+```
+
+## Output of `pytest tests/rules/test_man.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-10, inifile:
+plugins: mock-3.1.0
+collected 8 items
+
+tests\rules\test_man.py FF......                                         [100%]
+
+    E       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']
+    E         At index 0 diff: 'read --help' != 'man 3 read'
+    E         Use -v to get the full diff
+    E       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']
+    E         Left contains more items, first extra item: 'man 3 missing'
+    E         Use -v to get the full diff
+```",thefuck/rules/man.py :: get_new_command (lines unknown),"The `man` rule's `get_new_command` returns a list of candidate corrections. The test expects a single-element list (e.g. ['man 3 read'] for a section-3 command, and ['missing --help'] for a missing command), but the actual output contains extra items ('read --help', 'man 2 read', 'man 3 missing'). This indicates the rule is generating additional suggestions (e.g. both `--help` and multiple man-section variants) that the fixed reference version does not produce, so the returned list ordering/content diverges from the expected list.",0.55,"[E1] The repository contains thefuck/rules/man.py and tests/rules/test_man.py, confirming the rule and its test exist in the snapshot.","The actual source of thefuck/rules/man.py was not provided, so the exact logic producing the extra suggestions is inferred from the assertion diff only. Not verified: Contents of thefuck/rules/man.py; Contents of tests/rules/test_man.py parametrization; Whether the extra items come from a helper like `for_app` or a section-detection function. Alternatives: The rule may be missing a condition that filters suggestions based on whether the command exists or its man section.; The rule may be returning suggestions in a different order than the fixed version, causing index-0 mismatch.; The test parametrization may differ from the fixed version's expectations..",,,,,,
+item_25,youtube-dl-5,"# Failing test report: youtube-dl bug #5
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps` -> FAILED (exit code 1, 2.43s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:293
+    def test_unified_timestamps(self):
+        self.assertEqual(unified_timestamp('December 21, 2010'), 1292889600)
+        self.assertEqual(unified_timestamp('8/7/2009'), 1247011200)
+        self.assertEqual(unified_timestamp('Dec 14, 2012'), 1355443200)
+        self.assertEqual(unified_timestamp('2012/10/11 01:56:38 +0000'), 1349920598)
+        self.assertEqual(unified_timestamp('1968 12 10'), -33436800)
+        self.assertEqual(unified_timestamp('1968-12-10'), -33436800)
+        self.assertEqual(unified_timestamp('28/01/2014 21:00:00 +0100'), 1390939200)
+        self.assertEqual(
+            unified_timestamp('11/26/2014 11:30:00 AM PST', day_first=False),
+            1417001400)
+        self.assertEqual(
+            unified_timestamp('2/2/2015 6:47:40 PM', day_first=False),
+            1422902860)
+        self.assertEqual(unified_timestamp('Feb 14th 2016 5:45PM'), 1455471900)
+        self.assertEqual(unified_timestamp('25-09-2014'), 1411603200)
+        self.assertEqual(unified_timestamp('27.02.2016 17:30'), 1456594200)
+        self.assertEqual(unified_timestamp('UNKNOWN DATE FORMAT'), None)
+        self.assertEqual(unified_timestamp('May 16, 2016 11:15 PM'), 1463440500)
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps`
+
+```
+  if error_code is not 0:
+======================================================================
+ERROR: test_unified_timestamps (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AttributeError: 'tuple' object has no attribute 'timetuple'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+FAILED (errors=1)
+```",youtube_dl/utils.py :: unified_timestamp (lines unknown),"The test calls unified_timestamp on various date strings. The error 'tuple' object has no attribute 'timetuple' indicates that somewhere in unified_timestamp (or a helper it calls, such as date_formats/parse helpers), a function returns a tuple (e.g. a (date, format) pair or a regex match group tuple) where the code expects a datetime/date object and then calls .timetuple() on it. The most likely cause is that a date-parsing helper returns a tuple instead of a datetime, or the code unpacks/uses the wrong element, so the subsequent .timetuple() call fails. This produces the AttributeError before any assertion can run.",0.55,"[E1] The repository contains youtube_dl/utils.py (implied by the source tree) and test/test_utils.py, confirming the location of unified_timestamp and the failing test.","The exact line in unified_timestamp that calls .timetuple() and the helper returning a tuple could not be inspected because only the repo file listing was retrieved, not the function body. Not verified: The actual body of unified_timestamp and its helpers in youtube_dl/utils.py; Which specific input string triggers the tuple return first; Whether the bug is in unified_timestamp itself or in a called helper such as date_formats or strptime_or_none. Alternatives: A date-parsing helper (e.g. a strptime wrapper or date_formats function) returns a tuple of (datetime, format) and the caller mistakenly calls .timetuple() on the tuple.; The code calls .timetuple() on the result of a regex match's .groups() or similar tuple-returning expression.; A compatibility shim returns a tuple on this Python version where a datetime was expected..",,,,,,
+item_26,tqdm-3,"# Failing test report: tqdm bug #3
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m pytest tqdm/tests/tests_tqdm.py::test_bool` -> FAILED (exit code 1, 2.4s)
+
+## Failing test source
+
+```python
+# tqdm\tests\tests_tqdm.py:1711
+def test_bool():
+    """"""Test boolean cast""""""
+
+    def internal(our_file, disable):
+        with trange(10, file=our_file, disable=disable) as t:
+            assert t
+        with trange(0, file=our_file, disable=disable) as t:
+            assert not t
+
+        def get_bool_for_tqdm(*args, **kwargs):
+            kwargs['file'] = our_file
+            kwargs['disable'] = disable
+            with tqdm(*args, **kwargs) as t:
+                return bool(t)
+
+        assert get_bool_for_tqdm(total=10)
+        assert not get_bool_for_tqdm(total=0)
+        assert not get_bool_for_tqdm([])
+        assert get_bool_for_tqdm([0])
+        assert get_bool_for_tqdm((x for x in []))
+        assert get_bool_for_tqdm((x for x in [1,2,3]))
+        try:
+            get_bool_for_tqdm()
+        except TypeError:
+            pass
+        else:
+            raise TypeError(
+                ""Expected tqdm() with neither total nor iterable to fail"")
+
+    # test with and without disable
+    with closing(StringIO()) as our_file:
+        internal(our_file, False)
+        internal(our_file, True)
+```
+
+## Output of `python -m pytest tqdm/tests/tests_tqdm.py::test_bool`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\tqdm-3
+collected 1 item
+
+tqdm\tests\tests_tqdm.py F                                               [100%]
+
+    E           TypeError: 'NoneType' object cannot be interpreted as an integer
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\config.py:142
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\config.py:142: DeprecationWarning: invalid escape sequence \.
+    """"""nose configuration.
+
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\importer.py:12
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-3\lib\site-packages\nose\importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ===========================
+FAILED tqdm/tests/tests_tqdm.py::test_bool - TypeError: 'NoneType' object can...
+======================== 1 failed, 2 warnings in 1.27s ========================
+```",tqdm/std.py :: __init__ (lines unknown),"The test calls get_bool_for_tqdm() with neither total nor iterable and expects a TypeError to be raised (the reference behavior). In the current snapshot, tqdm.__init__ apparently does not raise when both total and iterable are None; instead it proceeds with total=None, and later code (e.g. range/formatting of total or a comparison) attempts to interpret None as an integer, producing ""TypeError: 'NoneType' object cannot be interpreted as an integer"". Because this TypeError is raised inside the with-block construction rather than being the expected explicit validation error, the test's try/except may still catch it, but the failure indicates the constructor's argument validation is missing or misplaced, so the wrong error path is taken (or the error occurs at an unexpected point that breaks the surrounding assertions).",0.55,"[report:test_source] The test explicitly expects tqdm() with neither total nor iterable to raise TypeError, and otherwise raises its own TypeError; it also checks bool(tqdm(total=0)) is False and bool(tqdm(total=10)) is True.
+[report:output] The failure message is ""TypeError: 'NoneType' object cannot be interpreted as an integer"", indicating None is being used where an integer is required, consistent with total=None flowing into integer arithmetic/range logic.
+[report:commands] Only test_bool fails, so the defect is localized to the constructor/boolean-cast path exercised by this test rather than a broad import or environment problem.","No stack frames or source were provided, so the exact line where None is interpreted as an integer (constructor validation vs. __bool__ vs. formatting) cannot be confirmed. Not verified: Whether tqdm.__init__ contains an explicit check raising TypeError when both total and iterable are None.; The exact source line producing the NoneType TypeError.; Whether the failure occurs in the get_bool_for_tqdm() no-args call or in an earlier assertion.. Alternatives: The missing validation is in tqdm.__init__ (no TypeError raised for total=None and iterable=None), and the NoneType error arises later in formatting/range code.; The bug is in __bool__/__len__ logic where total=None is compared or cast, rather than in constructor validation.; The TypeError is actually the expected one but is raised at a point that aborts the test before the try/except, e.g. during trange(0) handling..",,,,,,
+item_27,pysnooper-3,"# Failing test report: PySnooper bug #3
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest -q -s tests/test_pysnooper.py::test_file_output` -> FAILED (exit code 1, 1.72s)
+
+## Failing test source
+
+```python
+# tests\test_pysnooper.py:174
+def test_file_output():
+
+    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:
+        path = folder / 'foo.log'
+        @pysnooper.snoop(str(path))
+        def my_function(foo):
+            x = 7
+            y = 8
+            return y + x
+        result = my_function('baba')
+        assert result == 15
+        output = path.open().read()
+        assert_output(
+            output,
+            (
+                VariableEntry('foo', value_regex=""u?'baba'""),
+                CallEntry(),
+                LineEntry('x = 7'),
+                VariableEntry('x', '7'),
+                LineEntry('y = 8'),
+                VariableEntry('y', '8'),
+                LineEntry('return y + x'),
+                ReturnEntry('return y + x'),
+            )
+        )
+```
+
+## Output of `pytest -q -s tests/test_pysnooper.py::test_file_output`
+
+```
+F
+    E       NameError: name 'output_path' is not defined
+FAILED tests/test_pysnooper.py::test_file_output - NameError: name 'output_pa...
+1 failed in 0.45s
+```",pysnooper/pysnooper.py :: get_write_function (lines 24-27),"In get_write_function, the branch handling a string/PathLike output defines a closure `write` that opens `output_path`, but the function's parameter is named `output` and no `output_path` name exists in any enclosing scope. When snoop(str(path)) is used, the tracer calls this closure on the first write, and evaluating `open(output_path, 'a')` raises NameError before any log line is written, so the test fails at my_function('baba').",0.97,"[E6] get_write_function(output) defines the file branch closure as `with open(output_path, 'a') as output_file`, referencing an undefined name while the parameter is `output`.
+[E7] The traceback shows the NameError raised at pysnooper/pysnooper.py:26 inside `write`, called from tracer.py during the first variable write, confirming the failure occurs at runtime in the file-output closure.
+[E3] The only usage of `output_path` in the codebase is line 26, and it is never defined or assigned anywhere.
+[E8] Search confirms get_write_function is defined at line 19 with parameter `output`, and `output_path` appears only at line 26, ruling out a definition elsewhere in pysnooper/*.py.
+[E2] snoop passes its `output` argument directly to get_write_function, so a string path correctly selects the broken file branch.
+[E4] The failing test calls pysnooper.snoop(str(path)), exercising exactly the string-output branch that contains the undefined name.","The evidence pins the undefined name to the file-output closure, but the exact intended fix (renaming to `output` vs. capturing a local) is not observable from the snapshot. Not verified: Whether any other code path or test also references `output_path`.; Whether the reference fixed version uses `output` directly or an intermediate variable in this closure.. Alternatives: The closure was meant to capture a local variable such as `output_path = output` that was accidentally deleted during refactoring, rather than simply using `output` directly.; Additional latent bugs in the file-output path (e.g. append mode vs. truncation) could surface after the NameError is fixed, but they are not the cause of this failure..",,,,,,
+item_28,pysnooper-1,"# Failing test report: PySnooper bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest -q -s tests/test_chinese.py::test_chinese` -> FAILED (exit code 1, 1.98s)
+
+## Failing test source
+
+```python
+# tests\test_chinese.py:24
+def test_chinese():
+    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:
+        path = folder / 'foo.log'
+        @pysnooper.snoop(path)
+        def foo():
+            a = 1
+            x = '失败'
+            return 7
+
+        foo()
+        with path.open(encoding='utf-8') as file:
+            output = file.read()
+        assert_output(
+            output,
+            (
+                CallEntry(),
+                LineEntry(),
+                VariableEntry('a'),
+                LineEntry(u""x = '失败'""),
+                VariableEntry(u'x', (u""'失败'"" if pycompat.PY3 else None)),
+                LineEntry(),
+                ReturnEntry(),
+                ReturnValueEntry('7')
+            ),
+        )
+```
+
+## Output of `pytest -q -s tests/test_chinese.py::test_chinese`
+
+```
+F
+    E       UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb0 in position 174: invalid start byte
+pysnooper\variables.py:3
+pysnooper\variables.py:3
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\pysnooper-1\pysnooper\variables.py:3: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+    from collections import Mapping, Sequence
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_chinese.py::test_chinese - UnicodeDecodeError: 'utf-8' code...
+1 failed, 2 warnings in 0.51s
+```",pysnooper/tracer.py :: get_write_function (lines 133-133),"The file output path is opened with `open(self.path, 'w' if self.overwrite else 'a')` without an explicit `encoding='utf-8'`. On Windows the default locale encoding (e.g. cp1252/gbk) is used, so the non-ASCII string '失败' is written as non-UTF-8 bytes. The test then reopens the file with `encoding='utf-8'` and fails with UnicodeDecodeError at byte 0xb0.",0.8,"[E8] The only file-open for the log output is `open(self.path, 'w' if self.overwrite else 'a')` with no encoding argument, while other opens in the module explicitly handle encoding.
+[E7] The test writes '失败' through snoop to a file path and then reads it back with `path.open(encoding='utf-8')`, so a non-UTF-8 write produces the decode error.
+[E6] Tracer.__init__ sets `self._write = get_write_function(output, overwrite)`, confirming the output file write path is established in tracer.py.
+[E2] The test decorates foo with `pysnooper.snoop(path)`, routing output to the file whose encoding is at issue.","The exact line of get_write_function is inferred from the search hit at tracer.py:133; the function body around it was not directly inspected, and the actual platform default encoding was not probed. Not verified: That get_write_function is the enclosing function of line 133.; The actual default locale encoding used during the failing run.; Whether the reference fix adds encoding='utf-8' to the open call.. Alternatives: The default encoding on the test machine is not UTF-8 (e.g. cp1252/gbk), making this environment-dependent rather than a pure logic bug.; Value formatting in variables.py could still contribute if repr of the string were locale-encoded, though evidence points against this..",,,,,,
+item_29,thefuck-10,"# Failing test report: thefuck bug #10
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/rules/test_man.py::test_get_new_command` -> FAILED (exit code 1, 2.45s)
+
+## Failing test source
+
+```python
+# tests\rules\test_man.py:34
+def test_get_new_command(command, new_command):
+    assert get_new_command(command) == new_command
+```
+
+## Output of `pytest tests/rules/test_man.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-10, inifile:
+plugins: mock-3.1.0
+collected 8 items
+
+tests\rules\test_man.py FF......                                         [100%]
+
+    E       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']
+    E         At index 0 diff: 'read --help' != 'man 3 read'
+    E         Use -v to get the full diff
+    E       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']
+    E         Left contains more items, first extra item: 'man 3 missing'
+    E         Use -v to get the full diff
+```",thefuck/rules/man.py :: get_new_command (lines 9-27),"get_new_command builds the candidate list in the wrong order, returning ['<last_arg> --help', 'man 3 <cmd>', 'man 2 <cmd>'] instead of the expected ['man 3 <cmd>', 'man 2 <cmd>', '<last_arg> --help'], so 'read --help' lands at index 0. It also unconditionally emits the 'man 3'/'man 2' candidates without checking whether the man page exists, so the 'missing' case (stderr 'No manual entry for missing') gets extra entries instead of only 'missing --help'.",0.85,"[E3] The current get_new_command returns [last_arg + ' --help', 'man 3 ...', 'man 2 ...'] in that order and has no stderr/man-page-existence check.
+[E4] The test expects ['man 3 read', 'man 2 read', 'read --help'] for 'man read' and only ['missing --help'] for the missing-page case.
+[E5] The test run shows exactly these two failures: index-0 ordering mismatch and extra 'man 3 missing' item.","The code and test expectations are directly observed and match the failure messages, but the exact intended fix (ordering plus existence check) is inferred from the test contract rather than from a reference implementation. Not verified: Whether the reference fixed version checks stderr text or uses another mechanism to detect missing man pages.; Whether any other rule or utility contributes to the candidate list ordering.. Alternatives: The rule should consult command.stderr for 'No manual entry' to suppress section candidates (H2) rather than any other existence check.; A shared helper could be responsible for ordering, but no such helper is visible in man.py (H3 contradicted)..",,,,,,
+item_30,thefuck-1,"# Failing test report: thefuck bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command` -> FAILED (exit code 1, 1.94s)
+
+## Failing test source
+
+```python
+# tests\rules\test_pip_unknown_command.py:35
+def test_get_new_command(script, new_cmd, pip_unknown_cmd):
+    assert get_new_command(Command(script,
+                                   pip_unknown_cmd)) == new_cmd
+```
+
+## Output of `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-1
+plugins: mock-3.1.0
+collected 2 items
+
+tests\rules\test_pip_unknown_command.py F.                               [100%]
+
+    E       IndexError: list index out of range
+FAILED tests/rules/test_pip_unknown_command.py::test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck]
+========================= 1 failed, 1 passed in 0.31s =========================
+```",thefuck/rules/pip_unknown_command.py :: get_new_command (lines unknown),"The rule's get_new_command parses the pip error output to extract the unknown subcommand and then builds a replacement command. For the parametrized case 'pip un+install thefuck' (expected 'pip uninstall thefuck'), the parsing/indexing logic fails to locate the expected token and indexes into an empty or too-short list, raising IndexError: list index out of range. The other parametrization passes, indicating the failure is specific to how the unknown-command token is extracted from the error message for this input.",0.6,"[report:traceback] The failure is an IndexError: list index out of range raised during the test, not an assertion mismatch, so the rule code indexes a list that is empty/too short before returning a command.
+[report:test_source] The test calls get_new_command(Command(script, pip_unknown_cmd)) and compares to new_cmd, so the fault lies in the rule's get_new_command (or helpers it calls), not in the test harness.
+[report:output] Only the parametrization 'pip un+install thefuck' -> 'pip uninstall thefuck' fails while the other passes, localizing the bug to parsing of that specific script/error combination.","The rule source and the pip_unknown_cmd fixture contents were not provided, so the exact indexing expression and the exact error text being parsed are inferred rather than observed. Not verified: The exact line in pip_unknown_command.py performing the failing index operation.; The contents of the pip_unknown_cmd fixture for the failing parametrization.; Whether the reference fix changed parsing logic or only the test data.. Alternatives: The rule splits the error output on a delimiter that is absent for this input, yielding a one-element list that is then indexed at position 1.; The rule uses a regex that fails to match 'un+install' and then indexes the empty match groups list.; The fixture's error message format differs from what the rule expects (e.g., missing 'ERROR: unknown command' line), causing an empty parse result..",,,,,,
+item_31,pysnooper-3,"# Failing test report: PySnooper bug #3
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest -q -s tests/test_pysnooper.py::test_file_output` -> FAILED (exit code 1, 1.72s)
+
+## Failing test source
+
+```python
+# tests\test_pysnooper.py:174
+def test_file_output():
+
+    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:
+        path = folder / 'foo.log'
+        @pysnooper.snoop(str(path))
+        def my_function(foo):
+            x = 7
+            y = 8
+            return y + x
+        result = my_function('baba')
+        assert result == 15
+        output = path.open().read()
+        assert_output(
+            output,
+            (
+                VariableEntry('foo', value_regex=""u?'baba'""),
+                CallEntry(),
+                LineEntry('x = 7'),
+                VariableEntry('x', '7'),
+                LineEntry('y = 8'),
+                VariableEntry('y', '8'),
+                LineEntry('return y + x'),
+                ReturnEntry('return y + x'),
+            )
+        )
+```
+
+## Output of `pytest -q -s tests/test_pysnooper.py::test_file_output`
+
+```
+F
+    E       NameError: name 'output_path' is not defined
+FAILED tests/test_pysnooper.py::test_file_output - NameError: name 'output_pa...
+1 failed in 0.45s
+```",pysnooper/pysnooper.py :: snoop (lines unknown),"The snoop decorator's file-output path handling references a variable named `output_path` that is never defined (or was renamed/removed during a refactor), so when snoop is called with a string path argument (as in test_file_output), evaluating the file-output branch raises NameError: name 'output_path' is not defined. Because the decorator is applied at definition time, the error surfaces during the test rather than producing the expected log file, causing the test to fail before any output assertions run.",0.6,"[report:traceback] The failure is a NameError: name 'output_path' is not defined, indicating a reference to an undefined local/global variable in the code path exercised by the test.
+[report:test_source] The test calls pysnooper.snoop(str(path)) with a string file path, so the failing code path is the file-output branch of snoop, which is where output_path is presumably referenced.
+[report:commands] Only test_file_output fails, while the report frames this as a regression against a reference fixed version, consistent with a broken/renamed variable in the file-output handling rather than a general decorator failure.","The exact file, function, and line where output_path is referenced cannot be confirmed without the source; the diagnosis assumes the NameError originates inside pysnooper's file-output handling rather than in the test or a helper. Not verified: The actual source line containing output_path; Whether output_path was previously a parameter or local variable in snoop; Whether any other tests exercise the same file-output path and pass. Alternatives: The NameError originates in a helper function (e.g., a file-writing or path-normalization utility) called by snoop rather than in snoop itself.; The test or a test helper references output_path and the failure is in test code, not library code.; A partially applied refactor renamed output_path to something like log_file_path in one location but not another..",,,,,,
+item_32,youtube-dl-7,"# Failing test report: youtube-dl bug #7
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld` -> FAILED (exit code 1, 2.16s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:482
+    def test_js_to_json_realworld(self):
+        inp = '''{
+            'clip':{'provider':'pseudo'}
+        }'''
+        self.assertEqual(js_to_json(inp), '''{
+            ""clip"":{""provider"":""pseudo""}
+        }''')
+        json.loads(js_to_json(inp))
+
+        inp = '''{
+            'playlist':[{'controls':{'all':null}}]
+        }'''
+        self.assertEqual(js_to_json(inp), '''{
+            ""playlist"":[{""controls"":{""all"":null}}]
+        }''')
+
+        inp = '''""The CW\\'s \\'Crazy Ex-Girlfriend\\'""'''
+        self.assertEqual(js_to_json(inp), '''""The CW's 'Crazy Ex-Girlfriend'""''')
+
+        inp = '""SAND Number: SAND 2013-7800P\\nPresenter: Tom Russo\\nHabanero Software Training - Xyce Software\\nXyce, Sandia\\u0027s""'
+        json_code = js_to_json(inp)
+        self.assertEqual(json.loads(json_code), json.loads(inp))
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_js_to_json_realworld (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AssertionError: '""The CW\\\'s \\\'Crazy Ex-Girlfriend\\\'""' != '""The CW\'s \'Crazy Ex-Girlfriend\'""'
+- ""The CW\'s \'Crazy Ex-Girlfriend\'""
+?        -   -                    -
++ ""The CW's 'Crazy Ex-Girlfriend'""
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+```",youtube_dl/utils.py :: js_to_json (lines unknown),"js_to_json is supposed to unescape JavaScript string escapes, including backslash-escaped single quotes (\'), when converting JS object/string literals to JSON. For the input ""The CW\'s \'Crazy Ex-Girlfriend\'"", the function leaves the backslashes before the single quotes intact instead of removing them, so the output retains \' where the expected output has a bare '. The escaping logic evidently handles some escapes (e.g. \n, \u0027, and the earlier object cases) but fails to strip the backslash preceding a single quote, producing the observed assertion mismatch.",0.75,"[report:test_source] The test expects js_to_json('""The CW\\'s \\'Crazy Ex-Girlfriend\\'""') to equal '""The CW's 'Crazy Ex-Girlfriend'""', i.e. escaped single quotes must be unescaped.
+[report:output] The actual output is '""The CW\\'s \\'Crazy Ex-Girlfriend\\'""', showing the backslashes before the single quotes were not removed.
+[report:output] Earlier assertions in the same test (object/playlist cases and the \u0027 case) did not fail, indicating the failure is specific to handling of backslash-escaped single quotes.","Without the source of js_to_json, the exact faulty line (e.g. a regex substitution or escape-handling branch) cannot be pinpointed; only the behavioral symptom is observed. Not verified: The actual implementation of js_to_json and which escape sequences it handles.; Whether the failure is the first failing assertion or whether earlier assertions also fail in the current snapshot.. Alternatives: The escape-handling regex may be applied in the wrong order, so a later substitution re-inserts or fails to strip the backslash before a quote.; The function may only unescape double-quote escapes and not single-quote escapes at all..",,,,,,
+item_33,thefuck-2,"# Failing test report: thefuck bug #2
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/test_utils.py::test_get_all_executables_pathsep` -> FAILED (exit code 1, 2.4s)
+
+## Failing test source
+
+```python
+# tests\test_utils.py:91
+def test_get_all_executables_pathsep(path, pathsep):
+    with patch('thefuck.utils.Path') as Path_mock:
+        get_all_executables()
+        Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)
+```
+
+## Output of `pytest tests/test_utils.py::test_get_all_executables_pathsep`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-2
+plugins: mock-3.1.0
+collected 2 items
+
+tests\test_utils.py .F                                                   [100%]
+
+    E           AssertionError: 'Path' does not contain all of (call('C:\\\\foo'), call('C:\\\\bar'), call('C:\\\\baz'), call('C:\\\\foo\\\\bar')) in its call list, found [call('C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\foo;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\bar;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\baz;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\foo\\\\bar'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__()] instead
+FAILED tests/test_utils.py::test_get_all_executables_pathsep[C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar-;]
+========================= 1 failed, 1 passed in 0.47s =========================
+```",thefuck/utils.py :: get_all_executables (lines unknown),"get_all_executables splits the PATH string using a separator that is not the live os.pathsep value the test monkeypatches. The observed call list shows the PATH string being split on ':' (the platform default on the test host) rather than the monkeypatched ';', producing segments like 'C', '\foo;C', '\bar;C', etc. Because the split segments differ from the expected 'C:\\foo', 'C:\\bar', etc., the Path mock is never called with the expected arguments and the assertion fails.",0.6,"[E7] The test fixture monkeypatches os.pathsep to ';' and os.environ to {'PATH': path}, then asserts Path is called with each path.split(pathsep) segment.
+[E8] Running get_all_executables with PATH='C:\\foo;C:\\bar;...' and os.pathsep patched to ';' yields Path calls of 'C', '\foo;C', '\bar;C', '\baz;C', '\foo\bar', showing the split used ':' not ';'.
+[E4] The only pathsep usage in thefuck/utils.py is at line 64, inside the is_exe fallback branch of which(), not in get_all_executables, indicating get_all_executables uses a different separator source.
+[E5] The only os.pathsep reference in thefuck/utils.py is line 64, so get_all_executables does not read the monkeypatched os.pathsep.
+[E3] The test patches thefuck.utils.Path, confirming the Path symbol used by get_all_executables is thefuck.utils.Path.",The exact source of get_all_executables was not directly inspected; its separator source is inferred from the probe output and the absence of os.pathsep usage in the file's search hits. Not verified: The literal body of get_all_executables in thefuck/utils.py; Whether the reference fix changes the separator source to os.pathsep; Whether get_all_executables is defined in thefuck/utils.py at all versus imported from elsewhere. Alternatives: get_all_executables uses os.sep or a hardcoded ':' as the separator; get_all_executables imports pathsep as a module-level name captured at import time; get_all_executables uses a thefuck-specific pathsep constant rather than os.pathsep.,,,,,,
+item_34,youtube-dl-3,"# Failing test report: youtube-dl bug #3
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_utils.TestUtil.test_unescape_html` -> FAILED (exit code 1, 3.8s)
+
+## Failing test source
+
+```python
+# test\test_utils.py:276
+    def test_unescape_html(self):
+        self.assertEqual(unescapeHTML('%20;'), '%20;')
+        self.assertEqual(unescapeHTML('&#x2F;'), '/')
+        self.assertEqual(unescapeHTML('&#47;'), '/')
+        self.assertEqual(unescapeHTML('&eacute;'), 'é')
+        self.assertEqual(unescapeHTML('&#2013266066;'), '&#2013266066;')
+        self.assertEqual(unescapeHTML('&a&quot;'), '&a""')
+        # HTML5 entities
+        self.assertEqual(unescapeHTML('&period;&apos;'), '.\'')
+```
+
+## Output of `python -m unittest -q test.test_utils.TestUtil.test_unescape_html`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_unescape_html (test.test_utils.TestUtil)
+----------------------------------------------------------------------
+AssertionError: '&a&quot;' != '&a""'
+- &a&quot;
++ &a""
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+```",youtube_dl/utils.py :: unescapeHTML (lines 593-599),"unescapeHTML uses the regex r'&([^;]+;)' which, for input '&a&quot;', matches starting at the first '&' and greedily captures 'a&quot;' as a single entity body. That body is passed to _htmlentity_transform, which cannot decode 'a&quot;' and returns it unchanged, so the whole match is left as '&a&quot;' instead of decoding the inner '&quot;' to '""'. The pattern should match a single entity token (e.g. r'&(#?(?:x[0-9a-fA-F]+|[0-9]+|[a-zA-Z][a-zA-Z0-9]*));') so the inner entity is decoded.",0.9,"[E2] unescapeHTML is defined at youtube_dl/utils.py:593-599 and uses re.sub with pattern r'&([^;]+;)' passing m.group(1) to _htmlentity_transform.
+[E5] Probe shows unescapeHTML('&a&quot;') returns '&a&quot;', unescapeHTML('&quot;') returns '""', _htmlentity_transform('a&quot;') returns '&a&quot;', and re.findall(r'&([^;]+;)', '&a&quot;') yields ['a&quot;'], confirming the greedy capture.
+[E3] The failing assertion is self.assertEqual(unescapeHTML('&a&quot;'), '&a""') at test/test_utils.py:282.
+[E6] _htmlentity_transform is defined at youtube_dl/utils.py:562, the function receiving the captured entity body.","The greedy-capture regex is directly confirmed by the probe, but the exact intended replacement pattern and whether _htmlentity_transform also needs changes for other cases are not fully verified. Not verified: Whether changing the regex alone makes all test_unescape_html assertions pass.; Whether _htmlentity_transform handles all HTML5 named entities like 'period' and 'apos' correctly.. Alternatives: _htmlentity_transform could also mishandle entity bodies with prefixes, though the probe shows it correctly decodes 'quot' and only fails on the malformed 'a&quot;' input.; The test could be exercising a different unescapeHTML import, but the probe imports from youtube_dl.utils and reproduces the failure..",,,,,,
+item_35,youtube-dl-2,"# Failing test report: youtube-dl bug #2
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats` -> FAILED (exit code 1, 3.84s)
+
+## Failing test source
+
+```python
+# test\test_InfoExtractor.py:492
+    def test_parse_mpd_formats(self):
+        _TEST_CASES = [
+            (
+                # https://github.com/rg3/youtube-dl/issues/13919
+                # Also tests duplicate representation ids, see
+                # https://github.com/rg3/youtube-dl/issues/15111
+                'float_duration',
+                'http://unknown/manifest.mpd',
+                [{
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'm4a',
+                    'format_id': '318597',
+                    'format_note': 'DASH audio',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'none',
+                    'tbr': 61.587,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '318597',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.42001f',
+                    'tbr': 318.597,
+                    'width': 340,
+                    'height': 192,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '638590',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.42001f',
+                    'tbr': 638.59,
+                    'width': 512,
+                    'height': 288,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '1022565',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.4d001f',
+                    'tbr': 1022.565,
+                    'width': 688,
+                    'height': 384,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '2046506',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.4d001f',
+                    'tbr': 2046.506,
+                    'width': 1024,
+                    'height': 576,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '3998017',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.640029',
+                    'tbr': 3998.017,
+                    'width': 1280,
+                    'height': 720,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '5997485',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.640032',
+                    'tbr': 5997.485,
+                    'width': 1920,
+                    'height': 1080,
+                }]
+            ), (
+                # https://github.com/rg3/youtube-dl/pull/14844
+                'urls_only',
+                'http://unknown/manifest.mpd',
+                [{
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_144p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 200,
+                    'width': 256,
+                    'height': 144,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_240p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 400,
+                    'width': 424,
+                    'height': 240,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_360p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 800,
+                    'width': 640,
+                    'height': 360,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_480p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 1200,
+                    'width': 856,
+                    'height': 480,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_576p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 1600,
+                    'width': 1024,
+                    'height': 576,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_720p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 2400,
+                    'width': 1280,
+                    'height': 720,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_1080p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 4400,
+                    'width': 1920,
+                    'height': 1080,
+                }]
+            )
+        ]
+
+        for mpd_file, mpd_url, expected_formats in _TEST_CASES:
+            with io.open('./test/testdata/mpd/%s.mpd' % mpd_file,
+                         mode='r', encoding='utf-8') as f:
+                formats = self.ie._parse_mpd_formats(
+                    compat_etree_fromstring(f.read().encode('utf-8')),
+                    mpd_url=mpd_url)
+                self.ie._sort_formats(formats)
+                expect_value(self, formats, expected_formats, None)
+```
+
+## Output of `python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.107s
+
+FAILED (failures=1)
+```",youtube_dl/extractor/common.py :: _parse_mpd_formats (lines unknown),"The test expects 7 formats from the 'float_duration' MPD (one audio plus six video representations), but _parse_mpd_formats returns only 6. The test comment notes it also exercises duplicate representation ids (issue #15111). The likely cause is that the parser keys or deduplicates representations by their 'id' attribute, so two representations sharing the same id (318597, used for both the audio and the first video format) collapse into one, dropping the audio format and yielding 6 instead of 7. The fix would be to not deduplicate by id alone (e.g. key by id plus content type or mime type).",0.55,"[E1] The repository contains youtube_dl/extractor/common.py (where _parse_mpd_formats lives) and the test data files test/testdata/mpd/float_duration.mpd and urls_only.mpd, confirming the relevant code and fixtures exist in the snapshot.","The actual _parse_mpd_formats source and the float_duration.mpd contents were not provided, so the deduplication-by-id hypothesis is inferred from the test comment and the 7-vs-6 count rather than observed directly. Not verified: Whether float_duration.mpd actually contains two representations with id 318597.; The exact code path in _parse_mpd_formats that reduces the count from 7 to 6.; Which specific format (audio vs video) is missing from the returned list.. Alternatives: The parser fails to emit the audio-only representation because it requires both audio and video or mishandles the audio AdaptationSet.; A duration/float parsing error causes one representation to be skipped.; The missing format is a video representation dropped due to a width/height or bandwidth parsing issue rather than id deduplication..",,,,,,
+item_36,tqdm-1,"# Failing test report: tqdm bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m pytest tqdm/tests/tests_contrib.py::test_enumerate` -> FAILED (exit code 1, 2.72s)
+
+## Failing test source
+
+```python
+# tqdm\tests\tests_contrib.py:16
+def test_enumerate():
+    """"""Test contrib.tenumerate""""""
+    with closing(StringIO()) as our_file:
+        a = range(9)
+        assert list(tenumerate(a, file=our_file)) == list(enumerate(a))
+        assert list(tenumerate(a, 42, file=our_file)) == list(enumerate(a, 42))
+```
+
+## Output of `python -m pytest tqdm/tests/tests_contrib.py::test_enumerate`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\tqdm-1
+collected 1 item
+
+tqdm\tests\tests_contrib.py FE                                           [100%]
+
+=================================== ERRORS ====================================
+
+    def posttest():
+        if getattr(tqdm, ""_instances"", False):
+            n = len(tqdm._instances)
+            if n:
+                tqdm._instances.clear()
+>               raise EnvironmentError(
+                    ""{0} `tqdm` instances still in existence POST-test"".format(n))
+E               OSError: 1 `tqdm` instances still in existence POST-test
+
+    E           TypeError: 'int' object is not subscriptable
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\config.py:142
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\config.py:142: DeprecationWarning: invalid escape sequence \.
+    """"""nose configuration.
+
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\importer.py:12
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ===========================
+FAILED tqdm/tests/tests_contrib.py::test_enumerate - TypeError: 'int' object ...
+ERROR tqdm/tests/tests_contrib.py::test_enumerate - OSError: 1 `tqdm` instanc...
+=================== 1 failed, 2 warnings, 1 error in 1.12s ====================
+```",tqdm/contrib/__init__.py :: tenumerate (lines unknown),"The test calls tenumerate(a, 42, file=our_file), passing the start value 42 as the second positional argument. The tenumerate implementation apparently treats that second positional argument as the tqdm class/iterable wrapper rather than forwarding it as the `start` argument to enumerate, so the integer 42 ends up being subscripted (e.g. 42[...] or 42.__getitem__) inside the wrapper, raising TypeError: 'int' object is not subscriptable. Because the exception is raised after a tqdm instance was created, that instance is never closed, leaving one live tqdm instance and triggering the posttest EnvironmentError.",0.75,"[report:test_source] The test passes 42 as the second positional argument to tenumerate, expecting it to behave like enumerate(a, 42), i.e. as the start value.
+[report:traceback] The failure is TypeError: 'int' object is not subscriptable, indicating the integer 42 is being indexed/subscripted somewhere in the call path.
+[report:traceback] A secondary OSError reports 1 tqdm instance still in existence POST-test, consistent with an exception raised after a tqdm object was constructed but before it was closed.","The exact line in tenumerate that subscripts the argument is not visible; the diagnosis is inferred from the argument position and the TypeError message. Not verified: The actual signature and body of tenumerate in tqdm/contrib/__init__.py.; Whether the reference fix changes the parameter name/order to accept `start`.. Alternatives: tenumerate may pass the second positional argument as the tqdm class (tqdm=tqdm) and then index it, rather than as start.; The subscripting may occur in a helper (e.g. tqdm's __init__ or an iterable wrapper) rather than directly in tenumerate..",,,,,,
+item_37,tqdm-1,"# Failing test report: tqdm bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m pytest tqdm/tests/tests_contrib.py::test_enumerate` -> FAILED (exit code 1, 2.72s)
+
+## Failing test source
+
+```python
+# tqdm\tests\tests_contrib.py:16
+def test_enumerate():
+    """"""Test contrib.tenumerate""""""
+    with closing(StringIO()) as our_file:
+        a = range(9)
+        assert list(tenumerate(a, file=our_file)) == list(enumerate(a))
+        assert list(tenumerate(a, 42, file=our_file)) == list(enumerate(a, 42))
+```
+
+## Output of `python -m pytest tqdm/tests/tests_contrib.py::test_enumerate`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\tqdm-1
+collected 1 item
+
+tqdm\tests\tests_contrib.py FE                                           [100%]
+
+=================================== ERRORS ====================================
+
+    def posttest():
+        if getattr(tqdm, ""_instances"", False):
+            n = len(tqdm._instances)
+            if n:
+                tqdm._instances.clear()
+>               raise EnvironmentError(
+                    ""{0} `tqdm` instances still in existence POST-test"".format(n))
+E               OSError: 1 `tqdm` instances still in existence POST-test
+
+    E           TypeError: 'int' object is not subscriptable
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\config.py:142
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\config.py:142: DeprecationWarning: invalid escape sequence \.
+    """"""nose configuration.
+
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\importer.py:12
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ===========================
+FAILED tqdm/tests/tests_contrib.py::test_enumerate - TypeError: 'int' object ...
+ERROR tqdm/tests/tests_contrib.py::test_enumerate - OSError: 1 `tqdm` instanc...
+=================== 1 failed, 2 warnings, 1 error in 1.12s ====================
+```",tqdm/contrib/__init__.py :: tenumerate (lines 41-41),"tenumerate calls `enumerate(tqdm_class(iterable, start, **tqdm_kwargs))`, passing `start` as the second positional argument to tqdm. tqdm's second positional parameter is `desc`, not a start offset, so when start=42 the bar's desc becomes the int 42. During display, format_meter evaluates `prefix[-2:]` on that int (prefix derived from desc), raising TypeError: 'int' object is not subscriptable. The tqdm instance is left unclosed because the exception aborts iteration, so it remains in tqdm._instances and the posttest teardown raises the secondary OSError.",0.85,"[E3] tenumerate's fallback line is `return enumerate(tqdm_class(iterable, start, **tqdm_kwargs))`, passing start positionally to tqdm_class.
+[E12] tqdm.__init__ signature is (self, iterable=None, desc=None, total=None, ...), so the second positional argument is desc; constructing tqdm(range(3), 42) raises TypeError 'int' object is not subscriptable at std.py:423.
+[E8] Probe shows tenumerate(range(3)) works but tenumerate(range(3), 42) raises TypeError 'int' object is not subscriptable, confirming the start argument triggers the failure.
+[E7] Test run traceback shows the TypeError originates at tqdm/std.py:423 in format_meter, `bool_prefix_colon_already = (prefix[-2:] == "": "")`.
+[E2] The failing test asserts list(tenumerate(a, 42, file=our_file)) == list(enumerate(a, 42)), exercising the explicit-start path.
+[E5] posttest raises EnvironmentError when tqdm._instances is non-empty, explaining the secondary OSError after the TypeError leaves an instance unclosed.","The primary TypeError is well pinned to tenumerate passing start positionally as desc, but the exact mechanism by which desc becomes prefix in format_meter was not directly inspected, and the posttest OSError is inferred as a consequence rather than independently traced. Not verified: That format_dict maps desc to prefix in std.py; That the leaked instance in the test run is the one created by the failing tenumerate call; Whether the reference fix changes tenumerate to pass start to enumerate rather than tqdm. Alternatives: format_meter itself mishandles non-string desc/prefix values and should coerce them, making std.py the true fault location; The posttest OSError is an independent leak unrelated to the TypeError.",,,,,,
+item_38,thefuck-2,"# Failing test report: thefuck bug #2
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/test_utils.py::test_get_all_executables_pathsep` -> FAILED (exit code 1, 2.4s)
+
+## Failing test source
+
+```python
+# tests\test_utils.py:91
+def test_get_all_executables_pathsep(path, pathsep):
+    with patch('thefuck.utils.Path') as Path_mock:
+        get_all_executables()
+        Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)
+```
+
+## Output of `pytest tests/test_utils.py::test_get_all_executables_pathsep`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-2
+plugins: mock-3.1.0
+collected 2 items
+
+tests\test_utils.py .F                                                   [100%]
+
+    E           AssertionError: 'Path' does not contain all of (call('C:\\\\foo'), call('C:\\\\bar'), call('C:\\\\baz'), call('C:\\\\foo\\\\bar')) in its call list, found [call('C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\foo;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\bar;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\baz;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\foo\\\\bar'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__()] instead
+FAILED tests/test_utils.py::test_get_all_executables_pathsep[C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar-;]
+========================= 1 failed, 1 passed in 0.47s =========================
+```",thefuck/utils.py :: get_all_executables (lines unknown),"get_all_executables splits the PATH environment variable using os.pathsep (or a hardcoded ':' / os.sep) instead of the platform-appropriate separator, or it splits on the wrong character. On Windows the PATH separator is ';', but the observed calls show the string being split on ':' (yielding 'C', '\\foo;C', '\\bar;C', '\\baz;C', '\\foo\\bar'), so each Path() call receives a fragment that still contains the ';' and the drive letter is separated from its path. The test expects Path to be called once per ';'-separated entry ('C:\\foo', 'C:\\bar', 'C:\\baz', 'C:\\foo\\bar'), which never happens, so assert_has_calls fails.",0.85,"[report:test_source] The test patches thefuck.utils.Path, calls get_all_executables(), and asserts Path was called with each entry of path.split(pathsep), where pathsep is ';' for the Windows case.
+[report:output] The recorded Path calls are call('C'), call('\\foo;C'), call('\\bar;C'), call('\\baz;C'), call('\\foo\\bar'), showing the PATH string was split on ':' rather than ';'.
+[report:output] The failing parametrization is [C:\\foo;C:\\bar;C:\\baz;C:\\foo\\bar-;], confirming the expected separator is ';' while the code used ':'.","The exact source of get_all_executables is not shown; the diagnosis is inferred from the observed Path call arguments. It is unclear whether the code hardcodes ':' or uses os.pathsep/os.sep incorrectly, and whether the fix is to use os.pathsep. Not verified: Actual implementation of get_all_executables in thefuck/utils.py; Whether os.pathsep is used anywhere in that function; The passing parametrization's separator value. Alternatives: The code uses os.pathsep but the test environment's os.pathsep differs from the parametrized ';' (unlikely since platform is win32 where os.pathsep is ';'); The code splits on os.sep ('\\') or another character and the ':' fragments arise from a different transformation.",,,,,,
+item_39,thefuck-10,"# Failing test report: thefuck bug #10
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `pytest tests/rules/test_man.py::test_get_new_command` -> FAILED (exit code 1, 2.45s)
+
+## Failing test source
+
+```python
+# tests\rules\test_man.py:34
+def test_get_new_command(command, new_command):
+    assert get_new_command(command) == new_command
+```
+
+## Output of `pytest tests/rules/test_man.py::test_get_new_command`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\thefuck-10, inifile:
+plugins: mock-3.1.0
+collected 8 items
+
+tests\rules\test_man.py FF......                                         [100%]
+
+    E       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']
+    E         At index 0 diff: 'read --help' != 'man 3 read'
+    E         Use -v to get the full diff
+    E       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']
+    E         Left contains more items, first extra item: 'man 3 missing'
+    E         Use -v to get the full diff
+```",thefuck/rules/man.py :: get_new_command (lines unknown),"The rule's get_new_command returns a list of candidate commands that includes extra 'man 3 <cmd>' and 'man 2 <cmd>' entries (and orders 'read --help' first) when the man page section is not found, whereas the expected behavior is to return only the '--help' variant (and, for the first case, 'man 3 read' before 'read --help'). The rule is emitting section-specific man suggestions unconditionally instead of gating them on whether the corresponding man section actually exists, so the returned list has more items and a different order than the reference fixed version.",0.6,"[report:test_source] The test asserts get_new_command(command) == new_command, i.e. exact list equality including order and length.
+[report:output] First failure: actual ['read --help', ..., 'man 2 read'] vs expected ['man 3 read', ..., 'read --help']; index 0 differs ('read --help' != 'man 3 read').
+[report:output] Second failure: actual ['missing --help', ..., 'man 2 missing'] vs expected ['missing --help']; actual contains extra items, first extra being 'man 3 missing'.
+[report:commands] Only tests/rules/test_man.py::test_get_new_command fails, localizing the fault to the man rule's get_new_command.","The rule source was not provided, so the exact conditional logic and line numbers are inferred from the failure messages only. Not verified: Contents of thefuck/rules/man.py and its helper functions; Whether the rule queries man sections at runtime or uses a static list; The exact parametrized inputs and expected outputs in tests/rules/test_man.py. Alternatives: The rule may be missing a check on whether the man section exists (e.g. via a helper that queries man), causing unconditional inclusion of 'man 3'/'man 2' suggestions.; The ordering logic may be inverted or the section list may be built in the wrong order, producing 'read --help' before 'man 3 read'.; The expected behavior may depend on platform-specific man availability, and the Windows environment could alter which sections are considered valid..",,,,,,
+item_40,youtube-dl-4,"# Failing test report: youtube-dl bug #4
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call` -> FAILED (exit code 1, 3.08s)
+
+## Failing test source
+
+```python
+# test\test_jsinterp.py:107
+    def test_call(self):
+        jsi = JSInterpreter('''
+        function x() { return 2; }
+        function y(a) { return x() + a; }
+        function z() { return y(3); }
+        ''')
+        self.assertEqual(jsi.call_function('z'), 5)
+```
+
+## Output of `python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call`
+
+```
+  if error_code is not 0:
+  if error_code is not 0:
+======================================================================
+ERROR: test_call (test.test_jsinterp.TestJSInterpreter)
+----------------------------------------------------------------------
+youtube_dl.utils.ExtractorError: Unsupported JS expression 'x()'; please report this issue on https://yt-dl.org/bug . Make sure you are using the latest version; see  https://yt-dl.org/update  on how to update. Be sure to call youtube-dl with the --verbose flag and include its complete output.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (errors=1)
+```",youtube_dl/jsinterp.py :: JSInterpreter._parse_expression (lines unknown),"The JS interpreter's expression parser does not recognize a function call expression of the form `name()` (a call with no arguments) when it appears as a sub-expression, so it raises ExtractorError('Unsupported JS expression ...'). In the test, `y(a)` returns `x() + a`; evaluating `x()` fails because the parser only handles calls with arguments (or only handles calls in certain positions), causing the whole `z()` evaluation to abort before the addition can be performed.",0.6,"[E1] The repository contains youtube_dl/jsinterp.py (implied by the JSInterpreter used in test/test_jsinterp.py) and test/test_jsinterp.py, confirming the relevant module and test exist in the snapshot.","No source of jsinterp.py was provided, so the exact parsing branch and line numbers are unknown; the diagnosis is inferred from the error message and test source. Not verified: Actual contents of youtube_dl/jsinterp.py; Whether calls with arguments (e.g. `y(3)`) parse correctly; Whether the failure occurs at parse time or evaluation time. Alternatives: The parser may handle `x()` only as a standalone statement, not as an operand of `+`.; The failure could be in how the interpreter resolves the function name `x` before parsing the call, rather than in call parsing itself.; The bug may be in a regex for call expressions that requires at least one argument..",,,,,,
+item_41,youtube-dl-2,"# Failing test report: youtube-dl bug #2
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats` -> FAILED (exit code 1, 3.84s)
+
+## Failing test source
+
+```python
+# test\test_InfoExtractor.py:492
+    def test_parse_mpd_formats(self):
+        _TEST_CASES = [
+            (
+                # https://github.com/rg3/youtube-dl/issues/13919
+                # Also tests duplicate representation ids, see
+                # https://github.com/rg3/youtube-dl/issues/15111
+                'float_duration',
+                'http://unknown/manifest.mpd',
+                [{
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'm4a',
+                    'format_id': '318597',
+                    'format_note': 'DASH audio',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'none',
+                    'tbr': 61.587,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '318597',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.42001f',
+                    'tbr': 318.597,
+                    'width': 340,
+                    'height': 192,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '638590',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.42001f',
+                    'tbr': 638.59,
+                    'width': 512,
+                    'height': 288,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '1022565',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.4d001f',
+                    'tbr': 1022.565,
+                    'width': 688,
+                    'height': 384,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '2046506',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.4d001f',
+                    'tbr': 2046.506,
+                    'width': 1024,
+                    'height': 576,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '3998017',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.640029',
+                    'tbr': 3998.017,
+                    'width': 1280,
+                    'height': 720,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': '5997485',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'none',
+                    'vcodec': 'avc1.640032',
+                    'tbr': 5997.485,
+                    'width': 1920,
+                    'height': 1080,
+                }]
+            ), (
+                # https://github.com/rg3/youtube-dl/pull/14844
+                'urls_only',
+                'http://unknown/manifest.mpd',
+                [{
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_144p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 200,
+                    'width': 256,
+                    'height': 144,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_240p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 400,
+                    'width': 424,
+                    'height': 240,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_360p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 800,
+                    'width': 640,
+                    'height': 360,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_480p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 1200,
+                    'width': 856,
+                    'height': 480,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_576p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 1600,
+                    'width': 1024,
+                    'height': 576,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_720p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 2400,
+                    'width': 1280,
+                    'height': 720,
+                }, {
+                    'manifest_url': 'http://unknown/manifest.mpd',
+                    'ext': 'mp4',
+                    'format_id': 'h264_aac_1080p_m4s',
+                    'format_note': 'DASH video',
+                    'protocol': 'http_dash_segments',
+                    'acodec': 'mp4a.40.2',
+                    'vcodec': 'avc3.42c01e',
+                    'tbr': 4400,
+                    'width': 1920,
+                    'height': 1080,
+                }]
+            )
+        ]
+
+        for mpd_file, mpd_url, expected_formats in _TEST_CASES:
+            with io.open('./test/testdata/mpd/%s.mpd' % mpd_file,
+                         mode='r', encoding='utf-8') as f:
+                formats = self.ie._parse_mpd_formats(
+                    compat_etree_fromstring(f.read().encode('utf-8')),
+                    mpd_url=mpd_url)
+                self.ie._sort_formats(formats)
+                expect_value(self, formats, expected_formats, None)
+```
+
+## Output of `python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats`
+
+```
+  if error_code is not 0:
+======================================================================
+FAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)
+----------------------------------------------------------------------
+AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.107s
+
+FAILED (failures=1)
+```",youtube_dl/extractor/common.py :: _parse_mpd_formats (lines unknown),"The test expects 7 formats for the 'float_duration' MPD case but _parse_mpd_formats returns only 6. The expected list contains two entries sharing format_id '318597' (one DASH audio, one DASH video), which the test comment explicitly ties to duplicate representation ids (issue #15111). The current snapshot's _parse_mpd_formats likely deduplicates or overwrites formats keyed by representation id, so the audio and video representations that share id '318597' collapse into a single format, yielding 6 instead of 7. The fixed version presumably preserves both representations (e.g. by not keying solely on id or by merging audio/video into distinct entries).",0.7,"[report:test_source] The 'float_duration' expected list has 7 entries, including two with format_id '318597' (one acodec mp4a.40.2/vcodec none, one acodec none/vcodec avc1.42001f), and the comment references duplicate representation ids (#15111).
+[report:output] The failure is 'AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6', i.e. one format is missing from the parsed result.
+[report:commands] Only test_parse_mpd_formats fails, isolating the fault to MPD format parsing rather than general extractor logic.","The exact code path causing the missing format is inferred; no source of _parse_mpd_formats was provided, so the precise deduplication/merge logic is unverified. Not verified: Whether the current _parse_mpd_formats keys formats by representation id; Whether the missing entry is the audio or the video '318597' format; The exact line range of the faulty logic. Alternatives: The parser drops one of the duplicate-id representations when building a dict keyed by id.; The parser merges audio and video representations sharing an id into one combined format instead of emitting two.; A duration/float parsing issue causes one representation to be skipped entirely..",,,,,,
+item_42,tqdm-1,"# Failing test report: tqdm bug #1
+
+A regression test that passes on the reference fixed version fails on the current snapshot.
+The information below is everything that is known about the failure: the commands that
+were run and the source of the failing test. Stack frames were not captured, so the
+output contains only the failure message.
+
+## Commands run
+
+- `python -m pytest tqdm/tests/tests_contrib.py::test_enumerate` -> FAILED (exit code 1, 2.72s)
+
+## Failing test source
+
+```python
+# tqdm\tests\tests_contrib.py:16
+def test_enumerate():
+    """"""Test contrib.tenumerate""""""
+    with closing(StringIO()) as our_file:
+        a = range(9)
+        assert list(tenumerate(a, file=our_file)) == list(enumerate(a))
+        assert list(tenumerate(a, 42, file=our_file)) == list(enumerate(a, 42))
+```
+
+## Output of `python -m pytest tqdm/tests/tests_contrib.py::test_enumerate`
+
+```
+============================= test session starts =============================
+platform win32 -- Python 3.8.20, pytest-5.4.3, py-1.8.1, pluggy-0.13.1
+rootdir: D:\CUHK\Term3\IERG\Project\tracelens\benchmark\workspaces\tqdm-1
+collected 1 item
+
+tqdm\tests\tests_contrib.py FE                                           [100%]
+
+=================================== ERRORS ====================================
+
+    def posttest():
+        if getattr(tqdm, ""_instances"", False):
+            n = len(tqdm._instances)
+            if n:
+                tqdm._instances.clear()
+>               raise EnvironmentError(
+                    ""{0} `tqdm` instances still in existence POST-test"".format(n))
+E               OSError: 1 `tqdm` instances still in existence POST-test
+
+    E           TypeError: 'int' object is not subscriptable
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\config.py:142
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\config.py:142: DeprecationWarning: invalid escape sequence \.
+    """"""nose configuration.
+
+D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\importer.py:12
+  D:\CUHK\Term3\IERG\Project\tracelens\benchmark\venvs\tqdm-1\lib\site-packages\nose\importer.py:12: DeprecationWarning: the imp module is deprecated in favour of importlib; see the module's documentation for alternative uses
+    from imp import find_module, load_module, acquire_lock, release_lock
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+=========================== short test summary info ===========================
+FAILED tqdm/tests/tests_contrib.py::test_enumerate - TypeError: 'int' object ...
+ERROR tqdm/tests/tests_contrib.py::test_enumerate - OSError: 1 `tqdm` instanc...
+=================== 1 failed, 2 warnings, 1 error in 1.12s ====================
+```",tqdm/contrib/__init__.py :: tenumerate (lines unknown),"The test calls tenumerate(a, 42, file=our_file), passing 42 as the second positional argument (the start value). The TypeError 'int' object is not subscriptable indicates that tenumerate's signature or argument handling treats the second positional argument as something subscriptable (e.g. an iterable/ndarray or a tuple of args) rather than as the enumerate start value, so when it tries to index into the integer 42 it raises TypeError. Because the exception is raised mid-iteration, the tqdm instance created inside tenumerate is never closed, leaving one instance alive and triggering the posttest OSError about 1 tqdm instance still in existence.",0.6,"[E2] The failing test passes 42 as the second positional argument to tenumerate (line 21), which is the call that triggers the failure.
+[E2] The first assertion (line 20, tenumerate(a, file=our_file)) is not reported as failing; the failure arises on the call with the extra positional argument.","The actual source of tqdm/contrib/__init__.py was not provided, so the exact signature and argument-handling code of tenumerate is inferred from the error message and test call only. Not verified: The exact line in tqdm/contrib/__init__.py where the subscript operation occurs.; Whether the leaked tqdm instance is a direct consequence of the TypeError or an independent cleanup bug.; Whether the reference fix changes tenumerate's signature to accept a start keyword.. Alternatives: tenumerate may delegate to tqdm with a start parameter that is mis-forwarded, causing the int to be treated as an iterable/ndarray.; The TypeError could originate in a helper (e.g. tqdm's __init__ or _utils) rather than directly in tenumerate's body..",,,,,,

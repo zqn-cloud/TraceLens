@@ -1,0 +1,38 @@
+{
+ "case_id": "thefuck-6",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "thefuck/rules/git_branch_exists.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": null,
+  "gold_files": [
+   "thefuck/rules/git_branch_exists.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies get_new_command's parsing and subsequent list indexing as the faulty operation and explains the causal chain: parsing yields an empty/missing result, so indexing raises IndexError. It does not name the single-quote root cause, but the operation and chain are stated.",
+ "evidence_relevance": 2,
+ "evidence_reason": "",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names what is unknown (exact parsing expression and failing input) and gives plausible alternatives such as split delimiter, regex missing group, or helper function failure.",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 10,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2611,
+ "prompt_tokens": 2239,
+ "completion_tokens": 372,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.3
+}

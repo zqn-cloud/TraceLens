@@ -1,0 +1,40 @@
+{
+ "case_id": "youtube-dl-5",
+ "workflow": "one_shot",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "unified_timestamp",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "unified_timestamp"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Correctly states that a parsing result is a tuple and the code calls .timetuple() on it, causing the observed AttributeError; the causal chain from parser returning tuple to the attribute error is clear.",
+ "evidence_relevance": 1,
+ "evidence_reason": "The cited report sections actually exist, but the diagnosis labels each as 'no such evidence item exists', making the citations invalid/contradictory. The output claim is relevant, but the citation handling is flawed.",
+ "uncertainty": 2,
+ "uncertainty_reason": "Names what remains unknown (exact input and parse branch) and provides plausible alternatives such as a helper return type change or a parser returning a non-datetime object.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 9,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1532,
+ "prompt_tokens": 972,
+ "completion_tokens": 560,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.4
+}

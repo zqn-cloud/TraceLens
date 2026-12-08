@@ -1,0 +1,27 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '12px', background: '#1E4FA8' }} />
+    <Box style={{ position: 'absolute', bottom: 0, left: 0, width: '1280px', height: '150px', background: '#F0F5FC' }} />
+    <Box style={{ height: '570px', justifyContent: 'center', gap: 24, padding: '0 80px' }}>
+        <Text style={{ fontSize: 20, color: '#3D7BD9', fontWeight: 600, letterSpacing: 2 }}>IERG 5050 PROJECT · AGENTIC AI FOR SOFTWARE ENGINEERING</Text>
+        <Text style={{ fontSize: 72, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.1 }}>TraceLens</Text>
+        <Text style={{ fontSize: 30, color: '#1A2230', lineHeight: 1.3 }}>Evidence-grounded root cause analysis with a LangGraph agent</Text>
+        <Box style={{ width: 120, height: 5, background: '#1E4FA8', marginTop: 8 }} />
+        <Text style={{ fontSize: 22, color: '#4A5568', lineHeight: 1.5 }}>
+            ZHAO Yuqi · ZHANG Qinan<br />
+            The Chinese University of Hong Kong · Fall 2026
+        </Text>
+    </Box>
+    <Box style={{ height: '150px', flexDirection: 'row', alignItems: 'center', gap: 24, padding: '0 80px' }}>
+        {[
+            ['14', 'real bugs from BugsInPy'],
+            ['3', 'workflows, one model'],
+            ['10.86 / 11', 'TraceLens, mean rubric score'],
+            ['134 / 134', 'citations resolve to evidence'],
+        ].map((k) => (
+            <Box key={k[1]} style={{ flex: 1, padding: '16px 20px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 8 }}>
+                <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E4FA8' }}>{k[0]}</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568' }}>{k[1]}</Text>
+            </Box>
+        ))}
+    </Box>
+</Slide>

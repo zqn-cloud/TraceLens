@@ -1,0 +1,43 @@
+{
+ "case_id": "thefuck-1",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "thefuck/rules/pip_unknown_command.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": [
+   15,
+   16
+  ],
+  "gold_files": [
+   "thefuck/rules/pip_unknown_command.py"
+  ],
+  "gold_functions": [
+   "match"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty regex operation and traces the chain: the [a-z]+ character class excludes '+', so it fails to match 'un+install', re.findall returns an empty list, and indexing [0] raises IndexError, matching the observed failure.",
+ "evidence_relevance": 1,
+ "evidence_reason": "The cited repo_map only confirms that the rule and test files exist in the repository; it does not directly show the regex, the failing match, or the causal mechanism, so it is mostly unrelated to the stated fault.",
+ "uncertainty": 2,
+ "uncertainty_reason": "It names what remains unknown (exact current source beyond traceback, whether fixed version broadens the regex) and offers a plausible alternative concern about also parsing the suggestion command.",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 9,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2963,
+ "prompt_tokens": 2632,
+ "completion_tokens": 331,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 1.9
+}

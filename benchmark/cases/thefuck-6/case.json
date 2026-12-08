@@ -1,0 +1,17 @@
+{
+  "case_id": "thefuck-6",
+  "project": "thefuck",
+  "bug_id": 6,
+  "repo_url": "https://github.com/nvbn/thefuck",
+  "buggy_commit": "797ca1c5647c565f62e21a8e29515c8b0fbe275f",
+  "fixed_commit": "7c858fadb3458be829d3d43666ccb46c3ed5b8a0",
+  "test_files": [
+    "tests/rules/test_git_branch_exists.py"
+  ],
+  "test_cmds": [
+    "pytest tests/rules/test_git_branch_exists.py::test_get_new_command"
+  ],
+  "python_version": "3.8",
+  "source_python_version": "3.7.0",
+  "benchmark": "BugsInPy"
+}

@@ -1,0 +1,40 @@
+{
+ "case_id": "thefuck-10",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "thefuck/rules/man.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": null,
+  "gold_files": [
+   "thefuck/rules/man.py"
+  ],
+  "gold_functions": [
+   "get_new_command"
+  ]
+ },
+ "mechanism": 1,
+ "mechanism_reason": "The diagnosis mainly restates the assertion symptom (extra suggestions and wrong ordering) and does not identify the actual faulty condition: the rule does not check for 'No manual entry' and always places '--help' first. It also incorrectly claims the expected section-3 output is a single-element ['man 3 read'].",
+ "evidence_relevance": 2,
+ "evidence_reason": "The sole cited evidence is a repo file listing that confirms man.py and test_man.py exist, which is only indirectly relevant to the actual faulty logic; it does not show the code or test expectations.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names unverified contents and lists plausible alternatives, including missing filtering logic, ordering differences, and test parametrization differences.",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 8,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2746,
+ "prompt_tokens": 2374,
+ "completion_tokens": 372,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.2
+}

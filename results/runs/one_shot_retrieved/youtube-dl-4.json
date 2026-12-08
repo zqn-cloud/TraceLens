@@ -1,0 +1,117 @@
+{
+ "case_id": "youtube-dl-4",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/jsinterp.py",
+   "function": "interpret_expression",
+   "line_range": "188-211"
+  },
+  "failure_mechanism": "When interpreting the expression 'x() + a', the interpreter splits on the '+' and recursively interprets the left operand 'x()'. The function-call branch of interpret_expression only recognizes a call when the whole expression matches a function-call pattern (e.g. a bare 'name(args)'); here the left operand 'x()' is passed through a path that fails to match the call regex, so it falls through to the final 'Unsupported JS expression' raise at line 211. The nested call to x() inside y's body is therefore never dispatched via self._functions, producing the ExtractorError instead of returning 2+3=5.",
+  "evidence": [
+   {
+    "evidence_id": "E2",
+    "claim": "The failing test defines nested calls: y(a) returns x() + a, and z() returns y(3); expected result is 5."
+   },
+   {
+    "evidence_id": "E3",
+    "claim": "interpret_expression dispatches function calls via self._functions[fname](argvals) at line 209 and otherwise raises 'Unsupported JS expression' at line 211, which is the exact error observed."
+   },
+   {
+    "evidence_id": "E4",
+    "claim": "build_function/resf splits the function body on ';' and calls interpret_statement per statement, so the body 'return x() + a' reaches interpret_expression with the compound expression 'x() + a'."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact regex/parsing branch that mishandles 'x()' as a sub-expression is inferred from the traceback line numbers (188, 209, 211) rather than from reading the full interpret_expression body, which was not provided.",
+   "alternatives": [
+    "The '+' splitting logic may strip or mangle the trailing '()' so the call regex no longer matches.",
+    "The function-call regex may require the call to be the entire expression and not handle a call as an operand of a binary operator."
+   ],
+   "unverified": [
+    "The precise contents of interpret_expression lines 180-211 (the call-detection regex and operator-splitting code) were not shown.",
+    "Whether the reference fix adds a dedicated branch for function calls as operands versus adjusting the regex."
+   ]
+  },
+  "confidence": 0.75
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".github/ISSUE_TEMPLATE.md\n.github/ISSUE_TEMPLATE_tmpl.md\n.github/PULL_REQUEST_TEMPLATE.md\n.gitignore\n.travis.yml\nAUTHORS\nbin/youtube-dl\nChangeLog\nCONTRIBUTING.md\ndevscripts/bash-completion.in\ndevscripts/bash-completion.py\ndevscripts/buildserver.py\ndevscripts/check-porn.py\ndevscripts/create-github-release.py\ndevscripts/fish-completion.in\ndevscripts/fish-completion.py\ndevscripts/generate_aes_testdata.py\ndevscripts/gh-pages/add-version.py\ndevscripts/gh-pages/generate-download.py\ndevscripts/gh-pages/sign-versions.py\ndevscripts/gh-pages/update-copyright.py\ndevscripts/gh-pages/update-feed.py\ndevscripts/gh-pages/update-sites.py\ndevscripts/lazy_load_template.py\ndevscripts/make_contributing.py\ndevscripts/make_issue_template.py\ndevscripts/make_lazy_extractors.py\ndevscripts/make_readme.py\ndevscripts/make_supportedsites.py\ndevscripts/posix-locale.sh\ndevscripts/prepare_manpage.py\ndevscripts/release.sh\ndevscripts/show-downloads-statistics.py\ndevscripts/SizeOfImage.patch\ndevscripts/SizeOfImage_w.patch\ndevscripts/wine-py2exe.sh\ndevscripts/zsh-completion.in\ndevscripts/zsh-completion.py\ndocs/.gitignore\ndocs/conf.py\ndocs/index.rst\ndocs/Makefile\ndocs/module_guide.rst\ndocs/supportedsites.md\nLICENSE\nMakefile\nMANIFEST.in\nREADME.md\nsetup.cfg\nsetup.py\ntest/__init__.py\ntest/helper.py\ntest/parameters.json\ntest/swftests/.gitignore\ntest/swftests/ArrayAccess.as\ntest/swftests/ClassCall.as\ntest/swftests/ClassConstruction.as\ntest/swftests/ConstantInt.as\ntest/swftests/ConstArrayAccess.as\ntest/swftests/DictCall.as\ntest/swftests/EqualsOperator.as\ntest/swftests/LocalVars.as\ntest/swftests/MemberAssignment.as\ntest/swftests/NeOperator.as\ntest/swftests/PrivateCall.as\ntest/swftests/PrivateVoidCall.as\ntest/swftests/StaticAssignment.as\ntest/swftests/StaticRetrieval.as\ntest/swftests/StringBasics.as\ntest/swftests/StringCharCodeAt.as\ntest/swftests/StringConversion.as\ntest/test_aes.py\ntest/test_age_restriction.py\ntest/test_all_urls.py\ntest/test_cache.py\ntest/test_compat.py\ntest/test_download.py\ntest/test_execution.py\ntest/test_http.py\ntest/test_InfoExtractor.py\ntest/test_iqiyi_sdk_interpreter.py\ntest/test_jsinterp.py\ntest/test_netrc.py\ntest/test_postprocessors.py\ntest/test_socks.py\ntest/test_subtitles.py\ntest/test_swfinterp.py\ntest/test_unicode_literals.py\ntest/test_update.py\ntest/test_utils.py\ntest/test_verbose_output.py\ntest/test_write_annotations.py\ntest/test_youtube_lists.py\ntest/test_youtube_signature.py\ntest/test_YoutubeDL.py\ntest/testcert.pem\ntest/versions.json\ntox.ini\nyoutube-dl.plugin.zsh\nyoutube_dl/__init__.py\nyoutube_dl/__main__.py\nyoutube_dl/aes.py\nyoutube_dl/cache.py\nyoutube_dl/compat.py\nyoutube_dl/downloader/__init__.py\nyoutube_dl/downloader/common.py\nyoutube_dl/downloader/dash.py\nyoutube_dl/downloader/external.py\nyoutube_dl/downloader/f4m.py\nyoutube_dl/downloader/fragment.py\nyoutube_dl/downloader/hls.py\nyoutube_dl/downloader/http.py\nyoutube_dl/downloader/ism.py\nyoutube_dl/downloader/rtmp.py\nyoutube_dl/downloader/rtsp.py\nyoutube_dl/extractor/__init__.py\nyoutube_dl/extractor/abc.py\nyoutube_dl/extractor/abcnews.py\nyoutube_dl/extractor/abcotvs.py\nyoutube_dl/extractor/academicearth.py\nyoutube_dl/extractor/acast.py\nyoutube_dl/extractor/addanime.py\nyoutube_dl/extractor/adobepass.py\nyoutube_dl/extractor/adobetv.py\nyoutube_dl/extractor/adultswim.py\nyoutube_dl/extractor/aenetworks.py\nyoutube_dl/extractor/afreecatv.py\nyoutube_dl/extractor/airmozilla.py\nyoutube_dl/extractor/aljazeera.py\nyoutube_dl/extractor/allocine.py\nyoutube_dl/extractor/alphaporno.py\nyoutube_dl/extractor/amcnetworks.py\nyoutube_dl/extractor/amp.py\nyoutube_dl/extractor/animeondemand.py\nyoutube_dl/extractor/anitube.py\nyoutube_dl/extractor/anvato.py\nyoutube_dl/extractor/anysex.py\nyoutube_dl/extractor/aol.py\nyoutube_dl/extractor/aparat.py\nyoutube_dl/extractor/appleconnect.py\nyoutube_dl/extractor/appletrailers.py\nyoutube_dl/extractor/archiveorg.py\nyoutube_dl/extractor/ard.py\nyoutube_dl/extractor/arkena.py\nyoutube_dl/extractor/arte.py\nyoutube_dl/extractor/atresplayer.py\nyoutube_dl/extractor/atttechchannel.py\nyoutube_dl/extractor/audimedia.py\nyoutube_dl/extractor/audioboom.py\nyoutube_dl/extractor/audiomack.py\nyoutube_dl/extractor/awaan.py\nyoutube_dl/extractor/azubu.py\nyoutube_dl/extractor/baidu.py\nyoutube_dl/extractor/bambuser.py\nyoutube_dl/extractor/bandcamp.py\nyoutube_dl/extractor/bbc.py\nyoutube_dl/extractor/beatport.py\nyoutube_dl/extractor/beeg.py\nyoutube_dl/extractor/behindkink.py\nyoutube_dl/extractor/bellmedia.py\nyoutube_dl/extractor/bet.py\nyoutube_dl/extractor/bigflix.py\nyoutube_dl/extractor/bild.py\nyoutube_dl/extractor/bilibili.py\nyoutube_dl/extractor/biobiochiletv.py\nyoutube_dl/extractor/biqle.py\nyoutube_dl/extractor/bleacherreport.py\nyoutube_dl/extractor/blinkx.py\nyoutube_dl/extractor/bloomberg.py\nyoutube_dl/extractor/bokecc.py\nyoutube_dl/extractor/bpb.py\nyoutube_dl/extractor/br.py\nyoutube_dl/extractor/bravotv.py\nyoutube_dl/extractor/breakcom.py\nyoutube_dl/extractor/brightcove.py\nyoutube_dl/extractor/buzzfeed.py\nyoutube_dl/extractor/byutv.py\nyoutube_dl/extractor/c56.py\nyoutube_dl/",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "traceback_frame",
+   "description": "Code around traceback frame at line 113",
+   "content": "   73          self.assertEqual(jsi.call_function('f'), -11)\n   74  \n   75      def test_comments(self):\n   76          'Skipping: Not yet fully implemented'\n   77          return\n   78          jsi = JSInterpreter('''\n   79          function x() {\n   80              var x = /* 1 + */ 2;\n   81              var y = /* 30\n   82              * 40 */ 50;\n   83              return x + y;\n   84          }\n   85          ''')\n   86          self.assertEqual(jsi.call_function('x'), 52)\n   87  \n   88          jsi = JSInterpreter('''\n   89          function f() {\n   90              var x = \"/*\";\n   91              var y = 1 /* comment */ + 2;\n   92              return y;\n   93          }\n   94          ''')\n   95          self.assertEqual(jsi.call_function('f'), 3)\n   96  \n   97      def test_precedence(self):\n   98          jsi = JSInterpreter('''\n   99          function x() {\n  100              var a = [10, 20, 30, 40, 50];\n  101              var b = 6;\n  102              a[0]=a[b%a.length];\n  103              return a;\n  104          }''')\n  105          self.assertEqual(jsi.call_function('x'), [20, 20, 30, 40, 50])\n  106  \n  107      def test_call(self):\n  108          jsi = JSInterpreter('''\n  109          function x() { return 2; }\n  110          function y(a) { return x() + a; }\n  111          function z() { return y(3); }\n  112          ''')\n  113          self.assertEqual(jsi.call_function('z'), 5)\n  114  \n  115  if __name__ == '__main__':\n  116      unittest.main()\n... (116 lines total, showing 73-116)",
+   "ref": "D:/CUHK/Term3/IERG/Project/tracelens/benchmark/workspaces/youtube-dl-4/test/test_jsinterp.py:73-116"
+  },
+  {
+   "id": "E3",
+   "kind": "traceback_frame",
+   "description": "Code around traceback frame at line 248",
+   "content": "  208                  self._functions[fname] = self.extract_function(fname)\n  209              return self._functions[fname](argvals)\n  210  \n  211          raise ExtractorError('Unsupported JS expression %r' % expr)\n  212  \n  213      def extract_object(self, objname):\n  214          obj = {}\n  215          obj_m = re.search(\n  216              (r'(?:var\\s+)?%s\\s*=\\s*\\{' % re.escape(objname)) +\n  217              r'\\s*(?P<fields>([a-zA-Z$0-9]+\\s*:\\s*function\\(.*?\\)\\s*\\{.*?\\}(?:,\\s*)?)*)' +\n  218              r'\\}\\s*;',\n  219              self.code)\n  220          fields = obj_m.group('fields')\n  221          # Currently, it only supports function definitions\n  222          fields_m = re.finditer(\n  223              r'(?P<key>[a-zA-Z$0-9]+)\\s*:\\s*function'\n  224              r'\\((?P<args>[a-z,]+)\\){(?P<code>[^}]+)}',\n  225              fields)\n  226          for f in fields_m:\n  227              argnames = f.group('args').split(',')\n  228              obj[f.group('key')] = self.build_function(argnames, f.group('code'))\n  229  \n  230          return obj\n  231  \n  232      def extract_function(self, funcname):\n  233          func_m = re.search(\n  234              r'''(?x)\n  235                  (?:function\\s+%s|[{;,]\\s*%s\\s*=\\s*function|var\\s+%s\\s*=\\s*function)\\s*\n  236                  \\((?P<args>[^)]*)\\)\\s*\n  237                  \\{(?P<code>[^}]+)\\}''' % (\n  238                  re.escape(funcname), re.escape(funcname), re.escape(funcname)),\n  239              self.code)\n  240          if func_m is None:\n  241              raise ExtractorError('Could not find JS function %r' % funcname)\n  242          argnames = func_m.group('args').split(',')\n  243  \n  244          return self.build_function(argnames, func_m.group('code'))\n  245  \n  246      def call_function(self, funcname, *args):\n  247          f = self.extract_function(funcname)\n  248          return f(args)\n  249  \n  250      def build_function(self, argnames, code):\n  251          def resf(args):\n  252              local_vars = dict(zip(argnames, args))\n  253              for stmt in code.split(';'):\n  254                  res, abort = self.interpret_statement(stmt, local_vars)\n  255                  if abort:\n  256                      break\n  257              return res\n  258          return resf\n... (258 lines total, showing 208-258)",
+   "ref": "D:/CUHK/Term3/IERG/Project/tracelens/benchmark/workspaces/youtube-dl-4/youtube_dl/jsinterp.py:208-258"
+  },
+  {
+   "id": "E4",
+   "kind": "traceback_frame",
+   "description": "Code around traceback frame at line 254",
+   "content": "  214          obj = {}\n  215          obj_m = re.search(\n  216              (r'(?:var\\s+)?%s\\s*=\\s*\\{' % re.escape(objname)) +\n  217              r'\\s*(?P<fields>([a-zA-Z$0-9]+\\s*:\\s*function\\(.*?\\)\\s*\\{.*?\\}(?:,\\s*)?)*)' +\n  218              r'\\}\\s*;',\n  219              self.code)\n  220          fields = obj_m.group('fields')\n  221          # Currently, it only supports function definitions\n  222          fields_m = re.finditer(\n  223              r'(?P<key>[a-zA-Z$0-9]+)\\s*:\\s*function'\n  224              r'\\((?P<args>[a-z,]+)\\){(?P<code>[^}]+)}',\n  225              fields)\n  226          for f in fields_m:\n  227              argnames = f.group('args').split(',')\n  228              obj[f.group('key')] = self.build_function(argnames, f.group('code'))\n  229  \n  230          return obj\n  231  \n  232      def extract_function(self, funcname):\n  233          func_m = re.search(\n  234              r'''(?x)\n  235                  (?:function\\s+%s|[{;,]\\s*%s\\s*=\\s*function|var\\s+%s\\s*=\\s*function)\\s*\n  236                  \\((?P<args>[^)]*)\\)\\s*\n  237                  \\{(?P<code>[^}]+)\\}''' % (\n  238                  re.escape(funcname), re.escape(funcname), re.escape(funcname)),\n  239              self.code)\n  240          if func_m is None:\n  241              raise ExtractorError('Could not find JS function %r' % funcname)\n  242          argnames = func_m.group('args').split(',')\n  243  \n  244          return self.build_function(argnames, func_m.group('code'))\n  245  \n  246      def call_function(self, funcname, *args):\n  247          f = self.extract_function(funcname)\n  248          return f(args)\n  249  \n  250      def build_function(self, argnames, code):\n  251          def resf(args):\n  252              local_vars = dict(zip(argnames, args))\n  253              for stmt in code.split(';'):\n  254                  res, abort = self.interpret_statement(stmt, local_vars)\n  255                  if abort:\n  256                      break\n  257              return res\n  258          return resf\n... (258 lines total, showing 214-258)",
+   "ref": "D:/CUHK/Term3/IERG/Project/tracelens/benchmark/workspaces/youtube-dl-4/youtube_dl/jsinterp.py:214-258"
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 5036,
+  "completion_tokens": 518,
+  "total_tokens": 5554,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 5036,
+    "completion_tokens": 518,
+    "latency_s": 2.54,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.6,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "4 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 2.63,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:53",
+ "bug_report": "# Failing test report: youtube-dl bug #4\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call` -> FAILED (exit code 1, 3.08s)\n\n## Failing test source\n\n```python\n# test\\test_jsinterp.py:107\n    def test_call(self):\n        jsi = JSInterpreter('''\n        function x() { return 2; }\n        function y(a) { return x() + a; }\n        function z() { return y(3); }\n        ''')\n        self.assertEqual(jsi.call_function('z'), 5)\n```\n\n## Output of `python -m unittest -q test.test_jsinterp.TestJSInterpreter.test_call`\n\n```\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\extractor\\douyutv.py:115: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\extractor\\pandatv.py:36: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nERROR: test_call (test.test_jsinterp.TestJSInterpreter)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\test\\test_jsinterp.py\", line 113, in test_call\n    self.assertEqual(jsi.call_function('z'), 5)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 248, in call_function\n    return f(args)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 254, in resf\n    res, abort = self.interpret_statement(stmt, local_vars)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 55, in interpret_statement\n    v = self.interpret_expression(expr, local_vars, allow_recursion)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 209, in interpret_expression\n    return self._functions[fname](argvals)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 254, in resf\n    res, abort = self.interpret_statement(stmt, local_vars)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 55, in interpret_statement\n    v = self.interpret_expression(expr, local_vars, allow_recursion)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 188, in interpret_expression\n    x, abort = self.interpret_statement(\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 55, in interpret_statement\n    v = self.interpret_expression(expr, local_vars, allow_recursion)\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-4\\youtube_dl\\jsinterp.py\", line 211, in interpret_expression\n    raise ExtractorError('Unsupported JS expression %r' % expr)\nyoutube_dl.utils.ExtractorError: Unsupported JS expression 'x()'; please report this issue on https://yt-dl.org/bug . Make sure you are using the latest version; see  https://yt-dl.org/update  on how to update. Be sure to call youtube-dl with the --verbose flag and include its complete output.\n\n----------------------------------------------------------------------\nRan 1 test in 0.008s\n\nFAILED (errors=1)\n```\n",
+ "attempts": 1
+}

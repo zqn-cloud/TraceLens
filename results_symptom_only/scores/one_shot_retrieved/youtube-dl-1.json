@@ -1,0 +1,40 @@
+{
+ "case_id": "youtube-dl-1",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 2,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "match_str",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "_match_one"
+  ]
+ },
+ "mechanism": 0,
+ "mechanism_reason": "The diagnosis misidentifies the faulty operation: it claims bare keys with None/missing values are treated as truthy, but the actual regression is that boolean False is treated as truthy by the unary lambda `lambda v: v is not None`; missing/None already evaluated correctly before the fix. The causal chain to the `True is not false` failure is therefore wrong.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The single cited item exists and may indirectly support the stated fault location, but it is only a general repo file listing and provides no direct evidence about match_str or the unary operator behavior.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names the specific unknown (exact failing assertion not captured) and provides several plausible alternative failure locations (`<?`, `x>?0`, `!title` empty string).",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 6,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 3461,
+ "prompt_tokens": 2977,
+ "completion_tokens": 484,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.1
+}

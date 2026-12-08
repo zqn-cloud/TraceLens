@@ -1,0 +1,26 @@
+{
+  "case_id": "youtube-dl-1",
+  "buggy_results": [
+    {
+      "cmd": "python -m unittest -q test.test_utils.TestUtil.test_match_str",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\test\\test_utils.py\", line 1076, in test_match_str\n    self.assertFalse(match_str('is_live', {'is_live': False}))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (failures=1)\n",
+      "duration_s": 3.0,
+      "timed_out": false,
+      "passed": false
+    }
+  ],
+  "fixed_results": [
+    {
+      "cmd": "python -m unittest -q test.test_utils.TestUtil.test_match_str",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1-fixed\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nOK\n",
+      "duration_s": 3.05,
+      "timed_out": false,
+      "passed": true
+    }
+  ],
+  "reproduced": true
+}

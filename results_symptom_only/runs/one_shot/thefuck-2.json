@@ -1,0 +1,85 @@
+{
+ "case_id": "thefuck-2",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/utils.py",
+   "function": "get_all_executables",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "get_all_executables splits the PATH environment variable using os.pathsep (or a hardcoded ':' / os.sep) instead of the platform-appropriate separator, or it splits on the wrong character. On Windows the PATH separator is ';', but the observed calls show the string being split on ':' (yielding 'C', '\\\\foo;C', '\\\\bar;C', '\\\\baz;C', '\\\\foo\\\\bar'), so each Path() call receives a fragment that still contains the ';' and the drive letter is separated from its path. The test expects Path to be called once per ';'-separated entry ('C:\\\\foo', 'C:\\\\bar', 'C:\\\\baz', 'C:\\\\foo\\\\bar'), which never happens, so assert_has_calls fails.",
+  "evidence": [
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test patches thefuck.utils.Path, calls get_all_executables(), and asserts Path was called with each entry of path.split(pathsep), where pathsep is ';' for the Windows case."
+   },
+   {
+    "evidence_id": "report:output",
+    "claim": "The recorded Path calls are call('C'), call('\\\\foo;C'), call('\\\\bar;C'), call('\\\\baz;C'), call('\\\\foo\\\\bar'), showing the PATH string was split on ':' rather than ';'."
+   },
+   {
+    "evidence_id": "report:output",
+    "claim": "The failing parametrization is [C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar-;], confirming the expected separator is ';' while the code used ':'."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact source of get_all_executables is not shown; the diagnosis is inferred from the observed Path call arguments. It is unclear whether the code hardcodes ':' or uses os.pathsep/os.sep incorrectly, and whether the fix is to use os.pathsep.",
+   "alternatives": [
+    "The code uses os.pathsep but the test environment's os.pathsep differs from the parametrized ';' (unlikely since platform is win32 where os.pathsep is ';')",
+    "The code splits on os.sep ('\\\\') or another character and the ':' fragments arise from a different transformation"
+   ],
+   "unverified": [
+    "Actual implementation of get_all_executables in thefuck/utils.py",
+    "Whether os.pathsep is used anywhere in that function",
+    "The passing parametrization's separator value"
+   ]
+  },
+  "confidence": 0.85
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1001,
+  "completion_tokens": 579,
+  "total_tokens": 1580,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1001,
+    "completion_tokens": 579,
+    "latency_s": 3.23,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 3.2,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:40:51",
+ "bug_report": "# Failing test report: thefuck bug #2\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `pytest tests/test_utils.py::test_get_all_executables_pathsep` -> FAILED (exit code 1, 2.4s)\n\n## Failing test source\n\n```python\n# tests\\test_utils.py:91\ndef test_get_all_executables_pathsep(path, pathsep):\n    with patch('thefuck.utils.Path') as Path_mock:\n        get_all_executables()\n        Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\n```\n\n## Output of `pytest tests/test_utils.py::test_get_all_executables_pathsep`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-2\nplugins: mock-3.1.0\ncollected 2 items\n\ntests\\test_utils.py .F                                                   [100%]\n\n    E           AssertionError: 'Path' does not contain all of (call('C:\\\\\\\\foo'), call('C:\\\\\\\\bar'), call('C:\\\\\\\\baz'), call('C:\\\\\\\\foo\\\\\\\\bar')) in its call list, found [call('C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\foo;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\bar;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\baz;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\foo\\\\\\\\bar'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__()] instead\nFAILED tests/test_utils.py::test_get_all_executables_pathsep[C:\\\\\\\\foo;C:\\\\\\\\bar;C:\\\\\\\\baz;C:\\\\\\\\foo\\\\\\\\bar-;]\n========================= 1 failed, 1 passed in 0.47s =========================\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

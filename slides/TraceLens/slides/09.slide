@@ -1,0 +1,44 @@
+<Slide style={{width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif'}}>
+    <Box style={{position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8'}} />
+    <Box style={{height: '84px', justifyContent: 'flex-end', paddingBottom: 8}}>
+        <Text style={{fontSize: 34, color: '#0E3F8C', lineHeight: 1.2, fontWeight: 'bold'}}>Results with the full report</Text>
+    </Box>
+    <Box style={{height: '1px', background: '#D6DCE5'}} />
+    <Box style={{height: '576px', paddingTop: 16, paddingBottom: 16, gap: 20}}>
+        <Box style={{flexDirection: 'row', gap: 20}}>
+                    <Box style={{flexDirection: 'row', gap: 16, height: '150px'}}>
+                        <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+                        <Text style={{fontSize: 24, color: '#1E4FA8', lineHeight: 1.25, fontWeight: 'bold'}}>10.86</Text>
+                        <Text style={{fontSize: 16, color: '#1A2230', lineHeight: 1.45}}>TraceLens, total out of 11</Text>
+                        </Box>
+                        <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+                        <Text style={{fontSize: 24, color: '#1E4FA8', lineHeight: 1.25, fontWeight: 'bold'}}>8.00</Text>
+                        <Text style={{fontSize: 16, color: '#1A2230', lineHeight: 1.45}}>TraceLens, core score out of 8</Text>
+                        </Box>
+                        <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+                        <Text style={{fontSize: 24, color: '#1E4FA8', lineHeight: 1.25, fontWeight: 'bold'}}>10 / 1</Text>
+                        <Text style={{fontSize: 16, color: '#1A2230', lineHeight: 1.45}}>cases won against one-shot, lost</Text>
+                        </Box>
+                    </Box>
+            
+        </Box>
+        <Box style={{flexDirection: 'row', gap: 40, height: '330px'}}>
+                    <Box style={{height: '290px', width: 700, padding: '12px 16px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8}}>
+                        <Table style={{width: '100%', height: '100%'}} defaultTextStyle={{ fontSize: 17, textAlign: 'left', color: '#1A2230' }} defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }} cells={ [[{ text: 'Mean score (n = 14)', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }, { text: 'One-shot', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }, { text: 'One-shot + retrieval', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }, { text: 'TraceLens', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }], [{ text: 'Fault location', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#1E4FA8' } }, { text: '2.36', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '2.64', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '3.00', textStyle: { fontSize: '17', textAlign: 'center' } }], [{ text: 'Failure mechanism', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#1E4FA8' } }, { text: '2.50', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '2.79', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '3.00', textStyle: { fontSize: '17', textAlign: 'center' } }], [{ text: 'Evidence relevance', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#1E4FA8' } }, { text: '1.71', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '2.00', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '2.86', textStyle: { fontSize: '17', textAlign: 'center' } }], [{ text: 'Uncertainty', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#1E4FA8' } }, { text: '2.00', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '2.00', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '2.00', textStyle: { fontSize: '17', textAlign: 'center' } }], [{ text: 'Core score', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#1E4FA8' } }, { text: '6.86', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '7.43', textStyle: { fontSize: '17', textAlign: 'center' } }, { text: '8.00', textStyle: { fontSize: '17', textAlign: 'center' } }]] } />
+                    </Box>
+            
+                    <Box style={{gap: 18, flex: 1}}>
+                        <Text style={{fontSize: 19, color: '#1A2230', lineHeight: 1.5}}>TraceLens scores 10.86 of 11. It locates every fault and explains every mechanism correctly; it loses points only on two indirect citations. Evidence relevance is not a like-for-like comparison, because one-shot can only cite the report. The fair comparison is the core score, location plus mechanism plus uncertainty: 6.86, 7.43 and 8.00.</Text>
+                                <Box style={{padding: '0 24px', background: '#E8EFF8', borderRadius: 8, flexDirection: 'row', alignItems: 'center'}}>
+                        <Text style={{fontSize: 17, color: '#0E3F8C', lineHeight: 1.4}}>Whiskers omitted: see the next page for paired differences and confidence intervals.</Text>
+                    </Box>
+            
+                    </Box>
+            
+        </Box>
+    </Box>
+    <Box style={{height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
+        <Text style={{fontSize: 14, color: '#4A5568', lineHeight: 1.45}}>TraceLens · IERG 5050</Text>
+        <Text style={{fontSize: 14, color: '#1E4FA8', lineHeight: 1.45}}>9</Text>
+    </Box>
+</Slide>

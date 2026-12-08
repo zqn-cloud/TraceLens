@@ -1,0 +1,86 @@
+{
+ "case_id": "youtube-dl-5",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "unified_timestamp",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "unified_timestamp parses a date string and then calls .timetuple() on the parsed result to convert it to a timestamp. For at least one input in the test (likely a format handled by a fallback parser such as dateparser or a custom regex path), the parsing helper returns a tuple (e.g. a struct_time-like tuple or a (date, time) tuple) instead of a datetime object, so the subsequent .timetuple() call raises AttributeError: 'tuple' object has no attribute 'timetuple'. The test aborts on the first input that hits this code path, producing the single ERROR.",
+  "evidence": [
+   {
+    "evidence_id": "report:output",
+    "claim": "The failure is an AttributeError: 'tuple' object has no attribute 'timetuple', showing code calls .timetuple() on a tuple rather than a datetime."
+   },
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test exercises many date formats through unified_timestamp, including formats like '1968 12 10', '25-09-2014', '27.02.2016 17:30', and 'Feb 14th 2016 5:45PM', any of which could route through a parser returning a tuple."
+   },
+   {
+    "evidence_id": "report:commands",
+    "claim": "Only test_unified_timestamps fails, indicating the defect is localized to unified_timestamp's parsing/conversion path rather than general test infrastructure."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact input that triggers the tuple return and the precise parsing branch (regex vs. dateparser vs. custom helper) cannot be determined without the source or a traceback with line numbers.",
+   "alternatives": [
+    "A helper function used by unified_timestamp (e.g. a date parsing utility) was changed to return a tuple, and unified_timestamp was not updated to handle it.",
+    "The code unpacks a match/parse result into a tuple and then mistakenly calls .timetuple() on that tuple instead of on a datetime constructed from it.",
+    "A third-party parser (dateparser) returns a non-datetime object for one of the formats, and the code assumes datetime unconditionally."
+   ],
+   "unverified": [
+    "Which specific test input first triggers the tuple return.",
+    "The exact line in unified_timestamp calling .timetuple().",
+    "Whether the reference fix wraps the parse result in a datetime or adds a type check."
+   ]
+  },
+  "confidence": 0.7
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 972,
+  "completion_tokens": 560,
+  "total_tokens": 1532,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 972,
+    "completion_tokens": 560,
+    "latency_s": 3.38,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 3.4,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:41:15",
+ "bug_report": "# Failing test report: youtube-dl bug #5\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps` -> FAILED (exit code 1, 2.43s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:293\n    def test_unified_timestamps(self):\n        self.assertEqual(unified_timestamp('December 21, 2010'), 1292889600)\n        self.assertEqual(unified_timestamp('8/7/2009'), 1247011200)\n        self.assertEqual(unified_timestamp('Dec 14, 2012'), 1355443200)\n        self.assertEqual(unified_timestamp('2012/10/11 01:56:38 +0000'), 1349920598)\n        self.assertEqual(unified_timestamp('1968 12 10'), -33436800)\n        self.assertEqual(unified_timestamp('1968-12-10'), -33436800)\n        self.assertEqual(unified_timestamp('28/01/2014 21:00:00 +0100'), 1390939200)\n        self.assertEqual(\n            unified_timestamp('11/26/2014 11:30:00 AM PST', day_first=False),\n            1417001400)\n        self.assertEqual(\n            unified_timestamp('2/2/2015 6:47:40 PM', day_first=False),\n            1422902860)\n        self.assertEqual(unified_timestamp('Feb 14th 2016 5:45PM'), 1455471900)\n        self.assertEqual(unified_timestamp('25-09-2014'), 1411603200)\n        self.assertEqual(unified_timestamp('27.02.2016 17:30'), 1456594200)\n        self.assertEqual(unified_timestamp('UNKNOWN DATE FORMAT'), None)\n        self.assertEqual(unified_timestamp('May 16, 2016 11:15 PM'), 1463440500)\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_unified_timestamps`\n\n```\n  if error_code is not 0:\n======================================================================\nERROR: test_unified_timestamps (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nAttributeError: 'tuple' object has no attribute 'timetuple'\n\n----------------------------------------------------------------------\nRan 1 test in 0.026s\n\nFAILED (errors=1)\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

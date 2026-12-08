@@ -1,0 +1,17 @@
+{
+  "case_id": "tqdm-1",
+  "project": "tqdm",
+  "bug_id": 1,
+  "repo_url": "https://github.com/tqdm/tqdm",
+  "buggy_commit": "8cc777fe8401a05d07f2c97e65d15e4460feab88",
+  "fixed_commit": "c0dcf39b046d1b4ff6de14ac99ad9a1b10487512",
+  "test_files": [
+    "tqdm/tests/tests_contrib.py"
+  ],
+  "test_cmds": [
+    "python -m pytest tqdm/tests/tests_contrib.py::test_enumerate"
+  ],
+  "python_version": "3.8",
+  "source_python_version": "3.6.9",
+  "benchmark": "BugsInPy"
+}

@@ -1,0 +1,83 @@
+{
+ "case_id": "thefuck-1",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/pip_unknown_command.py",
+   "function": "get_new_command",
+   "line_range": "15-16"
+  },
+  "failure_mechanism": "get_new_command extracts the broken command name from pip's error output using the regex r'ERROR: unknown command \"([a-z]+)\"', which only matches lowercase letters. The failing case's broken command is 'un+install', which contains a '+' character, so the regex does not match and re.findall returns an empty list; indexing [0] then raises IndexError. The regex needs to allow non-letter characters (e.g. [^\\\"]+ or \\S+) so that commands like 'un+install' are captured.",
+  "evidence": [
+   {
+    "evidence_id": "report:traceback",
+    "claim": "The IndexError occurs at thefuck/rules/pip_unknown_command.py:15 on the re.findall(...)[0] expression, showing the regex matched nothing."
+   },
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test parametrizes script 'pip un+install thefuck' with output 'ERROR: unknown command \"un+install\" - maybe you meant \"uninstall\"', so the broken command contains a '+'."
+   },
+   {
+    "evidence_id": "report:output",
+    "claim": "Only the 'un+install' case fails while the 'pip instatl' case passes, consistent with the regex matching plain lowercase words but not words containing '+'."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact fixed regex is not shown; the diagnosis is inferred from the traceback and the differing test cases.",
+   "alternatives": [
+    "The regex might also need to handle other punctuation or uppercase characters beyond '+'.",
+    "The fix could instead parse the suggested command rather than the broken one."
+   ],
+   "unverified": [
+    "The full current contents of pip_unknown_command.py beyond the shown line.",
+    "Whether the reference fix changes only the regex or also the extraction logic."
+   ]
+  },
+  "confidence": 0.95
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1105,
+  "completion_tokens": 431,
+  "total_tokens": 1536,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1105,
+    "completion_tokens": 431,
+    "latency_s": 2.48,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.5,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:24:48",
+ "bug_report": "# Failing test report: thefuck bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command` -> FAILED (exit code 1, 1.94s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_pip_unknown_command.py:35\ndef test_get_new_command(script, new_cmd, pip_unknown_cmd):\n    assert get_new_command(Command(script,\n                                   pip_unknown_cmd)) == new_cmd\n```\n\n## Output of `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-1\nplugins: mock-3.1.0\ncollected 2 items\n\ntests\\rules\\test_pip_unknown_command.py F.                               [100%]\n\n================================== FAILURES ===================================\n_ test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck] _\n\nscript = 'pip un+install thefuck', new_cmd = 'pip uninstall thefuck'\npip_unknown_cmd = 'ERROR: unknown command \"un+install\" - maybe you meant \"uninstall\"'\n\n    @pytest.mark.parametrize('script, broken, suggested, new_cmd', [\n        ('pip un+install thefuck', 'un+install', 'uninstall', 'pip uninstall thefuck'),\n        ('pip instatl', 'instatl', 'install', 'pip install')])\n    def test_get_new_command(script, new_cmd, pip_unknown_cmd):\n>       assert get_new_command(Command(script,\n                                       pip_unknown_cmd)) == new_cmd\n\ntests\\rules\\test_pip_unknown_command.py:36: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncommand = Command(script=pip un+install thefuck, output=ERROR: unknown command \"un+install\" - maybe you meant \"uninstall\")\n\n    def get_new_command(command):\n>       broken_cmd = re.findall(r'ERROR: unknown command \\\"([a-z]+)\\\"',\n                                command.output)[0]\nE       IndexError: list index out of range\n\nthefuck\\rules\\pip_unknown_command.py:15: IndexError\n=========================== short test summary info ===========================\nFAILED tests/rules/test_pip_unknown_command.py::test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck]\n========================= 1 failed, 1 passed in 0.31s =========================\n```\n",
+ "attempts": 1
+}

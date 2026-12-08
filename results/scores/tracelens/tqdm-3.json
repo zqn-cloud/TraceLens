@@ -1,0 +1,44 @@
+{
+ "case_id": "tqdm-3",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "tqdm/_tqdm.py",
+  "candidate_function": "__len__",
+  "candidate_range": [
+   950,
+   954
+  ],
+  "gold_files": [
+   "tqdm/_tqdm.py"
+  ],
+  "gold_functions": [
+   "__bool__",
+   "__nonzero__"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation: bool(t) on a generator-backed tqdm falls back to __len__ because no __bool__ is defined, and __len__ returns None when total is None, causing Python's TypeError. It gives a clear causal chain from missing __bool__ and __len__ returning None to the observed failure.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited evidence directly supports the mechanism: source inspection shows total can be None and __len__ can return None; find_symbol confirms no __bool__; the probe and test run reproduce the exact TypeError; the failing test source confirms the generator case.",
+ "uncertainty": 2,
+ "uncertainty_reason": "Uncertainty names what remains unknown, specifically whether the intended fix should be adding __bool__, changing __len__, or changing __init__ total handling, and lists plausible alternative fixes.",
+ "groundedness": 1.0,
+ "total_citations": 6,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 3,
+ "llm_calls": 7,
+ "total_tokens": 31004,
+ "prompt_tokens": 27009,
+ "completion_tokens": 3995,
+ "tool_calls": 6,
+ "test_runs": 1,
+ "duration_s": 22.4
+}

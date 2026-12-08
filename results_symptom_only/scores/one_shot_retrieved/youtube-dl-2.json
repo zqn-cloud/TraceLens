@@ -1,0 +1,38 @@
+{
+ "case_id": "youtube-dl-2",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "youtube_dl/extractor/common.py",
+  "candidate_function": "_parse_mpd_formats",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/extractor/common.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation as deduplicating or merging DASH representations by representation id, and clearly explains the causal chain: two formats share id 318597, the parser collapses them into one, so the expected 7 formats become 6. This matches the reference fix, which stops reusing/updating an existing format with the same id and appends each representation separately.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The cited repo_map item exists and confirms the relevant source and test data files are present in the snapshot, but it is only indirectly related because it does not show the actual code path or the duplicate-id content in float_duration.mpd.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly states what was not observed (the actual _parse_mpd_formats source and float_duration.mpd contents), and provides plausible alternatives such as audio-only representation handling, float duration parsing, or bandwidth/width parsing issues.",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 10,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 4560,
+ "prompt_tokens": 4104,
+ "completion_tokens": 456,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.4
+}

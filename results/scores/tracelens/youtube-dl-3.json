@@ -1,0 +1,43 @@
+{
+ "case_id": "youtube-dl-3",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "unescapeHTML",
+  "candidate_range": [
+   593,
+   599
+  ],
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "unescapeHTML"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis correctly identifies the faulty regex operation (greedy match from first '&' to next ';') and explains the causal chain: for '&a&quot;' it captures 'a&quot;', which _htmlentity_transform cannot resolve, so the original text is returned unchanged.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited items exist and directly support the location and mechanism: source definition, inspect_file output, runtime probes showing the exact over-capture and _htmlentity_transform behavior, re.findall demonstration, and the failing test assertion.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names unresolved details, such as the exact intended replacement pattern and whether HTML5 semicolon-less entities need handling, and offers plausible alternatives.",
+ "groundedness": 1.0,
+ "total_citations": 6,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 3,
+ "llm_calls": 7,
+ "total_tokens": 42360,
+ "prompt_tokens": 37766,
+ "completion_tokens": 4594,
+ "tool_calls": 4,
+ "test_runs": 1,
+ "duration_s": 28.7
+}

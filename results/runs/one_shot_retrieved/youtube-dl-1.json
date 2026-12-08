@@ -1,0 +1,103 @@
+{
+ "case_id": "youtube-dl-1",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/utils.py",
+   "function": "match_str",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The test expects match_str('is_live', {'is_live': False}) to return False, but it returns True. This indicates that match_str's handling of a bare key (no operator) treats the presence of the key as sufficient, or evaluates the value's truthiness incorrectly for boolean False. The likely defect is that the bare-key branch checks only whether the key exists in the dict (or uses a check that doesn't distinguish False from a truthy value), so a present-but-False value is treated as a match. The reference fix presumably makes bare-key matching require the value to be truthy (and handle None/absent as non-matching), which is consistent with the surrounding assertions for None, {}, and '!is_live'.",
+  "evidence": [
+   {
+    "evidence_id": "E2",
+    "claim": "The failing assertion is at line 1076: assertFalse(match_str('is_live', {'is_live': False})) — the test expects a bare key with a False value to not match, but the implementation returns True."
+   },
+   {
+    "evidence_id": "E2",
+    "claim": "Adjacent assertions (lines 1075-1082) show the intended semantics: bare key matches only truthy values; None, absent, and False should not match, and '!is_live' should invert that."
+   },
+   {
+    "evidence_id": "E1",
+    "claim": "The repository contains youtube_dl/utils.py (implied by the package layout), where match_str is defined; the test imports match_str from youtube_dl.utils."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact implementation of match_str was not provided, so the precise faulty line/branch is inferred from the test semantics rather than observed.",
+   "alternatives": [
+    "match_str may parse the bare key into a comparison that defaults to 'exists' rather than 'truthy', so any present key matches.",
+    "The bug could be in a helper that coerces values (e.g., treating False as a valid non-empty value) rather than in match_str's key branch itself."
+   ],
+   "unverified": [
+    "The actual source of match_str in youtube_dl/utils.py was not shown.",
+    "Whether other assertions in test_match_str also fail (only the first failure is reported)."
+   ]
+  },
+  "confidence": 0.7
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".github/ISSUE_TEMPLATE.md\n.github/ISSUE_TEMPLATE_tmpl.md\n.github/PULL_REQUEST_TEMPLATE.md\n.gitignore\n.travis.yml\nAUTHORS\nbin/youtube-dl\nChangeLog\nCONTRIBUTING.md\ndevscripts/bash-completion.in\ndevscripts/bash-completion.py\ndevscripts/buildserver.py\ndevscripts/check-porn.py\ndevscripts/create-github-release.py\ndevscripts/fish-completion.in\ndevscripts/fish-completion.py\ndevscripts/generate_aes_testdata.py\ndevscripts/gh-pages/add-version.py\ndevscripts/gh-pages/generate-download.py\ndevscripts/gh-pages/sign-versions.py\ndevscripts/gh-pages/update-copyright.py\ndevscripts/gh-pages/update-feed.py\ndevscripts/gh-pages/update-sites.py\ndevscripts/install_jython.sh\ndevscripts/lazy_load_template.py\ndevscripts/make_contributing.py\ndevscripts/make_issue_template.py\ndevscripts/make_lazy_extractors.py\ndevscripts/make_readme.py\ndevscripts/make_supportedsites.py\ndevscripts/posix-locale.sh\ndevscripts/prepare_manpage.py\ndevscripts/release.sh\ndevscripts/run_tests.sh\ndevscripts/show-downloads-statistics.py\ndevscripts/SizeOfImage.patch\ndevscripts/SizeOfImage_w.patch\ndevscripts/wine-py2exe.sh\ndevscripts/zsh-completion.in\ndevscripts/zsh-completion.py\ndocs/.gitignore\ndocs/conf.py\ndocs/index.rst\ndocs/Makefile\ndocs/module_guide.rst\ndocs/supportedsites.md\nLICENSE\nMakefile\nMANIFEST.in\nREADME.md\nsetup.cfg\nsetup.py\ntest/__init__.py\ntest/helper.py\ntest/parameters.json\ntest/swftests/.gitignore\ntest/swftests/ArrayAccess.as\ntest/swftests/ClassCall.as\ntest/swftests/ClassConstruction.as\ntest/swftests/ConstantInt.as\ntest/swftests/ConstArrayAccess.as\ntest/swftests/DictCall.as\ntest/swftests/EqualsOperator.as\ntest/swftests/LocalVars.as\ntest/swftests/MemberAssignment.as\ntest/swftests/NeOperator.as\ntest/swftests/PrivateCall.as\ntest/swftests/PrivateVoidCall.as\ntest/swftests/StaticAssignment.as\ntest/swftests/StaticRetrieval.as\ntest/swftests/StringBasics.as\ntest/swftests/StringCharCodeAt.as\ntest/swftests/StringConversion.as\ntest/test_aes.py\ntest/test_age_restriction.py\ntest/test_all_urls.py\ntest/test_cache.py\ntest/test_compat.py\ntest/test_download.py\ntest/test_downloader_http.py\ntest/test_execution.py\ntest/test_http.py\ntest/test_InfoExtractor.py\ntest/test_iqiyi_sdk_interpreter.py\ntest/test_jsinterp.py\ntest/test_netrc.py\ntest/test_options.py\ntest/test_postprocessors.py\ntest/test_socks.py\ntest/test_subtitles.py\ntest/test_swfinterp.py\ntest/test_unicode_literals.py\ntest/test_update.py\ntest/test_utils.py\ntest/test_verbose_output.py\ntest/test_write_annotations.py\ntest/test_youtube_chapters.py\ntest/test_youtube_lists.py\ntest/test_youtube_signature.py\ntest/test_YoutubeDL.py\ntest/testcert.pem\ntest/testdata/f4m/custom_base_url.f4m\ntest/testdata/m3u8/pluzz_francetv_11507.m3u8\ntest/testdata/m3u8/teamcoco_11995.m3u8\ntest/testdata/m3u8/toggle_mobile_12211.m3u8\ntest/testdata/m3u8/twitch_vod.m3u8\ntest/testdata/m3u8/vidio.m3u8\ntest/testdata/mpd/float_duration.mpd\ntest/testdata/mpd/urls_only.mpd\ntest/testdata/xspf/foo_xspf.xspf\ntest/versions.json\ntox.ini\nyoutube-dl.plugin.zsh\nyoutube_dl/__init__.py\nyoutube_dl/__main__.py\nyoutube_dl/aes.py\nyoutube_dl/cache.py\nyoutube_dl/compat.py\nyoutube_dl/downloader/__init__.py\nyoutube_dl/downloader/common.py\nyoutube_dl/downloader/dash.py\nyoutube_dl/downloader/external.py\nyoutube_dl/downloader/f4m.py\nyoutube_dl/downloader/fragment.py\nyoutube_dl/downloader/hls.py\nyoutube_dl/downloader/http.py\nyoutube_dl/downloader/ism.py\nyoutube_dl/downloader/rtmp.py\nyoutube_dl/downloader/rtsp.py\nyoutube_dl/extractor/__init__.py\nyoutube_dl/extractor/abc.py\nyoutube_dl/extractor/abcnews.py\nyoutube_dl/extractor/abcotvs.py\nyoutube_dl/extractor/academicearth.py\nyoutube_dl/extractor/acast.py\nyoutube_dl/extractor/addanime.py\nyoutube_dl/extractor/adn.py\nyoutube_dl/extractor/adobepass.py\nyoutube_dl/extractor/adobetv.py\nyoutube_dl/extractor/adultswim.py\nyoutube_dl/extractor/aenetworks.py\nyoutube_dl/extractor/afreecatv.py\nyoutube_dl/extractor/airmozilla.py\nyoutube_dl/extractor/aliexpress.py\nyoutube_dl/extractor/aljazeera.py\nyoutube_dl/extractor/allocine.py\nyoutube_dl/extractor/alphaporno.py\nyoutube_dl/extractor/amcnetworks.py\nyoutube_dl/extractor/americastestkitchen.py\nyoutube_dl/extractor/amp.py\nyoutube_dl/extractor/animeondemand.py\nyoutube_dl/extractor/anitube.py\nyoutube_dl/extractor/anvato.py\nyoutube_dl/extractor/anysex.py\nyoutube_dl/extractor/aol.py\nyoutube_dl/extractor/aparat.py\nyoutube_dl/extractor/appleconnect.py\nyoutube_dl/extractor/appletrailers.py\nyoutube_dl/extractor/archiveorg.py\nyoutube_dl/extractor/ard.py\nyoutube_dl/extractor/arkena.py\nyoutube_dl/extractor/arte.py\nyoutube_dl/extractor/asiancrush.py\nyoutube_dl/extractor/atresplayer.py\nyoutube_dl/extractor/atttechchannel.py\nyoutube_dl/extractor/atvat.py\nyoutube_dl/extractor/audimedia.py\nyoutube_dl/extractor/audioboom.py\nyoutube_dl/extractor/audiomack.py\nyoutube_dl/extractor/awaan.py\nyoutube_dl/extractor/aws.py\nyoutube_dl/extractor/azmedien.py\nyoutube_dl/extractor/baidu.py\nyoutube_dl/extractor/bambuser.py\nyoutube_dl/extractor/bandcamp.py\nyoutube_dl/extractor/bbc.py\nyoutube_dl/extractor/beampro.py\nyoutube_dl/e",
+   "ref": ""
+  },
+  {
+   "id": "E2",
+   "kind": "traceback_frame",
+   "description": "Code around traceback frame at line 1076",
+   "content": " 1036      def test_render_table(self):\n 1037          self.assertEqual(\n 1038              render_table(\n 1039                  ['a', 'bcd'],\n 1040                  [[123, 4], [9999, 51]]),\n 1041              'a    bcd\\n'\n 1042              '123  4\\n'\n 1043              '9999 51')\n 1044  \n 1045      def test_match_str(self):\n 1046          self.assertRaises(ValueError, match_str, 'xy>foobar', {})\n 1047          self.assertFalse(match_str('xy', {'x': 1200}))\n 1048          self.assertTrue(match_str('!xy', {'x': 1200}))\n 1049          self.assertTrue(match_str('x', {'x': 1200}))\n 1050          self.assertFalse(match_str('!x', {'x': 1200}))\n 1051          self.assertTrue(match_str('x', {'x': 0}))\n 1052          self.assertFalse(match_str('x>0', {'x': 0}))\n 1053          self.assertFalse(match_str('x>0', {}))\n 1054          self.assertTrue(match_str('x>?0', {}))\n 1055          self.assertTrue(match_str('x>1K', {'x': 1200}))\n 1056          self.assertFalse(match_str('x>2K', {'x': 1200}))\n 1057          self.assertTrue(match_str('x>=1200 & x < 1300', {'x': 1200}))\n 1058          self.assertFalse(match_str('x>=1100 & x < 1200', {'x': 1200}))\n 1059          self.assertFalse(match_str('y=a212', {'y': 'foobar42'}))\n 1060          self.assertTrue(match_str('y=foobar42', {'y': 'foobar42'}))\n 1061          self.assertFalse(match_str('y!=foobar42', {'y': 'foobar42'}))\n 1062          self.assertTrue(match_str('y!=foobar2', {'y': 'foobar42'}))\n 1063          self.assertFalse(match_str(\n 1064              'like_count > 100 & dislike_count <? 50 & description',\n 1065              {'like_count': 90, 'description': 'foo'}))\n 1066          self.assertTrue(match_str(\n 1067              'like_count > 100 & dislike_count <? 50 & description',\n 1068              {'like_count': 190, 'description': 'foo'}))\n 1069          self.assertFalse(match_str(\n 1070              'like_count > 100 & dislike_count <? 50 & description',\n 1071              {'like_count': 190, 'dislike_count': 60, 'description': 'foo'}))\n 1072          self.assertFalse(match_str(\n 1073              'like_count > 100 & dislike_count <? 50 & description',\n 1074              {'like_count': 190, 'dislike_count': 10}))\n 1075          self.assertTrue(match_str('is_live', {'is_live': True}))\n 1076          self.assertFalse(match_str('is_live', {'is_live': False}))\n 1077          self.assertFalse(match_str('is_live', {'is_live': None}))\n 1078          self.assertFalse(match_str('is_live', {}))\n 1079          self.assertFalse(match_str('!is_live', {'is_live': True}))\n 1080          self.assertTrue(match_str('!is_live', {'is_live': False}))\n 1081          self.assertTrue(match_str('!is_live', {'is_live': None}))\n 1082          self.assertTrue(match_str('!is_live', {}))\n 1083          self.assertTrue(match_str('title', {'title': 'abc'}))\n 1084          self.assertTrue(match_str('title', {'title': ''}))\n 1085          self.assertFalse(match_str('!title', {'title': 'abc'}))\n 1086          self.assertFalse(match_str('!title', {'title': ''}))\n 1087  \n 1088      def test_parse_dfxp_time_expr(self):\n 1089          self.assertEqual(parse_dfxp_time_expr(None), None)\n 1090          self.assertEqual(parse_dfxp_time_expr(''), None)\n 1091          self.assertEqual(parse_dfxp_time_expr('0.1'), 0.1)\n... (1327 lines total, showing 1036-1091)",
+   "ref": "D:/CUHK/Term3/IERG/Project/tracelens/benchmark/workspaces/youtube-dl-1/test/test_utils.py:1036-1091"
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 4198,
+  "completion_tokens": 516,
+  "total_tokens": 4714,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 4198,
+    "completion_tokens": 516,
+    "latency_s": 3.27,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 3.4,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "2 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 3.35,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:45",
+ "bug_report": "# Failing test report: youtube-dl bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `python -m unittest -q test.test_utils.TestUtil.test_match_str` -> FAILED (exit code 1, 3.0s)\n\n## Failing test source\n\n```python\n# test\\test_utils.py:1045\n    def test_match_str(self):\n        self.assertRaises(ValueError, match_str, 'xy>foobar', {})\n        self.assertFalse(match_str('xy', {'x': 1200}))\n        self.assertTrue(match_str('!xy', {'x': 1200}))\n        self.assertTrue(match_str('x', {'x': 1200}))\n        self.assertFalse(match_str('!x', {'x': 1200}))\n        self.assertTrue(match_str('x', {'x': 0}))\n        self.assertFalse(match_str('x>0', {'x': 0}))\n        self.assertFalse(match_str('x>0', {}))\n        self.assertTrue(match_str('x>?0', {}))\n        self.assertTrue(match_str('x>1K', {'x': 1200}))\n        self.assertFalse(match_str('x>2K', {'x': 1200}))\n        self.assertTrue(match_str('x>=1200 & x < 1300', {'x': 1200}))\n        self.assertFalse(match_str('x>=1100 & x < 1200', {'x': 1200}))\n        self.assertFalse(match_str('y=a212', {'y': 'foobar42'}))\n        self.assertTrue(match_str('y=foobar42', {'y': 'foobar42'}))\n        self.assertFalse(match_str('y!=foobar42', {'y': 'foobar42'}))\n        self.assertTrue(match_str('y!=foobar2', {'y': 'foobar42'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 90, 'description': 'foo'}))\n        self.assertTrue(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'description': 'foo'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'dislike_count': 60, 'description': 'foo'}))\n        self.assertFalse(match_str(\n            'like_count > 100 & dislike_count <? 50 & description',\n            {'like_count': 190, 'dislike_count': 10}))\n        self.assertTrue(match_str('is_live', {'is_live': True}))\n        self.assertFalse(match_str('is_live', {'is_live': False}))\n        self.assertFalse(match_str('is_live', {'is_live': None}))\n        self.assertFalse(match_str('is_live', {}))\n        self.assertFalse(match_str('!is_live', {'is_live': True}))\n        self.assertTrue(match_str('!is_live', {'is_live': False}))\n        self.assertTrue(match_str('!is_live', {'is_live': None}))\n        self.assertTrue(match_str('!is_live', {}))\n        self.assertTrue(match_str('title', {'title': 'abc'}))\n        self.assertTrue(match_str('title', {'title': ''}))\n        self.assertFalse(match_str('!title', {'title': 'abc'}))\n        self.assertFalse(match_str('!title', {'title': ''}))\n```\n\n## Output of `python -m unittest -q test.test_utils.TestUtil.test_match_str`\n\n```\nD:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with a literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\youtube-dl-1\\test\\test_utils.py\", line 1076, in test_match_str\n    self.assertFalse(match_str('is_live', {'is_live': False}))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (failures=1)\n```\n",
+ "attempts": 1
+}

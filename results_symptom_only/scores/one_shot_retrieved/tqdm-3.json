@@ -1,0 +1,41 @@
+{
+ "case_id": "tqdm-3",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 2,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "tqdm/_tqdm.py",
+  "candidate_function": "__init__",
+  "candidate_range": null,
+  "gold_files": [
+   "tqdm/_tqdm.py"
+  ],
+  "gold_functions": [
+   "__bool__",
+   "__nonzero__"
+  ]
+ },
+ "mechanism": 0,
+ "mechanism_reason": "The diagnosis incorrectly places the fault in __init__ and claims total=None is used as an integer during construction. The actual failure is from bool(t) falling back to __len__, which returns total (None), causing the TypeError. The reference fix adds __bool__, not a constructor guard.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The cited test source exists and is relevant to the failing test and expected behavior, but it does not support the claimed __init__ fault location or constructor mechanism. The repo map is only indirect evidence of where the code lives.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names specific unknowns (exact source lines, which call fails, whether fix adds explicit TypeError) and lists plausible alternatives, including failure in __bool__/__len__ and disable-path effects.",
+ "groundedness": 1.0,
+ "total_citations": 2,
+ "invalid_citations": [],
+ "total": 6,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2884,
+ "prompt_tokens": 2390,
+ "completion_tokens": 494,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.9
+}

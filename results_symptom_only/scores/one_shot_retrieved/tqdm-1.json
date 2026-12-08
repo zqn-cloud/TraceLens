@@ -1,0 +1,40 @@
+{
+ "case_id": "tqdm-1",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "tqdm/contrib/__init__.py",
+  "candidate_function": "tenumerate",
+  "candidate_range": null,
+  "gold_files": [
+   "tqdm/contrib/__init__.py"
+  ],
+  "gold_functions": [
+   "tenumerate"
+  ]
+ },
+ "mechanism": 2,
+ "mechanism_reason": "The diagnosis identifies the general fault area (mishandling of the second positional start argument in tenumerate) and links it to the leaked tqdm instance/OSError, but it does not state the precise faulty operation: start is passed to tqdm_class as its second positional argument instead of being passed to enumerate.",
+ "evidence_relevance": 3,
+ "evidence_reason": "The cited test source directly shows the failing call tenumerate(a, 42, file=our_file) and the assertion, which supports the stated mechanism and location.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names specific unknowns (exact source line, whether the leaked instance is a direct consequence, whether the reference fix changes the signature) and offers plausible alternatives such as mis-forwarding of start or the TypeError originating in a helper.",
+ "groundedness": 1.0,
+ "total_citations": 2,
+ "invalid_citations": [],
+ "total": 10,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2814,
+ "prompt_tokens": 2347,
+ "completion_tokens": 467,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.6
+}

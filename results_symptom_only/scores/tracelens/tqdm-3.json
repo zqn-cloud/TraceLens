@@ -1,0 +1,44 @@
+{
+ "case_id": "tqdm-3",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "tqdm/_tqdm.py",
+  "candidate_function": "__len__",
+  "candidate_range": [
+   950,
+   954
+  ],
+  "gold_files": [
+   "tqdm/_tqdm.py"
+  ],
+  "gold_functions": [
+   "__bool__",
+   "__nonzero__"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis states the faulty operation (missing __bool__, so bool() falls back to __len__) and the causal chain: __len__ returns None for generator iterables because total is None and there is no shape/__len__, causing Python to raise TypeError. This matches the observed symptom.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited items exist and directly support the stated mechanism: the test source shows bool() on generators, probe runs confirm total=None and no __bool__, inspect shows __len__ returning None, and symbol/code searches confirm no __bool__/__nonzero__ definition.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names the remaining unknown (whether the exact intended fix modifies __len__ or adds __bool__) and offers plausible alternatives, including adding a separate __bool__ method.",
+ "groundedness": 1.0,
+ "total_citations": 6,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 4,
+ "llm_calls": 10,
+ "total_tokens": 50538,
+ "prompt_tokens": 45440,
+ "completion_tokens": 5098,
+ "tool_calls": 8,
+ "test_runs": 1,
+ "duration_s": 27.2
+}

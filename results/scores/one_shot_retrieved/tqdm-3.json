@@ -1,0 +1,41 @@
+{
+ "case_id": "tqdm-3",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "tqdm/_tqdm.py",
+  "candidate_function": "__bool__",
+  "candidate_range": null,
+  "gold_files": [
+   "tqdm/_tqdm.py"
+  ],
+  "gold_functions": [
+   "__bool__",
+   "__nonzero__"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis states the faulty operation (boolean conversion path via __bool__/__len__/total handling returning None for a generator with total None) and the causal chain to the TypeError: bool(t) tries to interpret the None length as an integer, producing 'NoneType' object cannot be interpreted as an integer.",
+ "evidence_relevance": 3,
+ "evidence_reason": "The cited test source directly supports the mechanism: it shows the expectation that bool(tqdm(generator)) must be truthy and that the failing call is bool(t) inside get_bool_for_tqdm, matching the reported TypeError context.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names what remains unknown (exact source lines and whether the bug is in __bool__ or __len__) and lists plausible alternatives such as __len__ returning None or a length helper returning None.",
+ "groundedness": 1.0,
+ "total_citations": 2,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 3416,
+ "prompt_tokens": 2969,
+ "completion_tokens": 447,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.7
+}

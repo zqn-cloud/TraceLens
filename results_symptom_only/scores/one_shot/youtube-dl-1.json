@@ -1,0 +1,40 @@
+{
+ "case_id": "youtube-dl-1",
+ "workflow": "one_shot",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 2,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "match_str",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "_match_one"
+  ]
+ },
+ "mechanism": 1,
+ "mechanism_reason": "The diagnosis vaguely names match_str and mentions boolean truthiness handling or optional comparison operators, but it does not identify the actual faulty operation: the unary ''/'!' operators use `v is not None`/`v is None`, so Boolean False is incorrectly treated as truthy for `is_live`, producing True where False is expected.",
+ "evidence_relevance": 0,
+ "evidence_reason": "All cited evidence items are explicitly marked as 'no such evidence item exists', so none of the cited items can validly support the diagnosis; the claims may be relevant in substance, but the citations themselves are invalid.",
+ "uncertainty": 2,
+ "uncertainty_reason": "It names specific unknowns (exact failing assertion and exact branch) and provides plausible alternatives such as '<?' handling, negation for None/missing values, and '>?' numeric comparison.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 5,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2002,
+ "prompt_tokens": 1324,
+ "completion_tokens": 678,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.7
+}

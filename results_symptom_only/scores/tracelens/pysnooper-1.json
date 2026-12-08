@@ -1,0 +1,44 @@
+{
+ "case_id": "pysnooper-1",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "pysnooper/tracer.py",
+  "candidate_function": "get_write_function",
+  "candidate_range": [
+   133,
+   133
+  ],
+  "gold_files": [
+   "pysnooper/pycompat.py",
+   "pysnooper/tracer.py"
+  ],
+  "gold_functions": [
+   "get_source_from_frame"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Diagnosis identifies the open() call without encoding='utf-8' as the faulty operation and explains that non-ASCII text is written in the locale encoding, then re-read as UTF-8, causing UnicodeDecodeError.",
+ "evidence_relevance": 3,
+ "evidence_reason": "Cited items all exist and directly support the diagnosis: E8 shows the open call at tracer.py:133 without encoding, E7 shows the test reopens with encoding='utf-8', and E6/E2 confirm the snoop(path) file-write path.",
+ "uncertainty": 2,
+ "uncertainty_reason": "It names unverified details (exact enclosing function, actual default locale encoding, whether the reference fix adds encoding) and offers plausible alternatives such as environment-dependent locale encoding.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 20920,
+ "prompt_tokens": 18370,
+ "completion_tokens": 2550,
+ "tool_calls": 3,
+ "test_runs": 0,
+ "duration_s": 12.8
+}

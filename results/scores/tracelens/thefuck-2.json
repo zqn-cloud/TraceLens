@@ -1,0 +1,43 @@
+{
+ "case_id": "thefuck-2",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "thefuck/utils.py",
+  "candidate_function": "get_all_executables",
+  "candidate_range": [
+   120,
+   124
+  ],
+  "gold_files": [
+   "thefuck/utils.py"
+  ],
+  "gold_functions": [
+   "get_all_executables"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation (splitting PATH on a hardcoded ':' instead of os.pathsep) and traces the causal chain: on a Windows-style PATH containing drive-letter colons and semicolon separators, split(':') breaks entries at the wrong place, so Path is called with segments like 'C' and '\\\\foo;C' rather than the expected full paths, causing the assert_has_calls failure.",
+ "evidence_relevance": 3,
+ "evidence_reason": "E6 cites the faulty line in get_all_executables, E7 and E8 reproduce the exact wrong Path calls from ':' splitting, and E4/E5 confirm that the test fixture and os.pathsep context are correctly set up, ruling out fixture issues. All cited items bear directly on the fault or its reproduction.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names what remains unknown and gives plausible alternatives (memoization/caching, fixture not taking effect) plus unverified details about the exact reference fix and other call sites.",
+ "groundedness": 1.0,
+ "total_citations": 5,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 29855,
+ "prompt_tokens": 26865,
+ "completion_tokens": 2990,
+ "tool_calls": 3,
+ "test_runs": 1,
+ "duration_s": 17.8
+}

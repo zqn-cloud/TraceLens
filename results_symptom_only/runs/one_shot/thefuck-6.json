@@ -1,0 +1,85 @@
+{
+ "case_id": "thefuck-6",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/git_branch_exists.py",
+   "function": "get_new_command",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The rule's get_new_command indexes into a list (likely the parsed branch names or the split command parts) without checking that the list is non-empty. For the third parametrized case, the parsing yields an empty list, so the index access raises IndexError: list index out of range instead of returning the expected new command. The two earlier cases pass because their inputs produce non-empty parsed lists.",
+  "evidence": [
+   {
+    "evidence_id": "report:traceback",
+    "claim": "The failure is an IndexError: list index out of range raised inside get_new_command, indicating an unchecked list index access."
+   },
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test calls get_new_command(Command(script, output)) and compares to new_command, so the rule must derive the new command from the script/output; the third parametrization triggers the empty-list path."
+   },
+   {
+    "evidence_id": "report:commands",
+    "claim": "Only the third of three parametrized cases fails (..F), showing the bug is input-dependent rather than a universal crash."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact line and which list is indexed cannot be confirmed without the rule source; the report only shows the exception type and the failing test.",
+   "alternatives": [
+    "The IndexError may come from splitting the script on whitespace and indexing a part that is absent for the third script.",
+    "The rule may parse branch names from output via a regex and index the match groups when the regex does not match."
+   ],
+   "unverified": [
+    "The contents of thefuck/rules/git_branch_exists.py",
+    "The specific parametrized values for the failing case",
+    "Whether the reference fix adds a length/None guard or changes the parsing regex"
+   ]
+  },
+  "confidence": 0.6
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 718,
+  "completion_tokens": 416,
+  "total_tokens": 1134,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 718,
+    "completion_tokens": 416,
+    "latency_s": 2.35,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.4,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:40:54",
+ "bug_report": "# Failing test report: thefuck bug #6\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `pytest tests/rules/test_git_branch_exists.py::test_get_new_command` -> FAILED (exit code 1, 2.59s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_git_branch_exists.py:40\ndef test_get_new_command(output, new_command, script, src_branch_name, branch_name):\n    assert get_new_command(Command(script, output)) == new_command\n```\n\n## Output of `pytest tests/rules/test_git_branch_exists.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-6, inifile:\nplugins: mock-3.1.0\ncollected 3 items\n\ntests\\rules\\test_git_branch_exists.py ..F                                [100%]\n\n    E       IndexError: list index out of range\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

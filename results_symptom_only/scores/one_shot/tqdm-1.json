@@ -1,0 +1,40 @@
+{
+ "case_id": "tqdm-1",
+ "workflow": "one_shot",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "tqdm/contrib/__init__.py",
+  "candidate_function": "tenumerate",
+  "candidate_range": null,
+  "gold_files": [
+   "tqdm/contrib/__init__.py"
+  ],
+  "gold_functions": [
+   "tenumerate"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis identifies the faulty operation—passing the second positional argument into the tqdm wrapper instead of forwarding it to enumerate as start—and traces the chain from that misrouting to the integer being misused/subscripted, producing the TypeError, and leaving a live tqdm instance that triggers the post-test OSError.",
+ "evidence_relevance": 0,
+ "evidence_reason": "All three cited evidence items are explicitly marked as non-existent ('no such evidence item exists'), so there are no valid cited evidence items to support the diagnosis; the associated claims are relevant in substance, but the citations themselves do not exist.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names what remains unknown (the exact line/body of tenumerate and the precise subscripting site) and offers plausible alternatives, such as the subscripting occurring in a helper or wrapper rather than directly in tenumerate.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 8,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1654,
+ "prompt_tokens": 1165,
+ "completion_tokens": 489,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.3
+}

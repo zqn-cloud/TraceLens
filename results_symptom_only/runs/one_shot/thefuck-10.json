@@ -1,0 +1,90 @@
+{
+ "case_id": "thefuck-10",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/man.py",
+   "function": "get_new_command",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The rule's get_new_command returns a list of candidate commands that includes extra 'man 3 <cmd>' and 'man 2 <cmd>' entries (and orders 'read --help' first) when the man page section is not found, whereas the expected behavior is to return only the '--help' variant (and, for the first case, 'man 3 read' before 'read --help'). The rule is emitting section-specific man suggestions unconditionally instead of gating them on whether the corresponding man section actually exists, so the returned list has more items and a different order than the reference fixed version.",
+  "evidence": [
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test asserts get_new_command(command) == new_command, i.e. exact list equality including order and length."
+   },
+   {
+    "evidence_id": "report:output",
+    "claim": "First failure: actual ['read --help', ..., 'man 2 read'] vs expected ['man 3 read', ..., 'read --help']; index 0 differs ('read --help' != 'man 3 read')."
+   },
+   {
+    "evidence_id": "report:output",
+    "claim": "Second failure: actual ['missing --help', ..., 'man 2 missing'] vs expected ['missing --help']; actual contains extra items, first extra being 'man 3 missing'."
+   },
+   {
+    "evidence_id": "report:commands",
+    "claim": "Only tests/rules/test_man.py::test_get_new_command fails, localizing the fault to the man rule's get_new_command."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The rule source was not provided, so the exact conditional logic and line numbers are inferred from the failure messages only.",
+   "alternatives": [
+    "The rule may be missing a check on whether the man section exists (e.g. via a helper that queries man), causing unconditional inclusion of 'man 3'/'man 2' suggestions.",
+    "The ordering logic may be inverted or the section list may be built in the wrong order, producing 'read --help' before 'man 3 read'.",
+    "The expected behavior may depend on platform-specific man availability, and the Windows environment could alter which sections are considered valid."
+   ],
+   "unverified": [
+    "Contents of thefuck/rules/man.py and its helper functions",
+    "Whether the rule queries man sections at runtime or uses a static list",
+    "The exact parametrized inputs and expected outputs in tests/rules/test_man.py"
+   ]
+  },
+  "confidence": 0.6
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 4,
+  "valid_citations": 4,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 798,
+  "completion_tokens": 558,
+  "total_tokens": 1356,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 798,
+    "completion_tokens": 558,
+    "latency_s": 2.62,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.6,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:40:48",
+ "bug_report": "# Failing test report: thefuck bug #10\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `pytest tests/rules/test_man.py::test_get_new_command` -> FAILED (exit code 1, 2.45s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_man.py:34\ndef test_get_new_command(command, new_command):\n    assert get_new_command(command) == new_command\n```\n\n## Output of `pytest tests/rules/test_man.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-10, inifile:\nplugins: mock-3.1.0\ncollected 8 items\n\ntests\\rules\\test_man.py FF......                                         [100%]\n\n    E       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']\n    E         At index 0 diff: 'read --help' != 'man 3 read'\n    E         Use -v to get the full diff\n    E       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']\n    E         Left contains more items, first extra item: 'man 3 missing'\n    E         Use -v to get the full diff\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

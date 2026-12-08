@@ -1,0 +1,86 @@
+{
+ "case_id": "youtube-dl-2",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "youtube_dl/extractor/common.py",
+   "function": "_parse_mpd_formats",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The test expects 7 formats for the 'float_duration' MPD case but _parse_mpd_formats returns only 6. The expected list contains two entries sharing format_id '318597' (one DASH audio, one DASH video), which the test comment explicitly ties to duplicate representation ids (issue #15111). The current snapshot's _parse_mpd_formats likely deduplicates or overwrites formats keyed by representation id, so the audio and video representations that share id '318597' collapse into a single format, yielding 6 instead of 7. The fixed version presumably preserves both representations (e.g. by not keying solely on id or by merging audio/video into distinct entries).",
+  "evidence": [
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The 'float_duration' expected list has 7 entries, including two with format_id '318597' (one acodec mp4a.40.2/vcodec none, one acodec none/vcodec avc1.42001f), and the comment references duplicate representation ids (#15111)."
+   },
+   {
+    "evidence_id": "report:output",
+    "claim": "The failure is 'AssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6', i.e. one format is missing from the parsed result."
+   },
+   {
+    "evidence_id": "report:commands",
+    "claim": "Only test_parse_mpd_formats fails, isolating the fault to MPD format parsing rather than general extractor logic."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact code path causing the missing format is inferred; no source of _parse_mpd_formats was provided, so the precise deduplication/merge logic is unverified.",
+   "alternatives": [
+    "The parser drops one of the duplicate-id representations when building a dict keyed by id.",
+    "The parser merges audio and video representations sharing an id into one combined format instead of emitting two.",
+    "A duration/float parsing issue causes one representation to be skipped entirely."
+   ],
+   "unverified": [
+    "Whether the current _parse_mpd_formats keys formats by representation id",
+    "Whether the missing entry is the audio or the video '318597' format",
+    "The exact line range of the faulty logic"
+   ]
+  },
+  "confidence": 0.7
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 2450,
+  "completion_tokens": 539,
+  "total_tokens": 2989,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 2450,
+    "completion_tokens": 539,
+    "latency_s": 2.98,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 3.0,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:41:06",
+ "bug_report": "# Failing test report: youtube-dl bug #2\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats` -> FAILED (exit code 1, 3.84s)\n\n## Failing test source\n\n```python\n# test\\test_InfoExtractor.py:492\n    def test_parse_mpd_formats(self):\n        _TEST_CASES = [\n            (\n                # https://github.com/rg3/youtube-dl/issues/13919\n                # Also tests duplicate representation ids, see\n                # https://github.com/rg3/youtube-dl/issues/15111\n                'float_duration',\n                'http://unknown/manifest.mpd',\n                [{\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'm4a',\n                    'format_id': '318597',\n                    'format_note': 'DASH audio',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'mp4a.40.2',\n                    'vcodec': 'none',\n                    'tbr': 61.587,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': '318597',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'none',\n                    'vcodec': 'avc1.42001f',\n                    'tbr': 318.597,\n                    'width': 340,\n                    'height': 192,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': '638590',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'none',\n                    'vcodec': 'avc1.42001f',\n                    'tbr': 638.59,\n                    'width': 512,\n                    'height': 288,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': '1022565',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'none',\n                    'vcodec': 'avc1.4d001f',\n                    'tbr': 1022.565,\n                    'width': 688,\n                    'height': 384,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': '2046506',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'none',\n                    'vcodec': 'avc1.4d001f',\n                    'tbr': 2046.506,\n                    'width': 1024,\n                    'height': 576,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': '3998017',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'none',\n                    'vcodec': 'avc1.640029',\n                    'tbr': 3998.017,\n                    'width': 1280,\n                    'height': 720,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': '5997485',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'none',\n                    'vcodec': 'avc1.640032',\n                    'tbr': 5997.485,\n                    'width': 1920,\n                    'height': 1080,\n                }]\n            ), (\n                # https://github.com/rg3/youtube-dl/pull/14844\n                'urls_only',\n                'http://unknown/manifest.mpd',\n                [{\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': 'h264_aac_144p_m4s',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'mp4a.40.2',\n                    'vcodec': 'avc3.42c01e',\n                    'tbr': 200,\n                    'width': 256,\n                    'height': 144,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': 'h264_aac_240p_m4s',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'mp4a.40.2',\n                    'vcodec': 'avc3.42c01e',\n                    'tbr': 400,\n                    'width': 424,\n                    'height': 240,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': 'h264_aac_360p_m4s',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'mp4a.40.2',\n                    'vcodec': 'avc3.42c01e',\n                    'tbr': 800,\n                    'width': 640,\n                    'height': 360,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': 'h264_aac_480p_m4s',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'mp4a.40.2',\n                    'vcodec': 'avc3.42c01e',\n                    'tbr': 1200,\n                    'width': 856,\n                    'height': 480,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': 'h264_aac_576p_m4s',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'mp4a.40.2',\n                    'vcodec': 'avc3.42c01e',\n                    'tbr': 1600,\n                    'width': 1024,\n                    'height': 576,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': 'h264_aac_720p_m4s',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'mp4a.40.2',\n                    'vcodec': 'avc3.42c01e',\n                    'tbr': 2400,\n                    'width': 1280,\n                    'height': 720,\n                }, {\n                    'manifest_url': 'http://unknown/manifest.mpd',\n                    'ext': 'mp4',\n                    'format_id': 'h264_aac_1080p_m4s',\n                    'format_note': 'DASH video',\n                    'protocol': 'http_dash_segments',\n                    'acodec': 'mp4a.40.2',\n                    'vcodec': 'avc3.42c01e',\n                    'tbr': 4400,\n                    'width': 1920,\n                    'height': 1080,\n                }]\n            )\n        ]\n\n        for mpd_file, mpd_url, expected_formats in _TEST_CASES:\n            with io.open('./test/testdata/mpd/%s.mpd' % mpd_file,\n                         mode='r', encoding='utf-8') as f:\n                formats = self.ie._parse_mpd_formats(\n                    compat_etree_fromstring(f.read().encode('utf-8')),\n                    mpd_url=mpd_url)\n                self.ie._sort_formats(formats)\n                expect_value(self, formats, expected_formats, None)\n```\n\n## Output of `python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats`\n\n```\n  if error_code is not 0:\n======================================================================\nFAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor)\n----------------------------------------------------------------------\nAssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None\n\n----------------------------------------------------------------------\nRan 1 test in 0.107s\n\nFAILED (failures=1)\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

@@ -1,0 +1,17 @@
+{
+  "case_id": "pysnooper-1",
+  "project": "PySnooper",
+  "bug_id": 1,
+  "repo_url": "https://github.com/cool-RR/PySnooper",
+  "buggy_commit": "e21a31162f4c54be693d8ca8260e42393b39abd3",
+  "fixed_commit": "56f22f8ffe1c6b2be4d2cf3ad1987fdb66113da2",
+  "test_files": [
+    "tests/test_chinese.py"
+  ],
+  "test_cmds": [
+    "pytest -q -s tests/test_chinese.py::test_chinese"
+  ],
+  "python_version": "3.8",
+  "source_python_version": "3.8.1",
+  "benchmark": "BugsInPy"
+}

@@ -1,0 +1,88 @@
+{
+ "case_id": "pysnooper-3",
+ "workflow": "one_shot_retrieved",
+ "diagnosis": {
+  "fault_location": {
+   "file": "pysnooper/pysnooper.py",
+   "function": "write",
+   "line_range": "26-26"
+  },
+  "failure_mechanism": "The `write` closure defined inside `snoop`'s `decorate` references `output_path`, but that name is never bound in the enclosing scope (the parameter is presumably named differently, e.g. `output` or `file`). When the tracer calls `self.write(...)` to emit the first 'Starting var' line, the closure raises `NameError: name 'output_path' is not defined`, so the decorated function never completes and the test fails before any output is written.",
+  "evidence": [
+   {
+    "evidence_id": "E1",
+    "claim": "The repository contains pysnooper/pysnooper.py and pysnooper/tracer.py, the two files implicated by the traceback."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The actual source of pysnooper.py was not provided, so the exact parameter name and closure structure are inferred from the traceback rather than observed.",
+   "alternatives": [
+    "The `write` function is defined at module level rather than as a closure, so `output_path` is a free global that was never set.",
+    "The parameter is named `output_path` but is shadowed/renamed in an outer scope, causing the closure to miss it."
+   ],
+   "unverified": [
+    "The exact parameter name of `snoop`/`decorate` in the current snapshot.",
+    "Whether other tests relying on file output fail for the same reason."
+   ]
+  },
+  "confidence": 0.85
+ },
+ "evidence": [
+  {
+   "id": "E1",
+   "kind": "repo_map",
+   "description": "Source files in the repository snapshot",
+   "content": ".gitignore\n.pytest_cache/.gitignore\n.pytest_cache/CACHEDIR.TAG\n.pytest_cache/README.md\n.pytest_cache/v/cache/lastfailed\n.pytest_cache/v/cache/nodeids\n.pytest_cache/v/cache/stepwise\n.travis.yml\nLICENSE\nmake_release.sh\nmisc/IDE files/PySnooper.wpr\npysnooper/__init__.py\npysnooper/pycompat.py\npysnooper/pysnooper.py\npysnooper/tracer.py\npysnooper/utils.py\nREADME.md\nrequirements.txt\nsetup.py\ntest_requirements.txt\ntests/__init__.py\ntests/test_pysnooper.py\ntests/utils.py",
+   "ref": ""
+  }
+ ],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 1,
+  "valid_citations": 1,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1308,
+  "completion_tokens": 347,
+  "total_tokens": 1655,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1308,
+    "completion_tokens": 347,
+    "latency_s": 2.08,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.1,
+ "steps": [
+  {
+   "node": "retrieve_evidence",
+   "t": 0.0,
+   "summary": "1 evidence items retrieved"
+  },
+  {
+   "node": "write_report",
+   "t": 2.09,
+   "summary": "one model call on report + evidence"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:25:27",
+ "bug_report": "# Failing test report: PySnooper bug #3\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest -q -s tests/test_pysnooper.py::test_file_output` -> FAILED (exit code 1, 1.72s)\n\n## Failing test source\n\n```python\n# tests\\test_pysnooper.py:174\ndef test_file_output():\n\n    with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:\n        path = folder / 'foo.log'\n        @pysnooper.snoop(str(path))\n        def my_function(foo):\n            x = 7\n            y = 8\n            return y + x\n        result = my_function('baba')\n        assert result == 15\n        output = path.open().read()\n        assert_output(\n            output,\n            (\n                VariableEntry('foo', value_regex=\"u?'baba'\"),\n                CallEntry(),\n                LineEntry('x = 7'),\n                VariableEntry('x', '7'),\n                LineEntry('y = 8'),\n                VariableEntry('y', '8'),\n                LineEntry('return y + x'),\n                ReturnEntry('return y + x'),\n            )\n        )\n```\n\n## Output of `pytest -q -s tests/test_pysnooper.py::test_file_output`\n\n```\nF\n================================== FAILURES ===================================\n______________________________ test_file_output _______________________________\n\n    def test_file_output():\n    \n        with temp_file_tools.create_temp_folder(prefix='pysnooper') as folder:\n            path = folder / 'foo.log'\n            @pysnooper.snoop(str(path))\n            def my_function(foo):\n                x = 7\n                y = 8\n                return y + x\n>           result = my_function('baba')\n\ntests\\test_pysnooper.py:183: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n<decorator-gen-2>:2: in my_function\n    ???\npysnooper\\pysnooper.py:72: in decorate\n    return function(*args, **kwargs)\ntests\\test_pysnooper.py:178: in my_function\n    @pysnooper.snoop(str(path))\npysnooper\\tracer.py:173: in trace\n    self.write('{indent}{newish_string}{name} = {value_repr}'.format(\npysnooper\\tracer.py:114: in write\n    self._write(s)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ns = \"Starting var:.. foo = 'baba'\\n\"\n\n    def write(s):\n>       with open(output_path, 'a') as output_file:\nE       NameError: name 'output_path' is not defined\n\npysnooper\\pysnooper.py:26: NameError\n=========================== short test summary info ===========================\nFAILED tests/test_pysnooper.py::test_file_output - NameError: name 'output_pa...\n1 failed in 0.45s\n```\n",
+ "attempts": 1
+}

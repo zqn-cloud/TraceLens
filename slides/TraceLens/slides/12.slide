@@ -1,0 +1,28 @@
+<Slide style={{width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif'}}>
+    <Box style={{position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8'}} />
+    <Box style={{height: '84px', justifyContent: 'flex-end', paddingBottom: 8}}>
+        <Text style={{fontSize: 34, color: '#0E3F8C', lineHeight: 1.2, fontWeight: 'bold'}}>Walkthrough: youtube-dl bug 1</Text>
+    </Box>
+    <Box style={{height: '1px', background: '#D6DCE5'}} />
+    <Box style={{height: '576px', paddingTop: 20, paddingBottom: 16, gap: 20}}>
+        <Box style={{flexDirection: 'row', gap: 20, height: '328px'}}>
+            <Table style={{width: '100%', height: '100%'}} defaultTextStyle={{ fontSize: 15, textAlign: 'left', color: '#1A2230' }} defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }} cells={ [[{ text: 'Round', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }, { text: 'Tool calls and what they returned', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }, { text: 'Hypotheses after the round', textStyle: { bold: 'True', color: '#FFFFFF', fontSize: '17' }, cellStyle: { background: { color: '#0E3F8C' } } }], [{ text: 'Start', textStyle: { fontSize: '17', textAlign: 'center', bold: 'True', color: '#1E4FA8' } }, { text: 'Initial retrieval: repository map, the failing test source and the code around the stack frame', textStyle: { fontSize: '17', textAlign: 'left' } }, { text: 'Four hypotheses: presence check in match_str (H1), boolean special-casing (H2), operator mis-parsing (H3), the test is wrong (H4)', textStyle: { fontSize: '17', textAlign: 'left' } }], [{ text: '1', textStyle: { fontSize: '17', textAlign: 'center', bold: 'True', color: '#1E4FA8' } }, { text: 'find_symbol locates match_str; run_tests reproduces the assertion', textStyle: { fontSize: '17', textAlign: 'left' } }, { text: 'H4 contradicted: the test fails exactly as reported', textStyle: { fontSize: '17', textAlign: 'left' } }], [{ text: '2', textStyle: { fontSize: '17', textAlign: 'center', bold: 'True', color: '#1E4FA8' } }, { text: 'inspect_file reads match_str, which only delegates; a probe shows False and 0 match but None does not', textStyle: { fontSize: '17', textAlign: 'left' } }, { text: 'H2 supported after the first reading of the probe, H1 contradicted', textStyle: { fontSize: '17', textAlign: 'left' } }], [{ text: '3', textStyle: { fontSize: '17', textAlign: 'center', bold: 'True', color: '#1E4FA8' } }, { text: 'find_symbol and search_code look for boolean handling and find none', textStyle: { fontSize: '17', textAlign: 'left' } }, { text: 'H2 contradicted: there is no special-casing in the code', textStyle: { fontSize: '17', textAlign: 'left' } }], [{ text: '4', textStyle: { fontSize: '17', textAlign: 'center', bold: 'True', color: '#1E4FA8' } }, { text: 'inspect_file reads _match_one and its unary-operator table; a second probe confirms presence semantics', textStyle: { fontSize: '17', textAlign: 'left' } }, { text: 'H1 supported, all others contradicted; the loop stops', textStyle: { fontSize: '17', textAlign: 'left' } }], [{ text: 'Report', textStyle: { fontSize: '17', textAlign: 'center', bold: 'True', color: '#0E3F8C' }, cellStyle: { background: { color: '#E8EFF8' } } }, { text: 'Location utils.py::_match_one, confidence 0.9, five citations', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#0E3F8C' }, cellStyle: { background: { color: '#E8EFF8' } } }, { text: 'Judge: location 3/3, mechanism 3/3, evidence 3/3', textStyle: { fontSize: '17', textAlign: 'left', bold: 'True', color: '#0E3F8C' }, cellStyle: { background: { color: '#E8EFF8' } } }]] } />
+        </Box>
+        <Box style={{flexDirection: 'row', gap: 20, height: '200px'}}>
+                    <Box style={{gap: 14, flex: 1}}>
+                        <Text style={{fontSize: 21, color: '#0E3F8C', lineHeight: 1.45, fontWeight: 'bold'}}>What to look at</Text>
+                        <Text style={{fontSize: 17, color: '#1A2230', lineHeight: 1.4}}>The agent first blamed the calling function named on the stack. The probe in round 2 contradicted that, and the source read in round 4 moved the fault one level deeper, to the table that maps a bare field name to a presence check. Its judgement of H1 wobbled between rounds 2 and 4; the trace records each change.</Text>
+                    </Box>
+            
+                    <Box style={{gap: 14, flex: 1}}>
+                        <Text style={{fontSize: 21, color: '#0E3F8C', lineHeight: 1.45, fontWeight: 'bold'}}>Cost of this investigation</Text>
+                        <Text style={{fontSize: 17, color: '#1A2230', lineHeight: 1.4}}>Four rounds, eight tool calls (one test run, two probes), six model calls, about 33,000 tokens and 23 seconds.</Text>
+                    </Box>
+            
+        </Box>
+    </Box>
+    <Box style={{height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
+        <Text style={{fontSize: 14, color: '#4A5568', lineHeight: 1.45}}>TraceLens · IERG 5050</Text>
+        <Text style={{fontSize: 14, color: '#1E4FA8', lineHeight: 1.45}}>12</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,41 @@
+{
+ "case_id": "thefuck-6",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": true,
+  "candidate_file": "thefuck/rules/git_branch_exists.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": [
+   16,
+   17
+  ],
+  "gold_files": [
+   "thefuck/rules/git_branch_exists.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Diagnosis pinpoints the regex [^']* failing to match apostrophe-containing branch names, causing re.findall to return an empty list and [0] to raise IndexError, matching the observed symptom.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited items directly support the mechanism: inspect_file shows the defective regex, run_python reproduces the empty-list failure and confirms greedy capture works, and inspect_file of the test shows the apostrophe-containing fixture output.",
+ "uncertainty": 2,
+ "uncertainty_reason": "It explicitly names the unverified need for shell escaping of the extracted branch name and offers the plausible alternative that fixing the regex alone may be insufficient.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 22863,
+ "prompt_tokens": 20460,
+ "completion_tokens": 2403,
+ "tool_calls": 3,
+ "test_runs": 0,
+ "duration_s": 11.8
+}

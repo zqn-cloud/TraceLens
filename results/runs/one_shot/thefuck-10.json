@@ -1,0 +1,89 @@
+{
+ "case_id": "thefuck-10",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/man.py",
+   "function": "get_new_command",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The rule's get_new_command builds the candidate list in the wrong order and/or fails to short-circuit when the man page is missing. For `man read` it returns ['read --help', ..., 'man 2 read'] instead of ['man 3 read', 'man 2 read', 'read --help'], indicating the --help fallback is prepended rather than appended (or the section-swap commands are appended after it). For `man missing` with stderr 'No manual entry for missing', it returns extra 'man 3 missing'/'man 2 missing' entries instead of only ['missing --help'], indicating the missing-manual-entry branch does not return early and still emits section-swap suggestions. The section-swap cases (man 2/3, -s2/-s3, -s 2/-s 3) pass, so the section-parsing logic itself is correct; only the ordering/early-return logic around the --help fallback is wrong.",
+  "evidence": [
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test expects `man read` -> ['man 3 read', 'man 2 read', 'read --help'] and `man missing` (stderr 'No manual entry for missing') -> ['missing --help'], establishing the required ordering and early-return behavior."
+   },
+   {
+    "evidence_id": "report:traceback",
+    "claim": "For command0 the actual result is ['read --help', ..., 'man 2 read'], showing the --help suggestion is first instead of last."
+   },
+   {
+    "evidence_id": "report:traceback",
+    "claim": "For command1 the actual result contains extra items including 'man 3 missing', showing the missing-entry case still emits section-swap suggestions instead of returning only the --help fallback."
+   },
+   {
+    "evidence_id": "report:traceback",
+    "claim": "The six section-swap parametrizations pass, so section parsing and swapping logic is intact; the defect is confined to ordering/early-return around the --help fallback."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The rule source is not provided, so the exact lines and whether the bug is ordering, missing early return, or both cannot be pinpointed; only the observable output shape is known.",
+   "alternatives": [
+    "The --help suggestion is inserted at index 0 rather than appended.",
+    "The missing-manual-entry check is absent or checks the wrong stderr text, so section swaps are still generated.",
+    "Both ordering and early-return defects exist together."
+   ],
+   "unverified": [
+    "Actual contents of thefuck/rules/man.py",
+    "Whether the missing-entry detection uses stderr matching at all",
+    "Exact line numbers of the faulty logic"
+   ]
+  },
+  "confidence": 0.75
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 4,
+  "valid_citations": 4,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1316,
+  "completion_tokens": 616,
+  "total_tokens": 1932,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1316,
+    "completion_tokens": 616,
+    "latency_s": 3.58,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 3.6,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:24:52",
+ "bug_report": "# Failing test report: thefuck bug #10\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest tests/rules/test_man.py::test_get_new_command` -> FAILED (exit code 1, 2.45s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_man.py:34\ndef test_get_new_command(command, new_command):\n    assert get_new_command(command) == new_command\n```\n\n## Output of `pytest tests/rules/test_man.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-10, inifile:\nplugins: mock-3.1.0\ncollected 8 items\n\ntests\\rules\\test_man.py FF......                                         [100%]\n\n================================== FAILURES ===================================\n_________________ test_get_new_command[command0-new_command0] _________________\n\ncommand = Command(script=man read, stdout=, stderr=)\nnew_command = ['man 3 read', 'man 2 read', 'read --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']\nE         At index 0 diff: 'read --help' != 'man 3 read'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n_________________ test_get_new_command[command1-new_command1] _________________\n\ncommand = Command(script=man missing, stdout=, stderr=No manual entry for missing\n)\nnew_command = ['missing --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']\nE         Left contains more items, first extra item: 'man 3 missing'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n===================== 2 failed, 6 passed in 0.23 seconds ======================\n```\n",
+ "attempts": 1
+}

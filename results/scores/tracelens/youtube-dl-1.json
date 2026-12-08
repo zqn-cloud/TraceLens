@@ -1,0 +1,43 @@
+{
+ "case_id": "youtube-dl-1",
+ "workflow": "tracelens",
+ "report_mode": "full",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "_match_one",
+  "candidate_range": [
+   2576,
+   2588
+  ],
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "_match_one"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Correctly identifies the faulty UNARY_OPERATORS entry ('': lambda v: v is not None) and explains the causal chain: a present False value is not None, so bare 'is_live' returns True, producing the failing assertion.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited evidence exists and directly supports the diagnosis: the failing test output, the inspected unary operator code, and probe results confirming bare-field behavior.",
+ "uncertainty": 2,
+ "uncertainty_reason": "Names the remaining uncertainty about whether the intended fix is truthiness-based or boolean-specific, and gives a plausible alternative interpretation of the intended semantics.",
+ "groundedness": 1.0,
+ "total_citations": 6,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 5,
+ "llm_calls": 11,
+ "total_tokens": 55534,
+ "prompt_tokens": 50076,
+ "completion_tokens": 5458,
+ "tool_calls": 8,
+ "test_runs": 1,
+ "duration_s": 38.1
+}

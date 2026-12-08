@@ -1,0 +1,17 @@
+{
+  "case_id": "youtube-dl-1",
+  "project": "youtube-dl",
+  "bug_id": 1,
+  "repo_url": "https://github.com/ytdl-org/youtube-dl",
+  "buggy_commit": "99036a1298089068dcf80c0985bfcc3f8c24f281",
+  "fixed_commit": "1cc47c667419e0eadc0a6989256ab7b276852adf",
+  "test_files": [
+    "test/test_utils.py"
+  ],
+  "test_cmds": [
+    "python -m unittest -q test.test_utils.TestUtil.test_match_str"
+  ],
+  "python_version": "3.8",
+  "source_python_version": "3.7.0",
+  "benchmark": "BugsInPy"
+}

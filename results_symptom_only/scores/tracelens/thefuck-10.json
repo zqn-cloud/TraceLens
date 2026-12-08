@@ -1,0 +1,43 @@
+{
+ "case_id": "thefuck-10",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": true,
+  "candidate_file": "thefuck/rules/man.py",
+  "candidate_function": "get_new_command",
+  "candidate_range": [
+   9,
+   27
+  ],
+  "gold_files": [
+   "thefuck/rules/man.py"
+  ],
+  "gold_functions": [
+   "get_new_command"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis correctly identifies the faulty operation: get_new_command returns 'last_arg --help' first and unconditionally adds 'man 3/2' candidates without checking stderr for missing man pages. It links this directly to the observed failures: wrong index for 'read --help' and extra 'man 3 missing' entries.",
+ "evidence_relevance": 3,
+ "evidence_reason": "All cited evidence directly supports the diagnosis: E3 shows the current code ordering and missing existence check, E4 shows the test expectations for ordering and the missing-page case, and E5 confirms the exact test failures.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names unresolved details, such as whether the reference fix checks stderr text or uses another existence mechanism, and offers a plausible alternative approach for suppressing section candidates.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 2,
+ "llm_calls": 5,
+ "total_tokens": 16746,
+ "prompt_tokens": 14268,
+ "completion_tokens": 2478,
+ "tool_calls": 3,
+ "test_runs": 1,
+ "duration_s": 14.9
+}

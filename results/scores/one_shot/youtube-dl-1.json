@@ -1,0 +1,40 @@
+{
+ "case_id": "youtube-dl-1",
+ "workflow": "one_shot",
+ "report_mode": "full",
+ "location": {
+  "score": 2,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "youtube_dl/utils.py",
+  "candidate_function": "match_str",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/utils.py"
+  ],
+  "gold_functions": [
+   "_match_one"
+  ]
+ },
+ "mechanism": 0,
+ "mechanism_reason": "The diagnosis gets the root cause backwards: the original unary operator was `lambda v: v is not None`, so `match_str('is_live', {'is_live': False})` returned True. The reference fix special-cases booleans, making `False` not match a bare key. The diagnosis instead claims truthiness makes it return False and that the test expects key-presence, which is opposite the observed failure.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The cited traceback, test source, and command run exist and are relevant to the match_str test failure, but the diagnosis misreads the expected semantics and they do not support its stated truthiness/presence mechanism; the command-run item is only indirectly relevant.",
+ "uncertainty": 2,
+ "uncertainty_reason": "It names missing implementation details and offers a plausible alternative about boolean special-casing, which is close to the actual fix.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 6,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1983,
+ "prompt_tokens": 1456,
+ "completion_tokens": 527,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.1
+}

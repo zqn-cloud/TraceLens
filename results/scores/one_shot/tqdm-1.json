@@ -1,0 +1,43 @@
+{
+ "case_id": "tqdm-1",
+ "workflow": "one_shot",
+ "report_mode": "full",
+ "location": {
+  "score": 0,
+  "file_match": false,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "tqdm/std.py",
+  "candidate_function": "format_meter",
+  "candidate_range": [
+   423,
+   423
+  ],
+  "gold_files": [
+   "tqdm/contrib/__init__.py"
+  ],
+  "gold_functions": [
+   "tenumerate"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis states the faulty operation (tenumerate passes start=42 as the tqdm desc/prefix) and traces the causal chain through tqdm __init__/format_meter to the TypeError and the teardown instance leak.",
+ "evidence_relevance": 0,
+ "evidence_reason": "All cited evidence items are marked as non-existent (report:traceback, report:test_source, report:output), so none of the cited items provide valid support.",
+ "uncertainty": 2,
+ "uncertainty_reason": "It names specific unknowns (contrib source, tqdm.__init__ signature, whether the intended fix is in std.py or contrib) and lists plausible alternatives such as passing start to enumerate or coercing prefix to str.",
+ "groundedness": 1.0,
+ "total_citations": 4,
+ "invalid_citations": [],
+ "total": 5,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 3600,
+ "prompt_tokens": 2914,
+ "completion_tokens": 686,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.2
+}

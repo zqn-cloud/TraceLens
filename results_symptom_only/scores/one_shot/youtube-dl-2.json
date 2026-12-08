@@ -1,0 +1,38 @@
+{
+ "case_id": "youtube-dl-2",
+ "workflow": "one_shot",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "youtube_dl/extractor/common.py",
+  "candidate_function": "_parse_mpd_formats",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/extractor/common.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 3,
+ "mechanism_reason": "Correctly identifies that duplicate representation ID '318597' should produce two formats but the current parser collapses them, reducing 7 to 6; this matches the reference fix's removal of the merge-by-format_id logic.",
+ "evidence_relevance": 3,
+ "evidence_reason": "The cited test source, failure output, and command scope all directly support the duplicate-id parsing fault: expected 7 formats, observed 6, and failure isolated to _parse_mpd_formats.",
+ "uncertainty": 2,
+ "uncertainty_reason": "Names remaining unknowns (exact code path, which duplicate entry is lost) and offers plausible alternatives including merge vs drop vs duration parsing issue.",
+ "groundedness": 1.0,
+ "total_citations": 3,
+ "invalid_citations": [],
+ "total": 11,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2989,
+ "prompt_tokens": 2450,
+ "completion_tokens": 539,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 3.0
+}

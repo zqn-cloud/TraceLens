@@ -1,0 +1,26 @@
+{
+  "case_id": "thefuck-10",
+  "buggy_results": [
+    {
+      "cmd": "pytest tests/rules/test_man.py::test_get_new_command",
+      "returncode": 1,
+      "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-10, inifile:\nplugins: mock-3.1.0\ncollected 8 items\n\ntests\\rules\\test_man.py FF......                                         [100%]\n\n================================== FAILURES ===================================\n_________________ test_get_new_command[command0-new_command0] _________________\n\ncommand = Command(script=man read, stdout=, stderr=)\nnew_command = ['man 3 read', 'man 2 read', 'read --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['read --help... 'man 2 read'] == ['man 3 read',...'read --help']\nE         At index 0 diff: 'read --help' != 'man 3 read'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n_________________ test_get_new_command[command1-new_command1] _________________\n\ncommand = Command(script=man missing, stdout=, stderr=No manual entry for missing\n)\nnew_command = ['missing --help']\n\n    @pytest.mark.parametrize('command, new_command', [\n        (Command('man read'), ['man 3 read', 'man 2 read', 'read --help']),\n        (Command('man missing', stderr=\"No manual entry for missing\\n\"), ['missing --help']),\n        (Command('man 2 read'), 'man 3 read'),\n        (Command('man 3 read'), 'man 2 read'),\n        (Command('man -s2 read'), 'man -s3 read'),\n        (Command('man -s3 read'), 'man -s2 read'),\n        (Command('man -s 2 read'), 'man -s 3 read'),\n        (Command('man -s 3 read'), 'man -s 2 read')])\n    def test_get_new_command(command, new_command):\n>       assert get_new_command(command) == new_command\nE       AssertionError: assert ['missing --h...an 2 missing'] == ['missing --help']\nE         Left contains more items, first extra item: 'man 3 missing'\nE         Use -v to get the full diff\n\ntests\\rules\\test_man.py:35: AssertionError\n===================== 2 failed, 6 passed in 0.23 seconds ======================\n",
+      "stderr": "",
+      "duration_s": 2.45,
+      "timed_out": false,
+      "passed": false
+    }
+  ],
+  "fixed_results": [
+    {
+      "cmd": "pytest tests/rules/test_man.py::test_get_new_command",
+      "returncode": 0,
+      "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-3.10.1, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-10-fixed, inifile:\nplugins: mock-3.1.0\ncollected 8 items\n\ntests\\rules\\test_man.py ........                                         [100%]\n\n========================== 8 passed in 0.07 seconds ===========================\n",
+      "stderr": "",
+      "duration_s": 2.14,
+      "timed_out": false,
+      "passed": true
+    }
+  ],
+  "reproduced": true
+}

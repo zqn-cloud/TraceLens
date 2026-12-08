@@ -1,0 +1,83 @@
+{
+ "case_id": "thefuck-2",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/utils.py",
+   "function": "get_all_executables",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "get_all_executables() splits the PATH environment variable on the wrong separator (or uses os.pathsep incorrectly) so that on Windows-style input 'C:\\\\foo;C:\\\\bar;...' it does not split on ';'. The observed Path() calls are 'C', '\\\\foo;C', '\\\\bar;C', '\\\\baz;C', '\\\\foo\\\\bar', which indicates the string is being split on ':' (the drive-letter colon) rather than on the platform path separator ';'. The test's os_environ_pathsep fixture sets the PATH separator to ';', but the implementation ignores it and hardcodes ':' (or uses os.pathsep from the host rather than the patched value), so the expected calls call('C:\\\\foo'), call('C:\\\\bar'), etc. are never made.",
+  "evidence": [
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test patches thefuck.utils.Path and asserts get_all_executables() calls Path(p) for each entry obtained by splitting PATH on the parametrized pathsep (';' for the Windows case)."
+   },
+   {
+    "evidence_id": "report:traceback",
+    "claim": "The actual Path calls are call('C'), call('\\\\foo;C'), call('\\\\bar;C'), call('\\\\baz;C'), call('\\\\foo\\\\bar'), showing the PATH string was split on ':' (the drive colon) instead of ';'."
+   },
+   {
+    "evidence_id": "report:output",
+    "claim": "The ':'-separated parametrization passes while the ';'-separated one fails, consistent with the implementation hardcoding ':' as the separator."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The exact source of get_all_executables is not shown; the diagnosis is inferred from the mock call list and the parametrized pass/fail pattern.",
+   "alternatives": [
+    "The implementation may use os.pathsep but the os_environ_pathsep fixture fails to patch it on this platform, so os.pathsep remains ':' on the test host.",
+    "The implementation may split on os.sep or another constant rather than the PATH separator."
+   ],
+   "unverified": [
+    "Whether get_all_executables uses os.pathsep, a hardcoded ':', or another separator.",
+    "Whether the os_environ_pathsep fixture actually patches os.pathsep in the module under test."
+   ]
+  },
+  "confidence": 0.8
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 1745,
+  "completion_tokens": 546,
+  "total_tokens": 2291,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 1745,
+    "completion_tokens": 546,
+    "latency_s": 3.44,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 3.4,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:24:55",
+ "bug_report": "# Failing test report: thefuck bug #2\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run, the source of the failing test, and the captured output.\n\n## Commands run\n\n- `pytest tests/test_utils.py::test_get_all_executables_pathsep` -> FAILED (exit code 1, 2.4s)\n\n## Failing test source\n\n```python\n# tests\\test_utils.py:91\ndef test_get_all_executables_pathsep(path, pathsep):\n    with patch('thefuck.utils.Path') as Path_mock:\n        get_all_executables()\n        Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\n```\n\n## Output of `pytest tests/test_utils.py::test_get_all_executables_pathsep`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-2\nplugins: mock-3.1.0\ncollected 2 items\n\ntests\\test_utils.py .F                                                   [100%]\n\n================================== FAILURES ===================================\n_ test_get_all_executables_pathsep[C:\\\\\\\\foo;C:\\\\\\\\bar;C:\\\\\\\\baz;C:\\\\\\\\foo\\\\\\\\bar-;] _\n\npath = 'C:\\\\\\\\foo;C:\\\\\\\\bar;C:\\\\\\\\baz;C:\\\\\\\\foo\\\\\\\\bar', pathsep = ';'\n\n    @pytest.mark.usefixtures('no_memoize', 'os_environ_pathsep')\n    @pytest.mark.parametrize('path, pathsep', [\n        ('/foo:/bar:/baz:/foo/bar', ':'),\n        (r'C:\\\\foo;C:\\\\bar;C:\\\\baz;C:\\\\foo\\\\bar', ';')])\n    def test_get_all_executables_pathsep(path, pathsep):\n        with patch('thefuck.utils.Path') as Path_mock:\n            get_all_executables()\n>           Path_mock.assert_has_calls([call(p) for p in path.split(pathsep)], True)\n\ntests\\test_utils.py:94: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <MagicMock name='Path' id='2340210100448'>\ncalls = [call('C:\\\\\\\\foo'), call('C:\\\\\\\\bar'), call('C:\\\\\\\\baz'), call('C:\\\\\\\\foo\\\\\\\\bar')]\nany_order = True\n\n    def assert_has_calls(self, calls, any_order=False):\n        \"\"\"assert the mock has been called with the specified calls.\n        The `mock_calls` list is checked for the calls.\n    \n        If `any_order` is False (the default) then the calls must be\n        sequential. There can be extra calls before or after the\n        specified calls.\n    \n        If `any_order` is True then the calls can be in any order, but\n        they must all appear in `mock_calls`.\"\"\"\n        expected = [self._call_matcher(c) for c in calls]\n        cause = next((e for e in expected if isinstance(e, Exception)), None)\n        all_calls = _CallList(self._call_matcher(c) for c in self.mock_calls)\n        if not any_order:\n            if expected not in all_calls:\n                if cause is None:\n                    problem = 'Calls not found.'\n                else:\n                    problem = ('Error processing expected calls.\\n'\n                               'Errors: {}').format(\n                                   [e if isinstance(e, Exception) else None\n                                    for e in expected])\n                raise AssertionError(\n                    f'{problem}\\n'\n                    f'Expected: {_CallList(calls)}'\n                    f'{self._calls_repr(prefix=\"Actual\").rstrip(\".\")}'\n                ) from cause\n            return\n    \n        all_calls = list(all_calls)\n    \n        not_found = []\n        for kall in expected:\n            try:\n                all_calls.remove(kall)\n            except ValueError:\n                not_found.append(kall)\n        if not_found:\n>           raise AssertionError(\n                '%r does not contain all of %r in its call list, '\n                'found %r instead' % (self._mock_name or 'mock',\n                                      tuple(not_found), all_calls)\n            ) from cause\nE           AssertionError: 'Path' does not contain all of (call('C:\\\\\\\\foo'), call('C:\\\\\\\\bar'), call('C:\\\\\\\\baz'), call('C:\\\\\\\\foo\\\\\\\\bar')) in its call list, found [call('C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\foo;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\bar;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\baz;C'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__(), call('\\\\\\\\foo\\\\\\\\bar'), call().iterdir(), call().iterdir().__len__(), call().iterdir().__iter__(), call().iterdir().__len__()] instead\n\n..\\..\\venvs\\thefuck-2\\lib\\site-packages\\mock\\mock.py:967: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_utils.py::test_get_all_executables_pathsep[C:\\\\\\\\foo;C:\\\\\\\\bar;C:\\\\\\\\baz;C:\\\\\\\\foo\\\\\\\\bar-;]\n========================= 1 failed, 1 passed in 0.47s =========================\n```\n",
+ "attempts": 1
+}

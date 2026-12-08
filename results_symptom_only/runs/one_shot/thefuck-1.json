@@ -1,0 +1,86 @@
+{
+ "case_id": "thefuck-1",
+ "workflow": "one_shot",
+ "diagnosis": {
+  "fault_location": {
+   "file": "thefuck/rules/pip_unknown_command.py",
+   "function": "get_new_command",
+   "line_range": "unknown"
+  },
+  "failure_mechanism": "The rule's get_new_command parses the pip error output to extract the unknown subcommand and then builds a replacement command. For the parametrized case 'pip un+install thefuck' (expected 'pip uninstall thefuck'), the parsing/indexing logic fails to locate the expected token and indexes into an empty or too-short list, raising IndexError: list index out of range. The other parametrization passes, indicating the failure is specific to how the unknown-command token is extracted from the error message for this input.",
+  "evidence": [
+   {
+    "evidence_id": "report:traceback",
+    "claim": "The failure is an IndexError: list index out of range raised during the test, not an assertion mismatch, so the rule code indexes a list that is empty/too short before returning a command."
+   },
+   {
+    "evidence_id": "report:test_source",
+    "claim": "The test calls get_new_command(Command(script, pip_unknown_cmd)) and compares to new_cmd, so the fault lies in the rule's get_new_command (or helpers it calls), not in the test harness."
+   },
+   {
+    "evidence_id": "report:output",
+    "claim": "Only the parametrization 'pip un+install thefuck' -> 'pip uninstall thefuck' fails while the other passes, localizing the bug to parsing of that specific script/error combination."
+   }
+  ],
+  "uncertainty": {
+   "summary": "The rule source and the pip_unknown_cmd fixture contents were not provided, so the exact indexing expression and the exact error text being parsed are inferred rather than observed.",
+   "alternatives": [
+    "The rule splits the error output on a delimiter that is absent for this input, yielding a one-element list that is then indexed at position 1.",
+    "The rule uses a regex that fails to match 'un+install' and then indexes the empty match groups list.",
+    "The fixture's error message format differs from what the rule expects (e.g., missing 'ERROR: unknown command' line), causing an empty parse result."
+   ],
+   "unverified": [
+    "The exact line in pip_unknown_command.py performing the failing index operation.",
+    "The contents of the pip_unknown_cmd fixture for the failing parametrization.",
+    "Whether the reference fix changed parsing logic or only the test data."
+   ]
+  },
+  "confidence": 0.6
+ },
+ "evidence": [],
+ "hypotheses": [],
+ "hypothesis_log": [],
+ "tool_calls": [],
+ "audit": {
+  "total_citations": 3,
+  "valid_citations": 3,
+  "invalid_citations": [],
+  "groundedness": 1.0,
+  "attempts": 1
+ },
+ "usage": {
+  "llm_calls": 1,
+  "prompt_tokens": 774,
+  "completion_tokens": 530,
+  "total_tokens": 1304,
+  "records": [
+   {
+    "node": "write_report",
+    "model": "deepseek-flash",
+    "prompt_tokens": 774,
+    "completion_tokens": 530,
+    "latency_s": 2.72,
+    "ok": true
+   }
+  ]
+ },
+ "limits": {
+  "max_rounds": 1,
+  "max_tool_calls": 0
+ },
+ "stop_reason": "single model call",
+ "duration_s": 2.7,
+ "steps": [
+  {
+   "node": "write_report",
+   "t": 0.0,
+   "summary": "one model call on the failure report"
+  }
+ ],
+ "model": "deepseek-flash",
+ "judge_model": "deepseek-v4-pro",
+ "timestamp": "2026-12-08T20:40:45",
+ "bug_report": "# Failing test report: thefuck bug #1\n\nA regression test that passes on the reference fixed version fails on the current snapshot.\nThe information below is everything that is known about the failure: the commands that\nwere run and the source of the failing test. Stack frames were not captured, so the\noutput contains only the failure message.\n\n## Commands run\n\n- `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command` -> FAILED (exit code 1, 1.94s)\n\n## Failing test source\n\n```python\n# tests\\rules\\test_pip_unknown_command.py:35\ndef test_get_new_command(script, new_cmd, pip_unknown_cmd):\n    assert get_new_command(Command(script,\n                                   pip_unknown_cmd)) == new_cmd\n```\n\n## Output of `pytest tests/rules/test_pip_unknown_command.py::test_get_new_command`\n\n```\n============================= test session starts =============================\nplatform win32 -- Python 3.8.20, pytest-5.4.2, py-1.11.0, pluggy-0.13.1\nrootdir: D:\\CUHK\\Term3\\IERG\\Project\\tracelens\\benchmark\\workspaces\\thefuck-1\nplugins: mock-3.1.0\ncollected 2 items\n\ntests\\rules\\test_pip_unknown_command.py F.                               [100%]\n\n    E       IndexError: list index out of range\nFAILED tests/rules/test_pip_unknown_command.py::test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck]\n========================= 1 failed, 1 passed in 0.31s =========================\n```",
+ "attempts": 1,
+ "report_mode": "symptom_only"
+}

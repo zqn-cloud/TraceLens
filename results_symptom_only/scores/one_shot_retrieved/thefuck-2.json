@@ -1,0 +1,40 @@
+{
+ "case_id": "thefuck-2",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": true,
+  "line_match": false,
+  "candidate_file": "thefuck/utils.py",
+  "candidate_function": "get_all_executables",
+  "candidate_range": null,
+  "gold_files": [
+   "thefuck/utils.py"
+  ],
+  "gold_functions": [
+   "get_all_executables"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis states the faulty operation—splitting PATH on ':' instead of os.pathsep—and explains the causal chain: on Windows the ';'-separated PATH gets split on ':', so entries like C:\\foo break into fragments, Path is called with wrong arguments, and the mock assertion fails.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The cited repo_map exists and confirms the relevant source/test files are present, but it only indirectly supports the diagnosis; it does not show the actual split implementation or the failing assertion.",
+ "uncertainty": 2,
+ "uncertainty_reason": "",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 10,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2977,
+ "prompt_tokens": 2525,
+ "completion_tokens": 452,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.5
+}

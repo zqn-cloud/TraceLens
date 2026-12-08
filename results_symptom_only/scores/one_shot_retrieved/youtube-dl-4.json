@@ -1,0 +1,38 @@
+{
+ "case_id": "youtube-dl-4",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "youtube_dl/jsinterp.py",
+  "candidate_function": "JSInterpreter._parse_expression",
+  "candidate_range": null,
+  "gold_files": [
+   "youtube_dl/jsinterp.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis correctly identifies that the parser does not accept no-argument calls such as x(), and explains the causal chain: evaluating z() calls y(3), whose body x() + a requires parsing x(), which fails and aborts with 'Unsupported JS expression'. This matches the reference fix allowing empty args.",
+ "evidence_relevance": 1,
+ "evidence_reason": "The only cited evidence is a repository file-list/repo_map. It does not show the relevant jsinterp.py source or test content and does not directly support the fault location or mechanism, so it is at best indirectly related and mostly unrelated to the defect.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis explicitly names what remains unknown (exact parsing branch/line, actual jsinterp.py contents) and lists plausible alternatives such as handling only standalone calls, function-name resolution errors, or a regex requiring at least one argument.",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 9,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 2766,
+ "prompt_tokens": 2384,
+ "completion_tokens": 382,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.7
+}

@@ -1,0 +1,40 @@
+{
+ "case_id": "pysnooper-3",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 2,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "pysnooper/pysnooper.py",
+  "candidate_function": "snoop",
+  "candidate_range": null,
+  "gold_files": [
+   "pysnooper/pysnooper.py"
+  ],
+  "gold_functions": [
+   "get_write_function"
+  ]
+ },
+ "mechanism": 2,
+ "mechanism_reason": "Identifies the undefined name output_path as the faulty operation, but the causal chain is partly inaccurate: it says the decorator raises NameError at decoration time, whereas the bug is in the write helper and triggers when the file write is attempted.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The only cited evidence is a repository file listing. It confirms pysnooper/pysnooper.py exists, but it does not show the faulty line or directly support the stated mechanism.",
+ "uncertainty": 2,
+ "uncertainty_reason": "States what remains unknown (exact line/function) and offers plausible alternatives such as tracer.py or utils.py, plus explicitly unverified points.",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 8,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1327,
+ "prompt_tokens": 945,
+ "completion_tokens": 382,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 2.7
+}

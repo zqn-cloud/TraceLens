@@ -1,0 +1,41 @@
+{
+ "case_id": "pysnooper-1",
+ "workflow": "one_shot_retrieved",
+ "report_mode": "full",
+ "location": {
+  "score": 2,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "pysnooper/tracer.py",
+  "candidate_function": "",
+  "candidate_range": null,
+  "gold_files": [
+   "pysnooper/pycompat.py",
+   "pysnooper/tracer.py"
+  ],
+  "gold_functions": [
+   "get_source_from_frame"
+  ]
+ },
+ "mechanism": 3,
+ "mechanism_reason": "The diagnosis correctly identifies the faulty operation: the tracer writes the log without explicitly using UTF-8, so Windows uses a locale codec for non-ASCII characters. It also traces the causal chain: non-UTF-8 bytes are written to the log, then the test reads the file with encoding='utf-8', causing UnicodeDecodeError at byte 0xb0.",
+ "evidence_relevance": 2,
+ "evidence_reason": "The cited repo map confirms that pysnooper/tracer.py and tests/test_chinese.py exist, which indirectly supports the fault location, but it does not show the relevant open() call or encoded bytes, so it only indirectly relates to the mechanism.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names what remains unknown (exact line where file is opened) and offers plausible alternatives such as binary mode, an explicit non-UTF-8 encoding, or the issue originating in utils.py.",
+ "groundedness": 1.0,
+ "total_citations": 1,
+ "invalid_citations": [],
+ "total": 9,
+ "max_total": 11,
+ "stop_reason": "single model call",
+ "rounds": 0,
+ "llm_calls": 1,
+ "total_tokens": 1836,
+ "prompt_tokens": 1496,
+ "completion_tokens": 340,
+ "tool_calls": 0,
+ "test_runs": 0,
+ "duration_s": 1.9
+}

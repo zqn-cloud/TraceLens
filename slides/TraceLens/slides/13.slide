@@ -1,0 +1,26 @@
+<Slide style={{width: '1280px', height: '720px', padding: '0 40px', background: '#FFFFFF', fontFamily: 'Segoe UI, Arial, sans-serif'}}>
+    <Box style={{position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8'}} />
+    <Box style={{height: '84px', justifyContent: 'flex-end', paddingBottom: 8}}>
+        <Text style={{fontSize: 34, color: '#0E3F8C', lineHeight: 1.2, fontWeight: 'bold'}}>When TraceLens is wrong</Text>
+    </Box>
+    <Box style={{height: '1px', background: '#D6DCE5'}} />
+    <Box style={{height: '576px', paddingTop: 20, paddingBottom: 16, gap: 20}}>
+        <Box style={{flexDirection: 'row', gap: 20, height: '400px'}}>
+            <Box style={{flex: 1, padding: '16px 20px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+            <Text style={{fontSize: 23, color: '#D9534F', lineHeight: 1.25, fontWeight: 'bold'}}>What happened on youtube-dl-2</Text>
+            <Text style={{fontSize: 17, color: '#1A2230', lineHeight: 1.45}}>Symptom: one audio format is missing from the seven formats the test expects. TraceLens located the fault correctly in _parse_mpd_formats and its probes even showed the same format_id on a video and on an audio representation. But it explained the symptom with the wrong mechanism: it assumed the audio format was dropped by a guard or a swallowed exception, while the reference fix shows it was overwritten, because the old code merges formats that share an id. Judge score: mechanism 0 of 3, total 7 of 11.</Text>
+            </Box>
+            <Box style={{flex: 1, padding: '16px 20px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, gap: 8}}>
+            <Text style={{fontSize: 23, color: '#0E3F8C', lineHeight: 1.25, fontWeight: 'bold'}}>Why we still count this as the desired behaviour</Text>
+            <Text style={{fontSize: 17, color: '#1A2230', lineHeight: 1.45}}>The diagnosis was wrong, and the agent's own evidence contradicted it. What matters for our purpose is what the report did next: it gave the diagnosis a confidence of 0.55, stated that the code path that discards the format was never observed, and listed alternatives that include the right family of causes. A wrong answer that announces itself as unverified is safer than a confident one. It also shows the limits: the agent does not always reason correctly about the evidence it has collected.</Text>
+            </Box>
+        </Box>
+        <Box style={{padding: '0 24px', background: '#E8EFF8', borderRadius: 8, flexDirection: 'row', alignItems: 'center'}}>
+            <Text style={{fontSize: 19, color: '#0E3F8C', lineHeight: 1.4}}>Grounded citations guarantee that a claim refers to something real. They do not guarantee that the claim drawn from it is correct; that is why the report carries a confidence score and an explicit list of what was not verified.</Text>
+        </Box>
+    </Box>
+    <Box style={{height: '32px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
+        <Text style={{fontSize: 14, color: '#4A5568', lineHeight: 1.45}}>TraceLens · IERG 5050</Text>
+        <Text style={{fontSize: 14, color: '#1E4FA8', lineHeight: 1.45}}>13</Text>
+    </Box>
+</Slide>

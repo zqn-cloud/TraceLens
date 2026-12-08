@@ -1,0 +1,41 @@
+{
+ "case_id": "youtube-dl-2",
+ "workflow": "tracelens",
+ "report_mode": "symptom_only",
+ "location": {
+  "score": 3,
+  "file_match": true,
+  "function_match": false,
+  "line_match": false,
+  "candidate_file": "youtube_dl/extractor/common.py",
+  "candidate_function": "_parse_mpd_formats",
+  "candidate_range": [
+   1842,
+   1885
+  ],
+  "gold_files": [
+   "youtube_dl/extractor/common.py"
+  ],
+  "gold_functions": []
+ },
+ "mechanism": 0,
+ "mechanism_reason": "The diagnosis explicitly rejects the true cause: the old code looks up an existing format by representation_id and calls existing_format.update(f), so the second representation with id 318597 overwrites the first audio one. The audio representation is not skipped or dropped before append; it is merged/overwritten due to duplicate format_id handling.",
+ "evidence_relevance": 2,
+ "evidence_reason": "Cited evidence exists and shows the fixture has 7 representations, parser output has 6, and no audio, which supports the symptom and broad location inside _parse_mpd_formats. However, it does not inspect the actual faulty update-by-format_id block and is used to support a wrong mechanism, so it is only indirectly related to the real fault.",
+ "uncertainty": 2,
+ "uncertainty_reason": "The diagnosis names the unknown exact code path and lists plausible alternatives, including that the audio format is produced but later removed/merged, which is close to the actual cause.",
+ "groundedness": 1.0,
+ "total_citations": 7,
+ "invalid_citations": [],
+ "total": 7,
+ "max_total": 11,
+ "stop_reason": "agent converged on a supported hypothesis",
+ "rounds": 5,
+ "llm_calls": 11,
+ "total_tokens": 77096,
+ "prompt_tokens": 70740,
+ "completion_tokens": 6356,
+ "tool_calls": 10,
+ "test_runs": 1,
+ "duration_s": 42.7
+}
