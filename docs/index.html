@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TraceLens — Evidence-Grounded Root Cause Analysis with a LangGraph Agent</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
 :root{--bg:#ffffff;--fg:#14202e;--muted:#5b6877;--line:#e3e8ef;--soft:#f5f7fa;--accent:#e8552d;--accent2:#1f5eff;--ok:#1a7f37;--bad:#b42318;--warn:#b54708;--idle:#6b7785;
 --max:1080px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -91,7 +92,7 @@ select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-ra
   <h1>TraceLens: evidence-grounded root cause analysis with a LangGraph agent</h1>
   <p class="lead">Given a failing test and a buggy repository, TraceLens investigates the failure like an engineer does: it forms competing hypotheses, runs read-only inspections and probes, keeps every claim tied to a numbered piece of evidence, revises or rejects hypotheses that the evidence contradicts, and reports a diagnosis together with what it could <em>not</em> verify.</p>
   <div class="kpis" id="kpis"></div>
-  <p class="small muted" style="margin-top:14px">Team members: to be filled in · 2026-12-08 · model under test: <code>deepseek-flash</code> · judge: <code>deepseek-v4-pro</code></p>
+  <p class="small muted" style="margin-top:14px">Team: ZHAO Yuqi, ZHANG Qinan · 2026-12-09 · model under test: <code>deepseek-flash</code> · judge: <code>deepseek-v4-pro</code></p>
 </div></header>
 
 <main class="wrap">
@@ -336,7 +337,7 @@ tracelens ui</code></pre>
     </div>
     <div class="card">
       <h3>Repository</h3>
-      <p class="small" id="repo-link">Repository link: to be filled in</p>
+      <p class="small" id="repo-link">https://github.com/zqn-cloud/TraceLens</p>
       <h3>Project layout</h3>
       <p class="small" style="margin:0"><code>src/tracelens/agent/</code> LangGraph agent, prompts and retrieval · <code>src/tracelens/baselines/</code> one-shot workflows · <code>src/tracelens/eval/</code> rubric, runner, statistics · <code>src/tracelens/tools/</code> sandboxed tools · <code>src/tracelens/ui/</code> Streamlit viewer · <code>benchmark/cases/</code> the 14 cases · <code>results/</code> and <code>results_symptom_only/</code> all traces, scores, tables and figures.</p>
     </div>
