@@ -126,6 +126,8 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html, encoding="utf-8")
     live_html = ""
+    if not args.live and (OUT.parent / "live.html").exists():
+        (OUT.parent / "live.html").unlink()  # the live page is published only when a hosted demo is given
     if args.live:
         page = ROOT / "scripts" / "live_template.html"
         live_html = page.read_text(encoding="utf-8").replace("__LIVE_URL__", args.live)
