@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TraceLens — Evidence-Grounded Root Cause Analysis with a LangGraph Agent</title>
-<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
 :root{--bg:#ffffff;--fg:#14202e;--muted:#5b6877;--line:#e3e8ef;--soft:#f5f7fa;--accent:#e8552d;--accent2:#1f5eff;--ok:#1a7f37;--bad:#b42318;--warn:#b54708;--idle:#6b7785;
 --max:1080px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -84,7 +83,7 @@ select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-ra
 <nav><div class="wrap">
   <a class="brand" href="#top">TraceLens</a>
   <a href="#motivation">Motivation</a><a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#architecture">Architecture</a>
-  <a href="#implementation">Implementation</a><a href="#demo">Demo</a><a href="#evaluation">Evaluation</a><a href="#limitations">Limitations</a><a href="#reproduce">Reproduce</a>
+  <a href="#implementation">Implementation</a><a href="#demo">Demo</a><a href="live.html">Live demo</a><a href="#evaluation">Evaluation</a><a href="#limitations">Limitations</a><a href="#reproduce">Reproduce</a>
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
@@ -250,6 +249,12 @@ select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-ra
   <div class="seg" id="demo-cond" style="margin-bottom:14px"></div>
   <div class="grid3" id="demo-compare"></div>
   <p class="small muted" style="margin-top:12px">Full traces for all 14 cases and all three workflows can be explored with the Streamlit viewer in the repository (<code>tracelens ui</code>).</p>
+  <h3 style="margin-top:40px">Run it live</h3>
+  <div class="card">
+    <p>The recording above shows one finished investigation. The live demo runs the agent again while you watch: choose a bug, a report condition and one of the three workflows, and the page shows each model call, tool call and change of hypothesis as it happens, followed by the diagnosis and its citation check. A run takes about a minute.</p>
+    <p class="small muted">Six of the 14 bugs can be investigated on the demo server; the other eight need the benchmark's pinned Python 3.8 setup and are available as recordings. Each live run calls the model on the server, so the number of runs per day is limited.</p>
+    <p><a href="live.html">Open the live demo &rarr;</a></p>
+  </div>
 </section>
 
 <section id="evaluation">

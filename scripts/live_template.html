@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Live demo · TraceLens</title>
+<style>
+:root{--fg:#14202e;--muted:#5b6877;--line:#e3e8ef;--accent:#e8552d;--accent2:#1f5eff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--fg);background:#fff;display:flex;flex-direction:column}
+nav{display:flex;align-items:center;gap:18px;height:48px;padding:0 20px;border-bottom:1px solid var(--line);flex:0 0 auto}
+nav .brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav .tag{color:var(--muted);font-size:.9rem}
+nav .back{margin-left:auto;font-size:.92rem}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+.frame{flex:1 1 auto;min-height:0}
+iframe{display:block;width:100%;height:100%;border:0}
+.fallback{padding:24px;font-size:.95rem}
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="./">TraceLens</a>
+  <span class="tag">Live demo: run the agent on a real bug and watch the investigation</span>
+  <a class="back" href="./#demo">&larr; Back to the project page</a>
+</nav>
+<div class="frame">
+  <noscript><p class="fallback">The live demo needs JavaScript. <a href="__LIVE_URL__">Open it in a separate page</a>.</p></noscript>
+  <iframe id="demo" title="TraceLens live demo" src="__LIVE_URL__" allow="clipboard-write"></iframe>
+</div>
+<script>
+// If the embedded page cannot be shown, offer to open it directly.
+document.getElementById('demo').addEventListener('error', function () {
+  var p = document.createElement('p');
+  p.className = 'fallback';
+  p.innerHTML = 'The live demo could not be embedded here. <a href="__LIVE_URL__">Open it in a separate page</a>.';
+  this.replaceWith(p);
+});
+</script>
+</body>
+</html>

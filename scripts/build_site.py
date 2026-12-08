@@ -90,6 +90,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--team", default="Team members: to be filled in")
     ap.add_argument("--repo", default="Repository link: to be filled in")
+    ap.add_argument("--live", default="", help="URL of the hosted live demo, shown from live.html")
     args = ap.parse_args()
 
     data = {"conditions": {k: condition(ROOT / d) for k, d in CONDITIONS.items()}}
@@ -124,7 +125,13 @@ def main() -> None:
         html = html.replace(key, val)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html, encoding="utf-8")
-    print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB); citations {grounded}; invalid {invalid}")
+    live_html = ""
+    if args.live:
+        page = ROOT / "scripts" / "live_template.html"
+        live_html = page.read_text(encoding="utf-8").replace("__LIVE_URL__", args.live)
+        (OUT.parent / "live.html").write_text(live_html, encoding="utf-8")
+    print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB); citations {grounded}; invalid {invalid}"
+          + (f"; live page {OUT.parent / 'live.html'}" if live_html else ""))
 
 
 if __name__ == "__main__":
