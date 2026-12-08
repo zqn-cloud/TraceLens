@@ -86,9 +86,18 @@ def _site_dirs() -> list[str]:
     return [p for p in sys.path if p and Path(p).is_dir() and (p.endswith("site-packages") or p.endswith("dist-packages"))]
 
 
+def _interpreter(target: Path) -> Path | None:
+    """The interpreter of a case environment, if it exists on this platform."""
+    exe = target / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    return exe if exe.exists() else None
+
+
 def _make_venv(target: Path) -> None:
-    if (target / "pyvenv.cfg").exists():
+    if _interpreter(target) is not None and (target / "pyvenv.cfg").exists():
         return
+    if target.exists():
+        # An environment built on another platform (the bundle may have been served elsewhere) is no use here.
+        shutil.rmtree(target, ignore_errors=True)
     target.parent.mkdir(parents=True, exist_ok=True)
     r = subprocess.run([sys.executable, "-m", "venv", "--system-site-packages", "--without-pip", str(target)],
                        capture_output=True, text=True, timeout=600)
@@ -111,7 +120,7 @@ def prepare_environments() -> None:
     _make_venv(shared)
     for cid in CASES:
         link = VENVS_DIR / cid
-        if (link / "pyvenv.cfg").exists():
+        if _interpreter(link) is not None:
             continue
         try:
             os.symlink(shared, link)
@@ -181,7 +190,7 @@ def check_case(case) -> None:
                             f"not with the benchmark's {sig['type']}. This case " + PINNED)
             time.sleep(1)
     except Exception as e:  # noqa: BLE001 - one broken case must not block the others
-        st["reason"] = f"Could not be prepared in the hosted environment ({type(e).__name__})."
+        st["reason"] = f"Could not be prepared in the hosted environment ({type(e).__name__}: {str(e)[:160]})."
     st["checked"] = True
 
 
@@ -501,7 +510,8 @@ def main() -> None:
             prepare_environments()
         except Exception as e:  # noqa: BLE001
             for st in STATE.values():
-                st.update(checked=True, live=False, reason=f"The hosted environment could not be prepared ({type(e).__name__}).")
+                st.update(checked=True, live=False,
+                          reason=f"The hosted environment could not be prepared ({type(e).__name__}: {str(e)[:160]}).")
             return
         check_cases()
         recheck_candidates()

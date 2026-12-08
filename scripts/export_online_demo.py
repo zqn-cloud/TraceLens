@@ -97,6 +97,11 @@ def main() -> None:
     leaked = [p.name for p in (OUT / "benchmark" / "cases").rglob("*") if "gold" in p.name or "patch" in p.name]
     if leaked:
         raise SystemExit(f"reference material found in the bundle: {leaked}")
+    # Case environments and unpacked repositories are created where the service runs; one built
+    # here would be uploaded and would not work on a server of another platform.
+    stale = [d.name for d in (OUT / "benchmark").iterdir() if d.name != "cases"]
+    if stale:
+        raise SystemExit(f"run-time directories found in the bundle: {stale}")
 
 
 if __name__ == "__main__":
