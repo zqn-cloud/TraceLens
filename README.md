@@ -9,8 +9,6 @@ hypothesis supported or contradicted by that evidence, and only then writes a di
 diagnosis names the fault location and the failure mechanism, cites evidence by ID for every
 factual claim, and states what was not verified.
 
-Team: ZHAO Yuqi, ZHANG Qinan — IERG5050 Project (Fall 2026).
-
 ## What is compared
 
 The same model (DeepSeek V4.1-Flash (`deepseek-flash`), temperature 0) in three workflows:
