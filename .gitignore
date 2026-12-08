@@ -25,3 +25,6 @@ Thumbs.db
 ~$*
 *.pptx.tmp
 .cache/
+
+# Bundle for the hosted live demo (holds the model key; rebuilt by scripts/export_online_demo.py)
+.deploy/

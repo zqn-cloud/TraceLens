@@ -1,0 +1,26 @@
+{
+ "youtube-dl-1": {
+  "type": "AssertionError",
+  "message": "True is not false"
+ },
+ "youtube-dl-2": {
+  "type": "AssertionError",
+  "message": "7 != 6 : Expect a list of length 7, but got a list of length"
+ },
+ "youtube-dl-3": {
+  "type": "AssertionError",
+  "message": "'&a&quot;' != '&a\"'"
+ },
+ "youtube-dl-4": {
+  "type": "ExtractorError",
+  "message": "Unsupported JS expression 'x()'; please report this issue on"
+ },
+ "youtube-dl-5": {
+  "type": "AttributeError",
+  "message": "'tuple' object has no attribute 'timetuple'"
+ },
+ "youtube-dl-7": {
+  "type": "AssertionError",
+  "message": "'\"The CW\\\\\\'s \\\\\\'Crazy Ex-Girlfriend\\\\\\'\"' != '\"The CW\\'s \\"
+ }
+}

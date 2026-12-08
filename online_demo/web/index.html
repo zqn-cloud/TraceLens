@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceLens live demo: run the agent on a real bug</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{--bg:#fff;--fg:#14202e;--muted:#5b6877;--line:#e3e8ef;--soft:#f5f7fa;--accent:#e8552d;--accent2:#1f5eff;--ok:#1a7f37;--bad:#b42318;--warn:#b54708;--idle:#6b7785;--max:1080px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--fg);background:var(--bg)}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+code,pre{font-family:var(--mono);font-size:.9em}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:8px 0 0}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+h2{font-size:1.6rem;margin-top:0}
+h3{font-size:1.05rem}
+p{margin:0 0 1em}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:56px;overflow-x:auto;white-space:nowrap}
+nav .brand{font-weight:700;margin-right:auto;color:var(--fg)}
+nav a{color:var(--muted);font-size:.92rem}
+.hero{padding:56px 0 40px;background:linear-gradient(180deg,#fff6f2 0,#fff 100%);border-bottom:1px solid var(--line)}
+.hero .kicker{color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.82rem}
+.hero h1{font-size:2.5rem;max-width:820px;margin:.2em 0 .4em}
+.lead{font-size:1.12rem;color:var(--muted);max-width:820px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fff}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid transparent;vertical-align:middle}
+.chip.supported{background:#e7f6ec;color:var(--ok)}
+.chip.contradicted{background:#fdeceb;color:var(--bad)}
+.chip.untested{background:#eef1f5;color:var(--idle)}
+.chip.revised{background:#fff3e0;color:var(--warn)}
+.chip.live{background:#fff0eb;color:var(--accent)}
+.chip.rec{background:#eaf1ff;color:var(--accent2)}
+.chip.err{background:#fdeceb;color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.controls{display:grid;grid-template-columns:1.5fr 1.1fr 1.1fr;gap:18px 28px;margin-top:28px}
+.controls label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+select{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap;max-width:100%}
+.seg button{border:0;background:#fff;padding:7px 14px;cursor:pointer;font:inherit;font-size:.9rem;color:var(--muted)}
+.seg button.on{background:var(--fg);color:#fff}
+.actions{grid-column:1 / -1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.btn{border:0;border-radius:999px;padding:10px 22px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.btn:hover{filter:brightness(.94)}
+.btn:disabled{background:#c9d0d8;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--fg);border:1px solid var(--line)}
+.btn.sm{padding:5px 13px;font-size:.88rem;font-weight:500;background:#fff;color:var(--accent2);border:1px solid var(--line);margin:0 8px 6px 0}
+#live-note{font-size:.9rem;color:var(--muted)}
+#status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:26px 0 14px;font-size:.95rem}
+.viewer{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+.viewer aside{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
+.timeline,.feed{list-style:none;margin:0;padding:0}
+.timeline li{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.timeline .node{flex:0 0 122px;font-family:var(--mono);font-size:.78rem;color:var(--accent);padding-top:2px}
+.feed li{font-size:.82rem;color:var(--muted);padding:4px 0;border-bottom:1px dotted var(--line);font-family:var(--mono);word-break:break-word}
+.feed li b{color:var(--fg);font-weight:600}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:9px 14px;cursor:pointer;font:inherit;font-size:.95rem;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+.hyp{border-left:5px solid var(--idle);padding:8px 14px;margin:0 0 12px;background:var(--soft);border-radius:0 8px 8px 0}
+.hyp.supported{border-left-color:var(--ok)}.hyp.contradicted{border-left-color:var(--bad)}.hyp.revised{border-left-color:var(--warn)}
+.tool{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.tool .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.tool .r{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.tool details summary{cursor:pointer;color:var(--accent2);font-size:.9rem}
+.eid{font-family:var(--mono);font-weight:700;color:var(--accent2);cursor:pointer}
+.eid.report{color:var(--idle);cursor:default}
+.eid.missing{color:var(--bad);cursor:default}
+.roundsel{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.notice{border-left:4px solid var(--warn);background:#fff8ee;padding:10px 14px;border-radius:0 8px 8px 0}
+.empty{color:var(--muted);padding:22px 0}
+.footer{color:var(--muted);font-size:.9rem;padding:32px 0}
+.notes{margin-top:48px}
+.notes li{margin-bottom:8px}
+@media(max-width:860px){.controls,.viewer{grid-template-columns:1fr}.viewer aside{position:static;max-height:none}.hero h1{font-size:1.9rem}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="/">TraceLens live demo</a>
+  <a id="link-project" href="#">Project page</a><a id="link-repo" href="#">Repository</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="kicker">Hosted demo · the real agent, running now</div>
+  <h1>Run TraceLens on a real bug</h1>
+  <p class="lead">Pick a failing test from the benchmark. TraceLens investigates the buggy repository on this server: it forms competing hypotheses, reads code and runs probes, and writes a diagnosis that cites the evidence it collected. A live run calls the model <code id="model"></code> and usually takes 20 to 60 seconds.</p>
+</div></header>
+
+<main class="wrap">
+  <section class="card controls" aria-label="Run controls">
+    <div>
+      <label for="case">Case</label>
+      <select id="case"></select>
+      <div class="small muted" id="case-meta" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <label>Failure report shown to the model</label>
+      <div class="seg" id="mode-seg"></div>
+      <div class="small muted" style="margin-top:8px">“Symptom only” removes every stack frame, so the report does not say where the failure happened.</div>
+    </div>
+    <div>
+      <label>Workflow</label>
+      <div class="seg" id="wf-seg"></div>
+      <div class="small muted" style="margin-top:8px">All three use the same model and the same report. Only TraceLens can investigate.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btn-live" type="button">Run live</button>
+      <button class="btn ghost" id="btn-rec" type="button">Replay recorded run</button>
+      <span id="live-note"></span>
+    </div>
+  </section>
+
+  <div id="status" aria-live="polite"></div>
+
+  <div class="viewer">
+    <aside>
+      <h3>Timeline</h3>
+      <ul class="timeline" id="timeline"></ul>
+      <div id="feed-wrap" hidden>
+        <h3 style="margin-top:18px">Activity</h3>
+        <ul class="feed" id="feed"></ul>
+      </div>
+    </aside>
+    <div>
+      <div class="tabs" id="tabs"></div>
+      <div id="panel"></div>
+    </div>
+  </div>
+
+  <section class="notes">
+    <h2>About this demo</h2>
+    <ul>
+      <li><b>Live runs</b> execute the same code as the evaluation: the same graph, prompts, tools and limits (<span id="limits"></span>). The agent chooses its own tool calls, so two live runs on the same bug need not be identical. Live runs are not scored by the offline judge; the citation audit is computed by code on the server.</li>
+      <li><b>Recorded runs</b> are the runs reported on the project page, replayed together with their rubric scores.</li>
+      <li><b>Not every case can run live.</b> The benchmark pins Python 3.8 for its cases. A case is available live only if its failing test also fails in this hosted environment (<span id="pyver"></span>).</li>
+      <li>The reference fix is not stored on this server, so neither a visitor nor the agent can read the answer.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap footer">TraceLens · IERG 5050 course project · BugsInPy: <a href="https://github.com/soarsmu/BugsInPy">soarsmu/BugsInPy</a> · Live runs today: <span id="usage"></span></footer>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WF=["tracelens","one_shot","one_shot_retrieved"];
+const WFL={tracelens:"TraceLens",one_shot:"One-shot",one_shot_retrieved:"One-shot + retrieval"};
+const MODL={full:"Full report",symptom_only:"Symptom only"};
+const TABS=[["input","Failure report"],["hypotheses","Hypotheses"],["tools","Tool calls"],["evidence","Evidence"],["report","Diagnosis"]];
+const emptyRun=()=>({steps:[],tool_calls:[],evidence:[],hypothesis_log:[]});
+
+let cfg=null;
+const sel={case:null,mode:"full",workflow:"tracelens"};
+let view={kind:"recorded",id:null};
+let tab="hypotheses",round=null,events=[],seen=0,pollTimer=null,failures=0;
+let viewData=emptyRun(),viewScore=null,viewMeta=null;
+
+async function api(path,options){
+  const r=await fetch(path,options);
+  let j;try{j=await r.json();}catch(e){j={error:"The server sent an unreadable response."};}
+  if(!r.ok){const err=new Error(j.error||("Request failed (HTTP "+r.status+")"));err.status=r.status;throw err;}
+  return j;
+}
+const live=()=> (cfg&&cfg.live)||{};
+const caseInfo=()=> cfg?cfg.cases.find(x=>x.id===sel.case):null;
+
+/* ---------- controls ---------- */
+function seg(el,items,current,onPick){
+  el.innerHTML="";
+  items.forEach(it=>{
+    const b=document.createElement("button");b.type="button";b.textContent=it.label;if(it.key===current)b.className="on";
+    b.addEventListener("click",()=>onPick(it.key));el.appendChild(b);
+  });
+}
+function renderControls(){
+  if(!cfg.cases.some(x=>x.id===sel.case)) sel.case=(cfg.cases.find(x=>x.live)||cfg.cases[0]).id;
+  $("case").innerHTML=cfg.cases.map(x=>`<option value="${esc(x.id)}">${esc(x.id)}${x.live?"":" · recorded only"}</option>`).join("");
+  $("case").value=sel.case;
+  seg($("mode-seg"),cfg.modes.map(k=>({key:k,label:MODL[k]})),sel.mode,k=>{sel.mode=k;showRecorded();});
+  seg($("wf-seg"),WF.map(k=>({key:k,label:WFL[k]})),sel.workflow,k=>{sel.workflow=k;showRecorded();});
+  $("model").textContent=cfg.model;
+  $("limits").textContent="at most "+cfg.max_rounds+" rounds and "+cfg.max_tool_calls+" tool calls";
+  $("pyver").textContent="Python "+cfg.python;
+  $("link-project").href=cfg.project_url;
+  $("link-repo").href=cfg.repo_url;
+  renderCaseMeta();
+  renderLiveNote();
+}
+function renderCaseMeta(){
+  const x=caseInfo(),y=live();
+  let s=`<b>${esc(x.project)}</b> bug #${x.bug_id} · failing test <code>${esc(x.test)}</code>`;
+  if(x.symptom)s+=`<br><code>${esc(x.symptom)}</code>`;
+  if(!x.checked)s+=`<br><span class="chip live">checking</span> Testing whether this bug reproduces here.`;
+  else if(x.live)s+=`<br><span class="chip live">live</span> Reproduces in the hosted environment.`;
+  else s+=`<br><span class="chip rec">recorded only</span> ${esc(x.reason)}`;
+  $("case-meta").innerHTML=s;
+  const ok=x.checked&&x.live&&y.enabled;
+  $("btn-live").disabled=!ok;
+}
+function renderLiveNote(){
+  const y=live();
+  let s=`Live runs today: ${y.used_today} of ${y.daily_cap}. Limit: ${y.per_window} runs per 10 minutes per visitor.`;
+  if(y.checking)s="Checking which cases can run live. Recorded runs are already available.";
+  else if(!y.enabled)s="Live runs are not available on this server right now. Recorded runs still work.";
+  else if(y.running)s+=" An investigation is running now; new runs wait in a queue.";
+  $("live-note").textContent=s;
+  $("usage").textContent=`${y.used_today} of ${y.daily_cap}`;
+}
+
+/* ---------- status ---------- */
+function renderStatus(){
+  const m=viewMeta;if(!m)return;
+  let badge='<span class="chip live">Live run</span>';
+  if(m.kind==="recorded")badge='<span class="chip rec">Recorded run</span>';
+  else if(m.status==="error")badge='<span class="chip err">Live run failed</span>';
+  else if(m.status==="running"||m.status==="queued")badge=`<span class="chip live"><span class="spin"></span>${m.status==="running"?"Running":"Queued"}</span>`;
+  let text=` <b>${esc(m.case)}</b> · ${esc(WFL[m.workflow])} · ${esc(MODL[m.mode])}`;
+  if(m.kind==="recorded"){
+    if(viewData&&viewData.timestamp)text+=` · captured ${esc(String(viewData.timestamp).replace("T"," "))}`;
+  }else{
+    const secs=Math.max(0,Math.round((m.finished_at||Date.now()/1000)-m.started_at));
+    if(m.status==="running")text+=" · "+secs+" s";
+    if(m.status==="queued")text+=" · waiting for the current investigation";
+    if(m.status==="done")text+=" · finished in "+secs+" s";
+    if(m.status==="error")text+=" · failed after "+secs+" s";
+  }
+  $("status").innerHTML=badge+text+(m.error?`<br><span class="small" style="color:var(--bad)">${esc(m.error)}</span>`:"");
+}
+
+/* ---------- recorded and live views ---------- */
+function stopPolling(){clearTimeout(pollTimer);pollTimer=null;}
+async function showRecorded(){
+  stopPolling();
+  view={kind:"recorded",id:null};
+  if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+  viewData=emptyRun();viewScore=null;round=null;
+  const m=viewMeta={kind:"recorded",case:sel.case,workflow:sel.workflow,mode:sel.mode,status:"recorded",error:null};
+  renderStatus();render();
+  const q=`mode=${sel.mode}&workflow=${sel.workflow}&case=${sel.case}`;
+  try{
+    const j=await api("/api/recorded?"+q);
+    if(viewMeta!==m)return;
+    viewData=j.run;viewScore=j.score||null;
+    renderStatus();render();
+  }catch(e){
+    if(viewMeta!==m)return;
+    m.error=e.message;renderStatus();
+  }
+}
+async function runLive(){
+  const body=JSON.stringify({case:sel.case,workflow:sel.workflow,mode:sel.mode});
+  $("status").innerHTML=`<span class="chip live"><span class="spin"></span>Starting</span> Asking the server to start the investigation.`;
+  try{
+    const j=await api("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body});
+    attach(j.id);
+  }catch(e){
+    $("status").innerHTML=`<span class="chip err">Could not start</span> ${esc(e.message)}`;
+    refreshCfg();
+  }
+}
+function attach(id){
+  stopPolling();
+  view={kind:"live",id};events=[];seen=0;failures=0;round=null;
+  if(location.hash!=="#run="+id)history.replaceState(null,"","#run="+id);
+  viewData=emptyRun();viewScore=null;
+  viewMeta={kind:"live",case:sel.case,workflow:sel.workflow,mode:sel.mode,status:"queued",started_at:Date.now()/1000,finished_at:null,error:null};
+  renderStatus();render();
+  poll();
+}
+async function poll(){
+  pollTimer=null;
+  const v=view,m=viewMeta;
+  if(v.kind!=="live"||m!==viewMeta)return;
+  try{
+    const s=await api("/api/run/"+v.id+"?since="+seen);
+    if(view!==v||viewMeta!==m)return;
+    failures=0;
+    seen+=s.events.length;events=events.concat(s.events||[]);
+    m.status=s.status;m.case=s.case;m.workflow=s.workflow;m.mode=s.mode;m.started_at=s.started_at;m.finished_at=s.finished_at;m.error=s.error;
+    viewData=s.result||runFromEvents();
+    renderStatus();render();
+    if(s.finished_at)refreshCfg();else pollTimer=setTimeout(poll,1500);
+  }catch(e){
+    if(view!==v||viewMeta!==m)return;
+    if(++failures>=5){m.status="error";m.error=e.message;renderStatus();render();return;}
+    pollTimer=setTimeout(poll,3000);
+  }
+}
+function runFromEvents(){
+  const r=emptyRun();
+  let evals=0;
+  events.forEach(e=>{
+    if(e.type!=="step")return;
+    r.steps.push(e);
+    if(e.node==="generate_hypotheses")r.hypothesis_log.push({round:0,hypotheses:e.hypotheses||[]});
+    else if(e.node==="evaluate_hypotheses"){evals++;r.hypothesis_log.push({round:evals,hypotheses:e.hypotheses||[]});}
+    else if(e.node==="execute_tools"){r.tool_calls=r.tool_calls.concat(e.tool_calls||[]);if(e.evidence)r.evidence=e.evidence;}
+    else if(e.node==="write_report"&&e.report)r.diagnosis=e.report;
+  });
+  return r;
+}
+
+/* ---------- viewer ---------- */
+function showEv(id){
+  tab="evidence";render();
+  requestAnimationFrame(()=>{const e=$("ev-"+id);if(e){e.open=true;e.scrollIntoView({block:"center",behavior:"smooth"});}});
+}
+function loc(h){
+  try{
+    const o=typeof h.fault_location==="string"?JSON.parse(h.fault_location.replace(/'/g,'"')):h.fault_location;
+    return esc((o&&o.file)||"?")+" :: "+esc((o&&o.function)||"?");
+  }catch(e){return "?";}
+}
+function tabHtml(d,m){
+  const log=d.hypothesis_log||[];
+  if(tab==="input"){
+    const inp=events.find(e=>e.type==="input");
+    const rep=d.bug_report||(inp&&inp.report)||"";
+    const how=m.workflow==="tracelens"?"TraceLens reads this report and may then inspect and run code in the buggy repository with its tools.":"This workflow answers from the report above in a single model call and cannot look at the repository.";
+    return `<div class="card"><h3>What the model was given</h3><p class="small muted">${esc(how)}</p>${rep?`<pre>${esc(rep)}</pre>`:'<p class="empty">The report is shown once the run has started.</p>'}</div>`;
+  }
+  if(tab==="hypotheses"){
+    if(!log.length)return `<p class="empty">${m.kind==="live"&&m.status!=="done"?"The agent has not formed its hypotheses yet.":"This workflow does not form hypotheses: it answers in a single model call."}</p>`;
+    const rounds=log.map(s=>s.round);
+    if(round===null||rounds.indexOf(round)<0)round=rounds[rounds.length-1];
+    const snap=log[rounds.indexOf(round)];
+    const ids=x=>x.map(v=>`<span class="eid" data-ev="${esc(v)}">${esc(v)}</span>`).join(", ")||"—";
+    const cards=(snap.hypotheses||[]).map(h=>`<div class="hyp ${esc(h.status)}"><b>${esc(h.id)}</b> <span class="chip ${esc(h.status)}">${esc(h.status)}</span> <code>${loc(h)}</code> · confidence ${esc(h.confidence)}<br>${esc(h.revised_statement||h.statement)}<br><span class="small muted">Evidence for: ${ids(h.evidence_for||[])} · against: ${ids(h.evidence_against||[])}</span><br><span class="small muted">${esc(h.reasoning||"")}</span></div>`).join("");
+    return `<div class="roundsel"><span class="small"><b>Hypotheses ${round===0?"before the investigation":"after round "+round}</b></span><select id="round-select">${rounds.map(r=>`<option value="${r}"${r===round?" selected":""}>${r===0?"Before the investigation":"Round "+r}</option>`).join("")}</select>${snap.next_step?`<span class="small muted">${esc(snap.next_step)}</span>`:""}</div>${cards||'<p class="empty">No hypotheses were returned.</p>'}`;
+  }
+  if(tab==="tools"){
+    const calls=d.tool_calls||[];
+    if(!calls.length)return `<p class="empty">${m.workflow!=="tracelens"?"This workflow does not use tools: it answers from the report in a single model call.":"No tool calls yet."}</p>`;
+    return calls.map(c=>`<div class="tool"><div class="hd"><span class="chip untested">Round ${c.round}</span><code>${esc(c.tool)}(${esc(JSON.stringify(c.args))})</code><span class="r">${c.ok?"ok":"failed"} · ${esc(c.duration_s)} s</span></div><div class="small"><b>Serves:</b> ${esc(c.hypothesis_id||"—")} · <b>Why:</b> ${esc(c.rationale||"—")}<br><b>Prediction before running:</b> ${esc(c.prediction||"—")}</div><details><summary>Show output</summary><pre>${esc(c.output)}</pre></details></div>`).join("");
+  }
+  if(tab==="evidence"){
+    const ev=d.evidence||[];
+    if(!ev.length)return `<div class="notice">${m.workflow==="one_shot"?"The one-shot workflow never opens the repository, so it has no evidence store. Its citations can only refer to parts of the failure report.":"No evidence has been collected yet."}</div>`;
+    return `<p class="small muted">Every observation is stored with an identifier. A diagnosis may only cite identifiers that exist.</p>`+ev.map(e=>`<details class="tool" id="ev-${esc(e.id)}"><summary><span class="eid">${esc(e.id)}</span> ${esc(e.kind)} · ${esc(e.description)}</summary><pre>${esc(e.content)}</pre></details>`).join("");
+  }
+  const dg=d.diagnosis;
+  if(!dg)return `<p class="empty">${m.kind==="live"&&m.status!=="done"?"The diagnosis is written after the investigation.":"No diagnosis was produced."}</p>`;
+  const ids=(d.evidence||[]).map(e=>e.id),a=d.audit||{},u=d.usage||{},un=dg.uncertainty||{};
+  const cls=id=>ids.indexOf(id)>=0?"eid":id.indexOf("report:")===0?"eid report":"eid missing";
+  const oneShot=m.workflow==="one_shot";
+  const auditText=oneShot?`${a.valid_citations} of ${a.total_citations} citations refer to a part of the failure report.`:`${a.valid_citations} of ${a.total_citations} citations resolve to stored evidence (groundedness ${Math.round((a.groundedness||0)*100)}%).`;
+  const sc=viewScore;
+  const score=sc?`<div class="card" style="margin-top:16px"><h3>Judge score for this recorded run</h3><table><tbody>${[["Fault location",(sc.location||{}).score,3],["Failure mechanism",sc.mechanism,3],["Evidence relevance",sc.evidence_relevance,3],["Uncertainty",sc.uncertainty,2],["Total",sc.total,11]].map(r=>`<tr><td>${r[0]}</td><td class="num">${esc(r[1])} / ${r[2]}</td></tr>`).join("")}</tbody></table><p class="small muted" style="margin:0">Scored offline by the judge model against the developer's fix.</p></div>`:`<p class="small muted" style="margin-top:16px">Live runs are not scored by the offline judge. The citation audit above is computed by code on the server.</p>`;
+  const x=caseInfo();
+  const again=(x&&x.live&&live().enabled&&m.kind==="live")?`<div style="margin-top:16px"><span class="small"><b>Compare on the same case:</b></span>${WF.filter(w=>w!==m.workflow).map(w=>`<button class="btn sm" type="button" data-run="${w}">Run ${esc(WFL[w])} live</button>`).join("")}</div>`:"";
+  return `<div class="card"><h3>Diagnosis</h3>
+    <p><b>Fault location:</b> <code>${esc(dg.fault_location.file)} :: ${esc(dg.fault_location.function)}</code> (lines ${esc(dg.fault_location.line_range)}) · <b>confidence</b> ${esc(dg.confidence)}</p>
+    <p><b>Failure mechanism.</b> ${esc(dg.failure_mechanism)}</p>
+    <p style="margin-bottom:.3em"><b>Cited evidence</b>${ids.length?" (click an identifier to open the item)":""}</p>
+    <ul style="margin-top:0">${(dg.evidence||[]).map(c=>`<li><span class="${cls(String(c.evidence_id))}" data-ev="${esc(c.evidence_id)}">${esc(c.evidence_id)}</span> ${esc(c.claim)}</li>`).join("")||"<li>none</li>"}</ul>
+    <p><b>Uncertainty.</b> ${esc(un.summary)}<br><span class="small muted">Not verified: ${(un.unverified||[]).map(esc).join("; ")||"—"}. Alternatives considered: ${(un.alternatives||[]).map(esc).join("; ")||"—"}.</span></p>
+    <p class="small muted" style="margin:0">Citation audit: ${auditText}${a.invalid_citations&&a.invalid_citations.length?" Unresolved: "+esc(a.invalid_citations.join(", "))+".":""} Stop reason: ${esc(d.stop_reason)}. ${u.llm_calls||0} model calls, ${Number(u.total_tokens||0).toLocaleString()} tokens, ${Math.round(d.duration_s||0)} s.</p></div>${score}${again}`;
+}
+function render(){
+  const d=viewData||emptyRun(),m=viewMeta||{kind:"recorded"};
+  $("timeline").innerHTML=(d.steps||[]).length?d.steps.map(s=>`<li><span class="node">${esc(s.node)}</span><span>${esc(s.summary)}</span></li>`).join(""):`<li class="muted">${m.kind==="live"&&!m.finished_at?"Waiting for the first step.":"No steps recorded."}</li>`;
+  $("feed-wrap").hidden=m.kind!=="live";
+  if(m.kind==="live"){
+    const lines=[];
+    events.forEach(e=>{
+      if(e.type==="model")lines.push(e.phase==="start"?["model",e.node+" …"]:e.phase==="error"?["model",e.node+" failed"]:["model",e.node+" done · "+e.latency_s+" s · "+e.tokens+" tokens"]);
+      else if(e.type==="tool"){const a=e.args?"("+e.args+")":"()";lines.push(e.phase==="start"?["tool",e.tool+a+" …"]:e.phase==="error"?["tool",e.tool+a+" failed"]:["tool",e.tool+a+" → "+(e.ok?"ok":"failed")+" · "+e.duration_s+" s"]);}
+    });
+    $("feed").innerHTML=lines.slice(-80).map(l=>`<li><b>${esc(l[0])}</b> ${esc(l[1])}</li>`).join("")||"<li>Starting…</li>";
+    if(!m.finished_at){const aside=document.querySelector(".viewer aside");aside.scrollTop=aside.scrollHeight;}
+  }
+  const tabsEl=$("tabs");tabsEl.innerHTML="";
+  TABS.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t[1];if(t[0]===tab)b.className="on";b.addEventListener("click",()=>{tab=t[0];render();});tabsEl.appendChild(b);});
+  $("panel").innerHTML=tabHtml(d,m);
+  const rs=$("round-select");
+  if(rs)rs.addEventListener("change",()=>{round=Number(rs.value);render();});
+  $("panel").querySelectorAll(".eid[data-ev]").forEach(x=>x.addEventListener("click",()=>showEv(x.dataset.ev)));
+  $("panel").querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>{sel.workflow=b.dataset.run;renderControls();runLive();}));
+}
+
+/* ---------- start ---------- */
+async function refreshCfg(){
+  try{cfg=await api("/api/config");renderControls();}catch(e){/* keep the previous configuration */}
+}
+async function init(){
+  $("case").addEventListener("change",e=>{sel.case=e.target.value;renderControls();showRecorded();});
+  $("btn-live").addEventListener("click",runLive);
+  $("btn-rec").addEventListener("click",showRecorded);
+  try{cfg=await api("/api/config");}
+  catch(e){$("status").innerHTML=`<span class="chip err">The demo server did not answer</span> ${esc(e.message)}`;return;}
+  renderControls();
+  const wanted=new URLSearchParams(location.search).get("tab");
+  if(TABS.some(t=>t[0]===wanted))tab=wanted;
+  const linked=location.hash.match(/^#run=([a-z0-9]{4,32})$/);
+  if(linked)attach(linked[1]);else if(cfg.live.running)attach(cfg.live.running);else showRecorded();
+  setInterval(refreshCfg,15000);
+  setInterval(()=>{if(viewMeta&&viewMeta.kind==="live"&&viewMeta.status==="running")renderStatus();},1000);
+}
+document.addEventListener("DOMContentLoaded",init);
+})();
+</script>
+</body>
+</html>
