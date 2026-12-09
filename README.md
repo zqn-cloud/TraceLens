@@ -82,28 +82,6 @@ python scripts/build_site.py              # rebuild docs/index.html from the rec
 re-score and re-summarise existing runs without calling the model under test again.
 `tracelens eval --resume` keeps existing successful runs and only runs what is missing.
 
-## Live demo
-
-`online_demo/` is a small web service that runs the agent for a visitor. A visitor picks a case,
-a report condition and a workflow; the service restores the buggy snapshot in its sandbox, runs the
-same code as the evaluation (same graph, prompts, tools and limits) and streams each model call,
-tool call and graph node to the page. Recorded runs from the evaluation can be replayed next to a
-live run, with their rubric scores. Live runs are not scored by the judge.
-
-```bash
-python scripts/check_live_cases.py      # which cases still fail for the right reason on a modern Python
-python scripts/export_online_demo.py    # build the self-contained bundle in .deploy/ (not kept in git)
-python .deploy/server.py                # serve the demo on http://localhost:8787 (PORT to change)
-```
-
-* The bundle holds the model key in `.deploy/model-settings.env`, which the server reads and never
-  sends to the browser. Do not commit or share the bundle.
-* The reference patches are not shipped, so the hosted agent cannot read the answer from disk.
-* The benchmark pins Python 3.8 per case. The hosted service has one modern interpreter, so a case
-  is offered live only if its test fails there with the same exception as in the benchmark
-  (`online_demo/live_cases.json`, six cases); the other cases have recorded runs only.
-* Live runs are limited to one at a time, six per visitor per ten minutes and 60 per day
-  (`DEMO_DAILY_CAP`, `DEMO_IP_RUNS`), because each one calls the model on the owner's account.
 
 ## Reproduction notes
 
